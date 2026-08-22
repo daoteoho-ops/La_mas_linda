@@ -25,27 +25,27 @@ Flujo:
    ELEMENTOS
 ========================================================= */
 
-const intro          = document.getElementById("intro");
-const preIntro       = document.getElementById("pre-intro");
+const intro = document.getElementById("intro");
+const preIntro = document.getElementById("pre-intro");
 const preIntroButton = document.getElementById("preIntroButton");
 
-const enterButton    = document.getElementById("enterButton");
-const experience     = document.getElementById("experience");
-const scene          = document.getElementById("scene");
-const flower         = document.getElementById("flowerButton");
-const flowerHint     = document.getElementById("flowerHint");
-const handHint       = document.getElementById("handHint");
-const photoHand      = document.getElementById("photoHand");
-const eyeReflection  = document.getElementById("eyeReflection");
+const enterButton = document.getElementById("enterButton");
+const experience = document.getElementById("experience");
+const scene = document.getElementById("scene");
+const flower = document.getElementById("flowerButton");
+const flowerHint = document.getElementById("flowerHint");
+const handHint = document.getElementById("handHint");
+const photoHand = document.getElementById("photoHand");
+const eyeReflection = document.getElementById("eyeReflection");
 const transitionFlash = document.getElementById("transitionFlash");
-const door           = document.querySelector(".door");
-const doorFrame      = document.querySelector(".door-frame");
-const doorScene      = document.querySelector(".door-scene");
+const door = document.querySelector(".door");
+const doorFrame = document.querySelector(".door-frame");
+const doorScene = document.querySelector(".door-scene");
 
-const bgMusic        = document.getElementById("bgMusic");
-const audio1         = document.getElementById("audio1");
-const audio2         = document.getElementById("audio2");
-const audio3         = document.getElementById("audio3");
+const bgMusic = document.getElementById("bgMusic");
+const audio1 = document.getElementById("audio1");
+const audio2 = document.getElementById("audio2");
+const audio3 = document.getElementById("audio3");
 
 const layers = Array.from(
     document.querySelectorAll(".layer[data-depth]")
@@ -56,15 +56,15 @@ const layers = Array.from(
    ESTADO
 ========================================================= */
 
-let hasEntered      = false;
+let hasEntered = false;
 let flowerActivated = false;
-let handActivated   = false;
-let eyeActivated    = false;
+let handActivated = false;
+let eyeActivated = false;
 
 let pointerX = 0;
 let pointerY = 0;
-let targetX  = 0;
-let targetY  = 0;
+let targetX = 0;
+let targetY = 0;
 
 let parallaxAnimationFrame = null;
 
@@ -118,7 +118,7 @@ door.style.cursor = "pointer";
 
 
 /* Teclas Enter y Espacio también abren */
-document.addEventListener("keydown", function(event) {
+document.addEventListener("keydown", function (event) {
     if ((event.key === "Enter" || event.key === " ") && !hasEntered) {
         event.preventDefault();
         enterExperience();
@@ -134,7 +134,7 @@ async function enterExperience() {
 
     /* Iniciar música de fondo (volumen más bajo) */
     if (bgMusic) {
-        bgMusic.volume = 0.25;
+        bgMusic.volume = 0.40;
         bgMusic.play().catch(e => console.log("Audio background play failed:", e));
     }
 
@@ -151,7 +151,7 @@ async function enterExperience() {
     /* La puerta se abre girando sobre su eje izquierdo */
     doorFrame.animate(
         [
-            { transform: "perspective(900px) rotateY(0deg)",   transformOrigin: "left center" },
+            { transform: "perspective(900px) rotateY(0deg)", transformOrigin: "left center" },
             { transform: "perspective(900px) rotateY(-75deg)", transformOrigin: "left center" }
         ],
         { duration: 1200, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards" }
@@ -167,9 +167,9 @@ async function enterExperience() {
     if (audio1) {
         flower.disabled = true;
         flower.style.pointerEvents = "none";
-        
+
         audio1.play().catch(e => console.log("Audio-1 play failed:", e));
-        
+
         audio1.addEventListener("ended", () => {
             showCenterHint(flowerHint);
             flower.disabled = false;
@@ -193,7 +193,7 @@ async function enterExperience() {
 function showCenterHint(hintElement) {
     if (!hintElement) return;
     hintElement.classList.add("show");
-    
+
     // Se muestra en grande por medio segundo (500ms) y luego se desvanece
     setTimeout(() => {
         hintElement.classList.remove("show");
@@ -229,7 +229,7 @@ function updateParallax() {
         if (depth > 0 && depth <= 1) {
             /* Fase única por capa: oscilaciones distintas y naturales */
             const phase = depth * 13.7;
-            windX = Math.sin(t * 0.7 + phase)  * (depth * 3.5);
+            windX = Math.sin(t * 0.7 + phase) * (depth * 3.5);
             windY = Math.cos(t * 0.55 + phase) * (depth * 1.6);
         }
 
@@ -254,10 +254,10 @@ function startParallax() {
    EVENTOS DE PUNTERO — Mouse y Táctil
 ========================================================= */
 
-window.addEventListener("pointermove", function(event) {
+window.addEventListener("pointermove", function (event) {
     if (!hasEntered || flowerActivated) return;
 
-    const nx = (event.clientX / window.innerWidth)  * 2 - 1;
+    const nx = (event.clientX / window.innerWidth) * 2 - 1;
     const ny = (event.clientY / window.innerHeight) * 2 - 1;
 
     targetX = clamp(nx * PARALLAX.maxX, -PARALLAX.maxX, PARALLAX.maxX);
@@ -265,13 +265,13 @@ window.addEventListener("pointermove", function(event) {
 });
 
 
-window.addEventListener("touchmove", function(event) {
+window.addEventListener("touchmove", function (event) {
     if (!hasEntered || flowerActivated) return;
 
     const touch = event.touches[0];
     if (!touch) return;
 
-    const nx = (touch.clientX / window.innerWidth)  * 2 - 1;
+    const nx = (touch.clientX / window.innerWidth) * 2 - 1;
     const ny = (touch.clientY / window.innerHeight) * 2 - 1;
 
     targetX = nx * PARALLAX.maxX * 0.55;
@@ -311,9 +311,9 @@ async function activateFlower() {
     if (audio2) {
         photoHand.disabled = true;
         photoHand.style.pointerEvents = "none";
-        
+
         audio2.play().catch(e => console.log("Audio-2 play failed:", e));
-        
+
         audio2.addEventListener("ended", () => {
             showCenterHint(handHint);
             photoHand.disabled = false;
@@ -331,10 +331,10 @@ async function activateFlower() {
     ------------------------------------------------------- */
     const flowerPress = flower.animate(
         [
-            { transform: "scale(1.0)",        filter: "brightness(1)",   offset: 0    },
-            { transform: "scale(1.08, 0.88)", filter: "brightness(1.2)", offset: 0.3  },
+            { transform: "scale(1.0)", filter: "brightness(1)", offset: 0 },
+            { transform: "scale(1.08, 0.88)", filter: "brightness(1.2)", offset: 0.3 },
             { transform: "scale(0.94, 1.06)", filter: "brightness(1.3)", offset: 0.55 },
-            { transform: "scale(1.01)",       filter: "brightness(1.1)", offset: 1.0  }
+            { transform: "scale(1.01)", filter: "brightness(1.1)", offset: 1.0 }
         ],
         { duration: 800, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards" }
     );
@@ -394,10 +394,10 @@ async function showPhotoHand() {
     /* Entrada desde la izquierda hacia la esquina inferior izquierda */
     const handAnim = photoHand.animate(
         [
-            { opacity: 0, transform: "translate3d(-120%, 18%, 0) scale(0.65) rotate(-2deg)",  offset: 0    },
-            { opacity: 1, transform: "translate3d(-80%,  12%, 0) scale(0.65) rotate(-1deg)",  offset: 0.28 },
+            { opacity: 0, transform: "translate3d(-120%, 18%, 0) scale(0.65) rotate(-2deg)", offset: 0 },
+            { opacity: 1, transform: "translate3d(-80%,  12%, 0) scale(0.65) rotate(-1deg)", offset: 0.28 },
             { opacity: 1, transform: "translate3d(-40%,   6%, 0) scale(0.65) rotate(0.4deg)", offset: 0.62 },
-            { opacity: 1, transform: "translate3d(-5%,    3%, 0) scale(0.65) rotate(0deg)",   offset: 1.0  }
+            { opacity: 1, transform: "translate3d(-5%,    3%, 0) scale(0.65) rotate(0deg)", offset: 1.0 }
         ],
         { duration: 1900, easing: "cubic-bezier(.16,1,.3,1)", fill: "forwards" }
     );
@@ -407,16 +407,16 @@ async function showPhotoHand() {
     /* Microestabilización orgánica */
     const handStabilize = photoHand.animate(
         [
-            { transform: "translate3d(-5%,   3%,   0) scale(0.65) rotate(0deg)"    },
-            { transform: "translate3d(-4.5%, 2.5%, 0) scale(0.65) rotate(0.2deg)"  },
+            { transform: "translate3d(-5%,   3%,   0) scale(0.65) rotate(0deg)" },
+            { transform: "translate3d(-4.5%, 2.5%, 0) scale(0.65) rotate(0.2deg)" },
             { transform: "translate3d(-5.5%, 3.5%, 0) scale(0.65) rotate(-0.1deg)" },
-            { transform: "translate3d(-5%,   3%,   0) scale(0.65) rotate(0deg)"    }
+            { transform: "translate3d(-5%,   3%,   0) scale(0.65) rotate(0deg)" }
         ],
         { duration: 1200, easing: "ease-in-out" }
     );
-    
+
     await handStabilize.finished;
-    
+
     /* Nota: La interacción de la mano se activa cuando termina audio-2 */
 }
 
@@ -451,7 +451,7 @@ async function activateHand() {
 
     /* 2. Cierre de párpados (Parpadeo) */
     document.body.classList.add("blink-close");
-    
+
     /* Parpadeo mucho más lento y emotivo (2.5s de transición + pausa) */
     await wait(3000);
 
@@ -469,7 +469,7 @@ async function activateHand() {
 
 async function showEyeReflection() {
     eyeReflection.classList.add("visible");
-    
+
     /* Cambiar de parpadeo cerrado a modo cine (párpados entrecerrados) */
     document.body.classList.remove("blink-close");
     document.body.classList.add("cinematic-mode");
@@ -502,15 +502,15 @@ async function showEyeReflection() {
         eyeImg.animate(
             [
                 { transform: "translate3d(0, 0, 0)", offset: 0 },
-                
+
                 /* Deslizamiento súper lento hacia un lado */
                 { transform: "translate3d(-0.6%, 0.3%, 0)", offset: 0.25 },
                 { transform: "translate3d(-0.7%, 0.4%, 0)", offset: 0.45 },
-                
+
                 /* Deslizamiento lento hacia el otro lado */
                 { transform: "translate3d(0.4%, -0.2%, 0)", offset: 0.75 },
                 { transform: "translate3d(0.5%, -0.3%, 0)", offset: 0.85 },
-                
+
                 { transform: "translate3d(0, 0, 0)", offset: 1.0 }
             ],
             { duration: 16000, iterations: Infinity, easing: "ease-in-out" }
@@ -532,7 +532,7 @@ async function returnToScene() {
     /* Cierre de párpados lento (Parpadeo) */
     document.body.classList.remove("cinematic-mode");
     document.body.classList.add("blink-close");
-    
+
     /* Esperar a que se cierren completamente los párpados antes de quitar el ojo */
     await wait(3000);
 
@@ -544,7 +544,7 @@ async function returnToScene() {
         eyeImg.getAnimations().forEach(anim => anim.cancel());
     }
     document.body.classList.remove("blink-close");
-    
+
     /* Restaurar flags para permitir interactuar con la mano otra vez */
     handActivated = false;
     eyeActivated = false;
