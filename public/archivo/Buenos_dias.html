@@ -1,0 +1,3028 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <title>Buenos días, Aracely 🌷</title>
+
+    <meta name="theme-color" content="#10192E">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.7/gsap.min.js"></script>
+
+    <style>
+        /* =======================================================
+   BUENOS DÍAS ARACELY
+   VERSION 1.0
+   BASE DEL PROYECTO
+======================================================= */
+
+        :root {
+
+            --skyNight: #09111F;
+            --skyDark: #10192E;
+            --skyBlue: #304B82;
+            --skyPink: #F5C7D9;
+            --skyGold: #FFDFA3;
+
+            --background: #FFFDF9;
+
+            --white: #FFFFFF;
+
+            --flower: #F38AA6;
+            --flowerLight: #FFD8E5;
+
+            --leaf: #86B68D;
+            --leafDark: #5F9474;
+
+            --shadow: rgba(0, 0, 0, .15);
+
+            --gold: #FFD46B;
+
+            --text: #31404D;
+
+            --radius: 22px;
+
+            --transition: .45s;
+
+            --fontTitle: 'Cormorant Garamond', serif;
+            --fontText: 'Poppins', sans-serif;
+
+        }
+
+        * {
+
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+
+            -webkit-tap-highlight-color: transparent;
+
+        }
+
+        html {
+
+            overflow: hidden;
+            touch-action: manipulation;
+
+        }
+
+        body {
+
+            width: 100vw;
+            height: 100vh;
+
+            overflow: hidden;
+
+            background: var(--skyNight);
+
+            font-family: var(--fontText);
+
+            color: white;
+
+        }
+
+        /* =======================================================
+CAMBIO DE COLORES DEL AMANECER
+======================================================= */
+
+        body::before {
+
+            content: "";
+
+            position: absolute;
+
+            inset: 0;
+
+            background:
+
+                linear-gradient(180deg,
+                    #08111F 0%,
+                    #16284A 30%,
+                    #5868B7 55%,
+                    #F6A8B7 78%,
+                    #FFDFA3 100%);
+
+            opacity: .15;
+
+            animation: SkyAnimation 25s linear infinite alternate;
+
+            z-index: -5;
+
+        }
+
+        @keyframes SkyAnimation {
+
+            0% {
+
+                opacity: .05;
+                filter: hue-rotate(0deg);
+
+            }
+
+            100% {
+
+                opacity: 1;
+                filter: hue-rotate(12deg);
+
+            }
+
+        }
+
+        /* =======================================================
+CAPAS
+======================================================= */
+
+        #app {
+
+            position: relative;
+
+            width: 100%;
+            height: 100%;
+
+            overflow: hidden;
+
+        }
+
+        .layer {
+
+            position: absolute;
+
+            inset: 0;
+
+            pointer-events: none;
+
+        }
+
+        #backgroundLayer {
+
+            z-index: 1;
+
+        }
+
+        #canvasLayer {
+
+            z-index: 2;
+
+        }
+
+        #gardenLayer {
+
+            z-index: 3;
+
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+
+        }
+
+        #flowerLayer {
+
+            z-index: 4;
+
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+
+        }
+
+        #particleLayer {
+
+            z-index: 5;
+
+        }
+
+        #messageLayer {
+
+            z-index: 6;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+        }
+
+        #letterLayer {
+
+            z-index: 30;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(3px);
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            opacity: 0;
+
+        }
+
+        #uiLayer {
+
+            position: absolute;
+
+            inset: 0;
+
+            z-index: 20;
+
+            /* El contenedor NO debe bloquear clics (los pétalos están
+               debajo, en flowerLayer); cada botón hijo activa su propio
+               pointer-events:auto para poder recibir clics. */
+            pointer-events: none;
+
+        }
+
+        /* =======================================================
+CANVAS
+======================================================= */
+
+        canvas {
+
+            position: absolute;
+
+            inset: 0;
+
+            width: 100%;
+            height: 100%;
+
+        }
+
+        /* =======================================================
+LOADER
+======================================================= */
+
+        #loader {
+
+            position: absolute;
+
+            inset: 0;
+
+            display: flex;
+
+            flex-direction: column;
+
+            justify-content: center;
+
+            align-items: center;
+
+            background: #08111F;
+
+            z-index: 200;
+
+            transition: 1s;
+
+        }
+
+        .loaderCircle {
+
+            width: 70px;
+            height: 70px;
+
+            border-radius: 50%;
+
+            border: 2px solid rgba(255, 255, 255, .08);
+
+            border-top: 2px solid white;
+
+            animation: spin 1.4s linear infinite;
+
+        }
+
+        @keyframes spin {
+
+            to {
+
+                transform: rotate(360deg);
+
+            }
+
+        }
+
+        .loaderText {
+
+            margin-top: 30px;
+
+            font-family: var(--fontTitle);
+
+            font-size: 1.25rem;
+
+            letter-spacing: 2px;
+
+            opacity: .85;
+
+        }
+
+        /* =======================================================
+PANTALLA PRINCIPAL
+======================================================= */
+
+        #welcome {
+
+            position: absolute;
+
+            inset: 0;
+
+            display: flex;
+
+            flex-direction: column;
+
+            justify-content: center;
+
+            align-items: center;
+
+            padding: 32px;
+
+            text-align: center;
+
+            opacity: 0;
+
+        }
+
+        #title {
+
+            font-family: var(--fontTitle);
+
+            font-size: clamp(2.8rem, 8vw, 4.5rem);
+
+            font-weight: 600;
+
+            line-height: 1;
+
+            color: white;
+
+            text-shadow:
+
+                0 0 30px rgba(255, 255, 255, .25);
+
+        }
+
+        #name {
+
+            display: block;
+
+            margin-top: 10px;
+
+            color: #FFF4D7;
+
+        }
+
+        #subtitle {
+
+            margin-top: 28px;
+
+            max-width: 340px;
+
+            font-size: .98rem;
+
+            line-height: 1.8;
+
+            font-weight: 300;
+
+            opacity: .92;
+
+        }
+
+        #beginButton {
+
+            margin-top: 55px;
+
+            padding: 18px 42px;
+
+            border: none;
+
+            border-radius: 999px;
+
+            pointer-events: auto;
+
+            background:
+
+                linear-gradient(135deg,
+                    #F8AFC8,
+                    #FAD6A5);
+
+            color: #3A3A3A;
+
+            font-size: 1rem;
+
+            font-family: var(--fontText);
+
+            cursor: pointer;
+
+            box-shadow:
+
+                0 12px 40px rgba(0, 0, 0, .18);
+
+            transition: .35s;
+
+        }
+
+        #beginButton:active {
+
+            transform: scale(.96);
+
+        }
+
+        /* =======================================================
+LUZ
+======================================================= */
+
+        .sunGlow {
+
+            position: absolute;
+
+            left: 50%;
+
+            bottom: -180px;
+
+            transform: translateX(-50%);
+
+            width: 700px;
+
+            height: 700px;
+
+            border-radius: 50%;
+
+            background: radial-gradient(circle,
+                    rgba(255, 238, 170, .9),
+                    rgba(255, 220, 120, .12),
+                    transparent 70%);
+
+            filter: blur(40px);
+
+            opacity: .25;
+
+            animation: Glow 8s ease-in-out infinite;
+
+        }
+
+        @keyframes Glow {
+
+            0% {
+
+                transform: translateX(-50%) scale(1);
+
+                opacity: .22;
+
+            }
+
+            100% {
+
+                transform: translateX(-50%) scale(1.15);
+
+                opacity: .38;
+
+            }
+
+        }
+
+        /* =======================================================
+CORRECCIÓN DE CAPAS (los selectores #canvasLayer / #particleLayer
+originales no correspondían a ningún elemento real; los canvas
+se llaman #skyCanvas y #particleCanvas)
+======================================================= */
+
+        #skyCanvas {
+            z-index: 2;
+        }
+
+        #particleCanvas {
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        #flowerSVG {
+            pointer-events: auto;
+        }
+
+        /* =======================================================
+MARIPOSAS
+======================================================= */
+
+        #butterflyLayer {
+            z-index: 5;
+        }
+
+        .butterfly {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 34px;
+            height: 34px;
+            pointer-events: auto;
+            cursor: pointer;
+            will-change: transform;
+        }
+
+        .butterfly svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .15));
+        }
+
+        /* =======================================================
+BURBUJA DE FRASE AL TOCAR UN PÉTALO
+======================================================= */
+
+        .phraseBubble {
+            position: absolute;
+            max-width: 240px;
+            padding: 14px 20px;
+            background: rgba(255, 255, 255, .94);
+            border-radius: 18px;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, .18);
+            font-family: var(--fontTitle);
+            font-size: 1.05rem;
+            line-height: 1.5;
+            color: var(--text);
+            text-align: center;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 21;
+            transform: translate(-50%, -100%);
+        }
+
+        /* =======================================================
+VERSÍCULOS
+======================================================= */
+
+        #versicleBox {
+            position: absolute;
+            left: 50%;
+            top: 6%;
+            transform: translateX(-50%);
+            width: min(86vw, 380px);
+            padding: 18px 26px;
+            text-align: center;
+            opacity: 0;
+            z-index: 15;
+            pointer-events: none;
+        }
+
+        #versicleBox .verseText {
+            font-family: var(--fontTitle);
+            font-size: 1.15rem;
+            font-style: italic;
+            line-height: 1.6;
+            color: #fff;
+            text-shadow: 0 2px 14px rgba(0, 0, 0, .35);
+        }
+
+        #versicleBox .verseRef {
+            margin-top: 8px;
+            font-family: var(--fontText);
+            font-size: .72rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--skyGold);
+            opacity: .85;
+        }
+
+        /* =======================================================
+BRILLO POR PRESIÓN SOSTENIDA
+======================================================= */
+
+        #brightnessOverlay {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at var(--px, 50%) var(--py, 50%), rgba(255, 235, 190, .35), transparent 55%);
+            opacity: 0;
+            z-index: 6;
+            pointer-events: none;
+        }
+
+        /* =======================================================
+BOTÓN LEER CARTA
+======================================================= */
+
+        #readLetterBtn {
+            position: absolute;
+            left: 50%;
+            bottom: 5%;
+            transform: translateX(-50%);
+            padding: 14px 34px;
+            border: 1px solid rgba(255, 255, 255, .5);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .12);
+            backdrop-filter: blur(6px);
+            color: #fff;
+            font-family: var(--fontText);
+            font-size: .92rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            opacity: 0;
+            pointer-events: auto;
+            z-index: 22;
+        }
+
+        /* =======================================================
+BOTÓN VER VERSÍCULO (acceso manual a los versículos, no solo
+apariciones automáticas)
+======================================================= */
+
+        #verseBtn {
+            position: absolute;
+            left: 50%;
+            bottom: 14%;
+            transform: translateX(-50%);
+            padding: 10px 24px;
+            border: 1px solid rgba(255, 255, 255, .35);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .08);
+            backdrop-filter: blur(6px);
+            color: #fff;
+            font-family: var(--fontText);
+            font-size: .8rem;
+            letter-spacing: .5px;
+            cursor: pointer;
+            opacity: 0;
+            pointer-events: auto;
+            z-index: 22;
+        }
+
+        /* =======================================================
+CARTA
+======================================================= */
+
+        #letterLayer {
+            padding: 32px;
+            pointer-events: none;
+        }
+
+        .letterCard {
+            width: min(92vw, 460px);
+            max-height: 82vh;
+            overflow-y: auto;
+            padding: 38px 30px;
+            background: rgba(255, 253, 249, .97);
+            border-radius: var(--radius);
+            box-shadow: 0 30px 70px rgba(0, 0, 0, .35);
+            text-align: left;
+        }
+
+        .letterCard .letterTitle {
+            font-family: var(--fontTitle);
+            font-size: 1.6rem;
+            color: var(--text);
+            margin-bottom: 18px;
+            text-align: center;
+        }
+
+        .letterParagraph {
+            font-family: var(--fontTitle);
+            font-size: 1.08rem;
+            line-height: 1.85;
+            color: var(--text);
+            margin-bottom: 18px;
+            min-height: 1.85em;
+        }
+
+        .typingCursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.05em;
+            background: var(--text);
+            margin-left: 2px;
+            vertical-align: -2px;
+            animation: blink .9s steps(1) infinite;
+        }
+
+        @keyframes blink {
+
+            50% {
+                opacity: 0;
+            }
+
+        }
+
+        #closeLetterBtn {
+            display: block;
+            margin: 10px auto 0;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #F8AFC8, #FAD6A5);
+            color: #3A3A3A;
+            font-family: var(--fontText);
+            font-size: .9rem;
+            cursor: pointer;
+            opacity: 0;
+        }
+
+        @keyframes pulseHint {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(248, 175, 200, 0.7);
+            }
+
+            70% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 10px rgba(248, 175, 200, 0);
+            }
+
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(248, 175, 200, 0);
+            }
+        }
+
+        .pulse-btn {
+            animation: pulseHint 2s infinite;
+        }
+
+        #interactionHint {
+            position: absolute;
+            top: 20%;
+            left: 50%;
+            transform: translate(-50%, 0);
+            font-family: var(--fontTitle);
+            font-size: 1rem;
+            color: #5D8E63;
+            opacity: 0;
+            pointer-events: none;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.75);
+            padding: 8px 18px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            z-index: 21;
+        }
+
+        /* =======================================================
+        ADAPTACIÓN MÓVIL (Smartphones)
+        ======================================================= */
+        @media screen and (max-width: 480px) {
+            #title { font-size: 3.2rem; }
+            #subtitle { font-size: 0.9rem; padding: 0 15px; }
+            #beginButton { padding: 14px 32px; font-size: 0.95rem; margin-top: 35px; }
+            #readLetterBtn { padding: 12px 28px; font-size: 0.85rem; bottom: 30px; }
+            #verseBtn { padding: 8px 20px; font-size: 0.75rem; bottom: 95px; }
+            #closeLetterBtn { padding: 10px 24px; font-size: 0.85rem; }
+            
+            .letterCard {
+                width: 92vw;
+                padding: 24px 20px;
+                max-height: 85vh;
+            }
+            .letterCard .letterTitle { font-size: 1.4rem; margin-bottom: 14px; }
+            .letterParagraph { font-size: 0.95rem; line-height: 1.6; margin-bottom: 14px; }
+            
+            #versicleBox {
+                width: 90vw;
+                padding: 14px 18px;
+            }
+            #versicleBox .verseText { font-size: 1rem; }
+            
+            #interactionHint { font-size: 0.9rem; padding: 6px 14px; top: 15%; }
+            .phraseBubble { font-size: 0.95rem; padding: 12px 16px; max-width: 85vw; }
+            
+            .sunGlow { width: 500px; height: 500px; bottom: -120px; }
+        }
+        
+        /* Ajuste para pantallas no muy altas o apaisadas */
+        @media screen and (max-height: 650px) {
+            #interactionHint { top: 10%; }
+            .letterCard { max-height: 90vh; }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div id="loader">
+
+        <div class="loaderCircle"></div>
+
+        <div class="loaderText">
+
+            Preparando un pequeño detalle...
+
+        </div>
+
+    </div>
+
+    <div id="app">
+
+        <div class="sunGlow"></div>
+
+        <div id="backgroundLayer" class="layer"></div>
+
+        <canvas id="skyCanvas"></canvas>
+
+        <div id="gardenLayer" class="layer"></div>
+
+        <div id="flowerLayer" class="layer"></div>
+
+        <canvas id="particleCanvas"></canvas>
+
+        <div id="butterflyLayer" class="layer"></div>
+
+        <div id="brightnessOverlay"></div>
+
+        <div id="messageLayer" class="layer">
+
+            <div id="welcome">
+
+                <h1 id="title">
+
+                    Buenos días
+
+                    <span id="name">
+
+                        Aracely 🌷
+
+                    </span>
+
+                </h1>
+
+                <p id="subtitle">
+
+                    Hoy solo quería regalarte un pequeño momento de tranquilidad antes de comenzar tu día.
+
+                </p>
+
+                <button id="beginButton" class="pulse-btn">
+
+                    Comenzar
+
+                </button>
+
+            </div>
+
+        </div>
+
+        <div id="letterLayer" class="layer"></div>
+
+        <div id="uiLayer"></div>
+
+    </div>
+
+    <script>
+
+        /*======================================================
+        CONFIGURACIÓN GLOBAL
+        ======================================================*/
+
+        const CONFIG = {
+
+            mobile: window.innerWidth < 768,
+
+            width: window.innerWidth,
+
+            height: window.innerHeight,
+
+            fps: 60,
+
+            particles: 0,
+
+            petals: 18,
+
+            wind: .25,
+
+            quality: 1
+
+        };
+
+        CONFIG.particles = CONFIG.mobile ? 180 : 420;
+
+        const APP = {
+
+            currentScene: 0,
+
+            started: false,
+
+            loaded: false
+
+        };
+
+        const skyCanvas = document.getElementById("skyCanvas");
+        const particleCanvas = document.getElementById("particleCanvas");
+
+        const skyCtx = skyCanvas.getContext("2d");
+        const particleCtx = particleCanvas.getContext("2d");
+
+        function resize() {
+
+            CONFIG.width = window.innerWidth;
+            CONFIG.height = window.innerHeight;
+
+            skyCanvas.width = CONFIG.width;
+            skyCanvas.height = CONFIG.height;
+
+            particleCanvas.width = CONFIG.width;
+            particleCanvas.height = CONFIG.height;
+
+        }
+
+        resize();
+
+        let resizeTimeout;
+        window.addEventListener("resize", () => {
+
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(resize, 150);
+
+        }, { passive: true });
+
+        /* Continúa en la siguiente entrega... */
+        /*======================================================
+        MOTOR DE ESCENAS
+        ======================================================*/
+
+        const SceneManager = {
+
+            scene: 0,
+
+            next(id) {
+
+                this.scene = id;
+
+                switch (id) {
+
+                    case 0:
+
+                        LoaderScene();
+
+                        break;
+
+                    case 1:
+
+                        WelcomeScene();
+
+                        break;
+
+                    case 2:
+
+                        GardenScene();
+
+                        break;
+
+                    case 3:
+
+                        LetterScene();
+
+                        break;
+
+                }
+
+            }
+
+        };
+
+        /*======================================================
+        PARTÍCULAS ATMOSFÉRICAS
+        ======================================================*/
+
+        const particles = [];
+
+        class LightParticle {
+
+            constructor() {
+
+                this.reset(true);
+
+            }
+
+            reset(first = false) {
+
+                this.x = Math.random() * CONFIG.width;
+
+                this.y = first ?
+                    Math.random() * CONFIG.height :
+                    CONFIG.height + 20;
+
+                this.size = Math.random() * 2 + 0.5;
+
+                this.speed = Math.random() * 0.4 + 0.15;
+
+                this.alpha = Math.random() * 0.35 + 0.1;
+
+                this.swing = Math.random() * Math.PI * 2;
+
+                this.swingSpeed = Math.random() * 0.01 + 0.003;
+
+            }
+
+            update() {
+
+                this.y -= this.speed;
+
+                this.swing += this.swingSpeed;
+
+                this.x += Math.sin(this.swing) * 0.25;
+
+                const dx = this.x - pointerX;
+                const dy = this.y - pointerY;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+
+                if (dist < 90) {
+
+                    const force = (90 - dist) / 90;
+                    const safeDist = dist || 1;
+
+                    this.x += (dx / safeDist) * force * 2.2;
+                    this.y += (dy / safeDist) * force * 2.2;
+
+                }
+
+                if (this.y < -20) {
+
+                    this.reset();
+
+                }
+
+            }
+
+            draw() {
+
+                particleCtx.beginPath();
+
+                particleCtx.fillStyle =
+
+                    `rgba(255,255,240,${this.alpha})`;
+
+                particleCtx.arc(
+
+                    this.x,
+
+                    this.y,
+
+                    this.size,
+
+                    0,
+
+                    Math.PI * 2
+
+                );
+
+                particleCtx.fill();
+
+            }
+
+        }
+
+        for (let i = 0; i < CONFIG.particles; i++) {
+
+            particles.push(
+
+                new LightParticle()
+
+            );
+
+        }
+
+        /*======================================================
+        PÉTALOS
+        ======================================================*/
+
+        const petals = [];
+
+        class Petal {
+
+            constructor() {
+
+                this.reset();
+
+            }
+
+            reset() {
+
+                this.x = Math.random() * CONFIG.width;
+
+                this.y = Math.random() * CONFIG.height;
+
+                this.rotation = Math.random() * 360;
+
+                this.rotateSpeed = (Math.random() - .5) * 0.6;
+
+                this.size = CONFIG.mobile ?
+
+                    Math.random() * 8 + 8 :
+
+                    Math.random() * 12 + 10;
+
+                this.speed = Math.random() * 0.35 + 0.2;
+
+                this.swing = Math.random() * 5;
+
+                this.opacity = Math.random() * 0.5 + 0.3;
+
+            }
+
+            update() {
+
+                this.y += this.speed;
+
+                this.rotation += this.rotateSpeed;
+
+                this.x += Math.sin(
+
+                    this.y * 0.01 +
+
+                    this.swing
+
+                );
+
+                if (this.y >
+
+                    CONFIG.height + 30) {
+
+                    this.y = -30;
+
+                    this.x = Math.random() * CONFIG.width;
+
+                }
+
+            }
+
+            draw() {
+
+                particleCtx.save();
+
+                particleCtx.translate(
+
+                    this.x,
+
+                    this.y
+
+                );
+
+                particleCtx.rotate(
+
+                    this.rotation * Math.PI / 180
+
+                );
+
+                particleCtx.fillStyle =
+
+                    `rgba(243,138,166,${this.opacity})`;
+
+                particleCtx.beginPath();
+
+                particleCtx.ellipse(
+
+                    0,
+
+                    0,
+
+                    this.size,
+
+                    this.size * .55,
+
+                    0,
+
+                    0,
+
+                    Math.PI * 2
+
+                );
+
+                particleCtx.fill();
+
+                particleCtx.restore();
+
+            }
+
+        }
+
+        for (let i = 0; i < CONFIG.petals; i++) {
+
+            petals.push(
+
+                new Petal()
+
+            );
+
+        }
+
+        /*======================================================
+        NIEBLA
+        ======================================================*/
+
+        let fogOffset = 0;
+
+        function drawFog() {
+
+            fogOffset += 0.002;
+
+            let gradient =
+
+                particleCtx.createLinearGradient(
+
+                    0,
+
+                    CONFIG.height * 0.55,
+
+                    0,
+
+                    CONFIG.height
+
+                );
+
+            gradient.addColorStop(
+
+                0,
+
+                "rgba(255,255,255,0)"
+
+            );
+
+            gradient.addColorStop(
+
+                1,
+
+                "rgba(255,255,255,.08)"
+
+            );
+
+            particleCtx.fillStyle = gradient;
+
+            particleCtx.fillRect(
+
+                0,
+
+                CONFIG.height * 0.55 +
+
+                Math.sin(fogOffset) * 8,
+
+                CONFIG.width,
+
+                CONFIG.height
+
+            );
+
+        }
+
+        /*======================================================
+        SOL
+        ======================================================*/
+
+        let sunScale = 1;
+
+        function drawSun() {
+
+            sunScale += 0.002;
+
+            particleCtx.save();
+
+            particleCtx.translate(
+
+                CONFIG.width / 2,
+
+                CONFIG.height * .82
+
+            );
+
+            particleCtx.scale(
+
+                1 +
+
+                Math.sin(sunScale) * 0.02,
+
+                1 +
+
+                Math.sin(sunScale) * 0.02
+
+            );
+
+            let g =
+
+                particleCtx.createRadialGradient(
+
+                    0,
+
+                    0,
+
+                    20,
+
+                    0,
+
+                    0,
+
+                    180
+
+                );
+
+            g.addColorStop(
+
+                0,
+
+                "rgba(255,243,191,.85)"
+
+            );
+
+            g.addColorStop(
+
+                0.3,
+
+                "rgba(255,221,135,.25)"
+
+            );
+
+            g.addColorStop(
+
+                1,
+
+                "rgba(255,200,90,0)"
+
+            );
+
+            particleCtx.fillStyle = g;
+
+            particleCtx.beginPath();
+
+            particleCtx.arc(
+
+                0,
+
+                0,
+
+                180,
+
+                0,
+
+                Math.PI * 2
+
+            );
+
+            particleCtx.fill();
+
+            particleCtx.restore();
+
+        }
+
+        /*======================================================
+        RAYOS DE LUZ
+        ======================================================*/
+
+        const rays = [];
+
+        class Ray {
+
+            constructor() {
+
+                this.angle = Math.random() * 360;
+
+                this.alpha = Math.random() * 0.05 + 0.02;
+
+            }
+
+            draw() {
+
+                particleCtx.save();
+
+                particleCtx.translate(
+
+                    CONFIG.width / 2,
+
+                    CONFIG.height
+
+                );
+
+                particleCtx.rotate(
+
+                    this.angle * Math.PI / 180
+
+                );
+
+                let grad =
+
+                    particleCtx.createLinearGradient(
+
+                        0,
+
+                        0,
+
+                        0,
+
+                        -700
+
+                    );
+
+                grad.addColorStop(
+
+                    0,
+
+                    `rgba(255,245,200,${this.alpha})`
+
+                );
+
+                grad.addColorStop(
+
+                    1,
+
+                    "transparent"
+
+                );
+
+                particleCtx.fillStyle = grad;
+
+                particleCtx.fillRect(
+
+                    -5,
+
+                    -700,
+
+                    10,
+
+                    700
+
+                );
+
+                particleCtx.restore();
+
+            }
+
+        }
+
+        for (let i = 0; i < 10; i++) {
+
+            rays.push(
+
+                new Ray()
+
+            );
+
+        }
+
+        /*======================================================
+        SEGUIMIENTO DEL PUNTERO (para reacción de partículas)
+        ======================================================*/
+
+        let pointerX = -1000;
+        let pointerY = -1000;
+
+        document.getElementById("app").addEventListener("pointermove", e => {
+
+            pointerX = e.clientX;
+            pointerY = e.clientY;
+
+        }, { passive: true });
+
+        document.getElementById("app").addEventListener("pointerleave", () => {
+
+            pointerX = -1000;
+            pointerY = -1000;
+
+        }, { passive: true });
+
+        /*======================================================
+        NUBES
+        ======================================================*/
+
+        const clouds = [];
+
+        class Cloud {
+
+            constructor() {
+
+                this.reset(true);
+
+            }
+
+            reset(first = false) {
+
+                this.y = Math.random() * CONFIG.height * 0.26 + CONFIG.height * 0.04;
+
+                this.x = first ? Math.random() * CONFIG.width : -260;
+
+                this.scale = Math.random() * 0.55 + 0.55;
+
+                this.speed = Math.random() * 0.05 + 0.025;
+
+                this.opacity = Math.random() * 0.14 + 0.10;
+
+            }
+
+            update() {
+
+                this.x += this.speed;
+
+                if (this.x > CONFIG.width + 260) {
+
+                    this.reset();
+
+                }
+
+            }
+
+            draw() {
+
+                skyCtx.save();
+
+                skyCtx.translate(this.x, this.y);
+                skyCtx.scale(this.scale, this.scale);
+
+                skyCtx.filter = "blur(16px)";
+
+                skyCtx.fillStyle = `rgba(255,255,255,${this.opacity})`;
+
+                skyCtx.beginPath();
+                skyCtx.ellipse(0, 0, 90, 30, 0, 0, Math.PI * 2);
+                skyCtx.ellipse(60, -14, 60, 24, 0, 0, Math.PI * 2);
+                skyCtx.ellipse(-60, -8, 55, 22, 0, 0, Math.PI * 2);
+                skyCtx.fill();
+
+                skyCtx.filter = "none";
+
+                skyCtx.restore();
+
+            }
+
+        }
+
+        for (let i = 0; i < (CONFIG.mobile ? 3 : 4); i++) {
+
+            clouds.push(new Cloud());
+
+        }
+
+        function drawClouds() {
+
+            skyCtx.clearRect(0, 0, CONFIG.width, CONFIG.height);
+
+            clouds.forEach(c => {
+
+                c.update();
+                c.draw();
+
+            });
+
+        }
+
+        /*======================================================
+        DESTELLOS (al tocar el tulipán)
+        ======================================================*/
+
+        const sparkles = [];
+
+        class Sparkle {
+
+            constructor(x, y) {
+
+                this.x = x;
+                this.y = y;
+
+                this.vx = (Math.random() - 0.5) * 2.4;
+                this.vy = (Math.random() - 0.5) * 2.4 - 0.6;
+
+                this.life = 1;
+                this.size = Math.random() * 2 + 1;
+
+            }
+
+            update() {
+
+                this.x += this.vx;
+                this.y += this.vy;
+
+                this.life -= 0.02;
+
+            }
+
+            draw() {
+
+                if (this.life <= 0) return;
+
+                particleCtx.beginPath();
+
+                particleCtx.fillStyle = `rgba(255,240,200,${Math.max(this.life, 0)})`;
+
+                particleCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+
+                particleCtx.fill();
+
+            }
+
+        }
+
+        function spawnSparkles(x, y) {
+
+            for (let i = 0; i < 16; i++) {
+
+                sparkles.push(new Sparkle(x, y));
+
+            }
+
+        }
+
+        /*======================================================
+        BIBLIOTECA DE FRASES
+        ======================================================*/
+
+        const PHRASES = {
+
+            admiracion: [
+                "Te veo Aracely, me gusta verte, analizarte, admirarte, pensar en lo linda que eres.",
+                "Eres mi ejemplo, eres a quien admiro.",
+                "Cada una de tus expresiones me hace feliz. Dios te ha hecho demasiado hermosa."
+            ],
+
+            gratitud: [
+                "Le doy gracias a Dios porque aprendí de tu vida, de tu devoción, de tu sencillez y humildad.",
+                "Gracias a Dios por lo que hace, y te agradezco a ti por tu fe en quererme.",
+                "Verte y mirarte me da mucha tranquilidad, me haces muy feliz."
+            ],
+
+            paz: [
+                "Me das tranquilidad, como cuando escuchas tu canción o ves tu color favorito.",
+                "Todo de ti me hace feliz y me da paz.",
+                "Verte sonreír y escucharte me da mucha paz y tranquilidad."
+            ],
+
+            esperanza: [
+                "A pesar de las adversidades, una y otra vez retomo la idea de seguir enamorándome de ti.",
+                "Sé que Dios te hará aún más hermosa de lo que ya eres.",
+                "Quiero ser esa herramienta de Dios para dar dicha y alegría a tu vida."
+            ],
+
+            amor: [
+                "Decido amarte porque sí, porque eres tú, nadie más que tú.",
+                "Te amo y más de lo que puedes imaginar, no me canso de elogiarte y amarte.",
+                "Me hace muy feliz estar contigo y apoyarte."
+            ],
+
+            fe: [
+                "Veo a Dios a través de tu vida; me has hecho enamorar más de Él.",
+                "Mi corazón está puesto en Dios Ara, confía en Él.",
+                "Dios sea el centro en nosotros, gracias a ese amor que Él nos da."
+            ],
+
+            futuro: [
+                "Quiero seguir conociéndote, ser tu amigo, tu novio y en un futuro tu esposo.",
+                "Que juntos hagamos la obra y vayamos a por más, llenándonos del Espíritu Santo.",
+                "Dios me guíe para apoyarte, cuidarte y animarte."
+            ],
+
+            devocion: [
+                "Dios me bendijo con un buen tiempo donde tú estás presente.",
+                "Te amo mucho mi dama. Creo que se nota que soy tu mayor admirador.",
+                "Nunca me aburriría de ti porque me gustas mucho mucho."
+            ]
+
+        };
+
+        let lastPhraseCategory = null;
+        let lastPhraseText = null;
+
+        function getRandomPhrase() {
+
+            const categories = Object.keys(PHRASES);
+            let category;
+
+            do {
+
+                category = categories[Math.floor(Math.random() * categories.length)];
+
+            } while (category === lastPhraseCategory && categories.length > 1);
+
+            const options = PHRASES[category];
+            let text;
+
+            do {
+
+                text = options[Math.floor(Math.random() * options.length)];
+
+            } while (text === lastPhraseText && options.length > 1);
+
+            lastPhraseCategory = category;
+            lastPhraseText = text;
+
+            return text;
+
+        }
+
+        function showPhraseBubble(x, y) {
+
+            const bubble = document.createElement("div");
+
+            bubble.className = "phraseBubble";
+            bubble.textContent = getRandomPhrase();
+
+            document.getElementById("app").appendChild(bubble);
+
+            bubble.style.left = x + "px";
+            bubble.style.top = y + "px";
+
+            gsap.fromTo(bubble,
+                { opacity: 0, y: -10 },
+                { opacity: 1, y: -26, duration: 0.6, ease: "power2.out" }
+            );
+
+            gsap.to(bubble, {
+
+                opacity: 0,
+                y: -46,
+                duration: 0.6,
+                delay: 3.8,
+                ease: "power2.in",
+
+                onComplete: () => bubble.remove()
+
+            });
+
+        }
+
+        /*======================================================
+        VERSÍCULOS
+        ======================================================*/
+
+        const VERSES = [
+
+            {
+                ref: "Salmo 143:8",
+                text: "Que la mañana me traiga noticias de tu amor, porque en ti he puesto mi confianza."
+            },
+
+            {
+                ref: "Isaías 40:31",
+                text: "Quien espera en Dios renueva sus fuerzas; puede volar alto como el águila, correr sin cansarse, caminar sin fatigarse."
+            },
+
+            {
+                ref: "Números 6:24-26",
+                text: "Que Dios te bendiga y te guarde; que su rostro brille sobre ti y te conceda su favor y su paz."
+            },
+
+            {
+                ref: "Salmo 121",
+                text: "La ayuda viene de Aquel que hizo el cielo y la tierra; no duerme ni se distrae cuidando tus pasos."
+            },
+
+            {
+                ref: "Proverbios 31:30",
+                text: "La belleza pasajera no vale tanto como un corazón que honra a Dios; eso sí merece ser celebrado."
+            },
+
+            {
+                ref: "Salmo 46:1",
+                text: "Dios es nuestro amparo y fortaleza, nuestro pronto auxilio en las tribulaciones."
+            },
+
+            {
+                ref: "Salmo 23:1",
+                text: "El Señor es mi pastor, nada me faltará. En lugares de delicados pastos me hará descansar."
+            }
+
+        ];
+
+        let verseIndex = 0;
+
+        function showVerse() {
+
+            if (verseIndex >= VERSES.length) verseIndex = 0;
+
+            const verse = VERSES[verseIndex];
+            verseIndex++;
+
+            let box = document.getElementById("versicleBox");
+
+            if (!box) {
+
+                box = document.createElement("div");
+                box.id = "versicleBox";
+
+                document.getElementById("app").appendChild(box);
+
+            }
+
+            box.innerHTML = `
+                <div class="verseText">"${verse.text}"</div>
+                <div class="verseRef">${verse.ref}</div>
+            `;
+
+            gsap.killTweensOf(box);
+
+            gsap.fromTo(box,
+                { opacity: 0, y: 14 },
+                { opacity: 1, y: 0, duration: 1.6, ease: "power2.out" }
+            );
+
+            gsap.to(box, {
+
+                opacity: 0,
+                y: -10,
+                duration: 1.4,
+                delay: 10,
+                ease: "power2.in"
+
+            });
+
+        }
+
+        /*======================================================
+        MARIPOSAS
+        ======================================================*/
+
+        const butterflies = [];
+        let lastButterflyFrame = performance.now();
+
+        class Butterfly {
+
+            constructor(delay) {
+
+                this.el = document.createElement("div");
+                this.el.className = "butterfly";
+
+                this.el.innerHTML = `
+                    <svg viewBox="0 0 40 40">
+                        <path class="wingLeft" d="M20 20 C4 4 -4 10 4 22 C10 30 18 26 20 20 Z" fill="#F6C6D8"/>
+                        <path class="wingRight" d="M20 20 C36 4 44 10 36 22 C30 30 22 26 20 20 Z" fill="#F6C6D8"/>
+                        <ellipse cx="20" cy="20" rx="1.6" ry="7" fill="#5F5347"/>
+                    </svg>
+                `;
+
+                document.getElementById("butterflyLayer").appendChild(this.el);
+
+                this.baseX = CONFIG.width * (0.3 + Math.random() * 0.4);
+                this.baseY = CONFIG.height * (0.35 + Math.random() * 0.2);
+
+                this.t = delay;
+                this.perching = false;
+                this.perchTimer = 0;
+
+                gsap.set(this.el, { x: this.baseX, y: this.baseY });
+
+                gsap.to(this.el.querySelector(".wingLeft"), {
+
+                    scaleX: 0.25,
+                    transformOrigin: "100% 50%",
+                    duration: 0.14,
+                    repeat: -1,
+                    yoyo: true,
+                    ease: "sine.inOut"
+
+                });
+
+                gsap.to(this.el.querySelector(".wingRight"), {
+
+                    scaleX: 0.25,
+                    transformOrigin: "0% 50%",
+                    duration: 0.14,
+                    repeat: -1,
+                    yoyo: true,
+                    ease: "sine.inOut"
+
+                });
+
+                this.el.addEventListener("pointerdown", () => this.startle());
+
+            }
+
+            startle() {
+
+                this.perching = false;
+                this.t += 3;
+
+                gsap.to(this.el, {
+
+                    y: "-=40",
+                    duration: 0.4,
+                    ease: "power2.out"
+
+                });
+
+            }
+
+            update(dt) {
+
+                if (this.perching) {
+
+                    this.perchTimer -= dt;
+
+                    if (this.perchTimer <= 0) {
+
+                        this.perching = false;
+
+                    }
+
+                    return;
+
+                }
+
+                this.t += dt * 0.6;
+
+                const x = this.baseX + Math.sin(this.t) * 90 + Math.sin(this.t * 0.4) * 40;
+                const y = this.baseY + Math.cos(this.t * 0.8) * 50 + Math.sin(this.t * 1.7) * 12;
+
+                gsap.set(this.el, { x, y });
+
+                if (Math.random() < 0.0025) {
+
+                    this.perching = true;
+                    this.perchTimer = 2 + Math.random() * 3;
+
+                }
+
+            }
+
+        }
+
+        function spawnButterflies() {
+
+            if (butterflies.length) return;
+
+            butterflies.push(new Butterfly(0));
+            butterflies.push(new Butterfly(Math.PI));
+
+        }
+
+        function updateButterflies() {
+
+            const now = performance.now();
+            const dt = Math.min((now - lastButterflyFrame) / 1000, 0.1);
+
+            lastButterflyFrame = now;
+
+            butterflies.forEach(b => b.update(dt));
+
+            requestAnimationFrame(updateButterflies);
+
+        }
+
+        updateButterflies();
+
+        /*======================================================
+        PRESIÓN SOSTENIDA — BRILLO
+        ======================================================*/
+
+        let pressTimer = null;
+        const brightnessOverlay = document.getElementById("brightnessOverlay");
+
+        document.getElementById("app").addEventListener("pointerdown", e => {
+
+            brightnessOverlay.style.setProperty("--px", e.clientX + "px");
+            brightnessOverlay.style.setProperty("--py", e.clientY + "px");
+
+            pressTimer = setTimeout(() => {
+
+                gsap.to(brightnessOverlay, { opacity: 1, duration: 0.8, ease: "power2.out" });
+
+            }, 380);
+
+        }, { passive: true });
+
+        ["pointerup", "pointerleave", "pointercancel"].forEach(evt => {
+
+            document.getElementById("app").addEventListener(evt, () => {
+
+                clearTimeout(pressTimer);
+
+                gsap.to(brightnessOverlay, { opacity: 0, duration: 0.6 });
+
+            }, { passive: true });
+
+        });
+
+        /*======================================================
+        GIROSCOPIO — EFECTO DE PROFUNDIDAD
+        ======================================================*/
+
+        function applyTilt(gamma, beta) {
+
+            const x = Math.max(-1, Math.min(1, gamma / 30));
+            const y = Math.max(-1, Math.min(1, (beta - 45) / 30));
+
+            gsap.to("#gardenLayer, #flowerLayer", {
+
+                x: x * 10,
+                y: y * 6,
+                duration: 0.6,
+                ease: "power2.out"
+
+            });
+
+            gsap.to("#butterflyLayer", {
+
+                x: x * 22,
+                y: y * 14,
+                duration: 0.6,
+                ease: "power2.out"
+
+            });
+
+        }
+
+        function handleTilt(e) {
+
+            if (e.gamma === null || e.beta === null) return;
+
+            applyTilt(e.gamma, e.beta);
+
+        }
+
+        function initGyroscope() {
+
+            if (typeof DeviceOrientationEvent === "undefined") return;
+
+            if (typeof DeviceOrientationEvent.requestPermission === "function") {
+
+                DeviceOrientationEvent.requestPermission()
+                    .then(state => {
+
+                        if (state === "granted") {
+
+                            window.addEventListener("deviceorientation", handleTilt);
+
+                        }
+
+                    })
+                    .catch(() => { });
+
+            } else {
+
+                window.addEventListener("deviceorientation", handleTilt);
+
+            }
+
+        }
+
+        /*======================================================
+        ANIMACIÓN PRINCIPAL
+        ======================================================*/
+
+        function animate() {
+
+            requestAnimationFrame(
+
+                animate
+
+            );
+
+            particleCtx.clearRect(
+
+                0,
+
+                0,
+
+                CONFIG.width,
+
+                CONFIG.height
+
+            );
+
+            drawClouds();
+
+            drawSun();
+
+            drawFog();
+
+            for (let i = sparkles.length - 1; i >= 0; i--) {
+
+                sparkles[i].update();
+                sparkles[i].draw();
+
+                if (sparkles[i].life <= 0) sparkles.splice(i, 1);
+
+            }
+
+            rays.forEach(
+
+                r => r.draw()
+
+            );
+
+            particles.forEach(p => {
+
+                p.update();
+
+                p.draw();
+
+            });
+
+            petals.forEach(p => {
+
+                p.update();
+
+                p.draw();
+
+            });
+
+        }
+
+        animate();
+
+        /*======================================================
+        ESCENA LOADER
+        ======================================================*/
+
+        function LoaderScene() {
+
+            setTimeout(() => {
+
+                gsap.to(
+
+                    "#loader",
+
+                    {
+
+                        opacity: 0,
+
+                        duration: 1.2,
+
+                        onComplete() {
+
+                            document
+                                .getElementById("loader")
+                                .style.display = "none";
+
+                            SceneManager.next(1);
+
+                        }
+
+                    }
+
+                );
+
+            }, 2200);
+
+        }
+
+        /*======================================================
+        BIENVENIDA
+        ======================================================*/
+
+        function WelcomeScene() {
+
+            gsap.to(
+
+                "#welcome",
+
+                {
+
+                    opacity: 1,
+
+                    duration: 2,
+
+                    ease: "power2.out"
+
+                }
+
+            );
+
+            gsap.from(
+
+                "#title",
+
+                {
+
+                    y: 60,
+
+                    opacity: 0,
+
+                    duration: 2,
+
+                    ease: "power3.out"
+
+                }
+
+            );
+
+            gsap.from(
+
+                "#subtitle",
+
+                {
+
+                    delay: .4,
+
+                    opacity: 0,
+
+                    y: 25,
+
+                    duration: 1.6
+
+                }
+
+            );
+
+            gsap.from(
+
+                "#beginButton",
+
+                {
+
+                    delay: .9,
+
+                    scale: .85,
+
+                    opacity: 0,
+
+                    duration: 1.2
+
+                }
+
+            );
+
+        }
+
+        /*======================================================
+        BOTÓN
+        ======================================================*/
+
+        document
+
+            .getElementById(
+
+                "beginButton"
+
+            )
+
+            .addEventListener(
+
+                "click",
+
+                () => {
+
+                    if (APP.started) return;
+
+                    APP.started = true;
+
+                    initGyroscope();
+
+                    SceneManager.next(2);
+
+                }
+
+            );
+
+        /*======================================================
+        ESCENA JARDÍN
+        ======================================================*/
+
+        function GardenScene() {
+
+            gsap.to(
+
+                "#welcome",
+
+                {
+
+                    opacity: 0,
+
+                    duration: 1
+
+                }
+
+            );
+
+            gsap.to(
+
+                ".sunGlow",
+
+                {
+
+                    scale: 1.3,
+
+                    opacity: .5,
+
+                    duration: 4
+
+                }
+
+            );
+
+            /*======================================================
+            CREACIÓN DEL JARDÍN
+            ======================================================*/
+
+            const gardenLayer = document.getElementById("gardenLayer");
+            const flowerLayer = document.getElementById("flowerLayer");
+
+            gardenLayer.innerHTML = `
+
+<div id="ground"></div>
+
+`;
+
+            flowerLayer.innerHTML = `
+
+<svg id="flowerSVG"
+viewBox="0 0 300 600"
+xmlns="http://www.w3.org/2000/svg">
+
+<defs>
+
+<linearGradient id="stemGradient"
+x1="0"
+y1="0"
+x2="0"
+y2="1">
+
+<stop offset="0%"
+stop-color="#89C48A"/>
+
+<stop offset="100%"
+stop-color="#5D8E63"/>
+
+</linearGradient>
+
+<linearGradient id="petalGradient"
+x1="0"
+y1="0"
+x2="0"
+y2="1">
+
+<stop offset="0%"
+stop-color="#FFEFF5"/>
+
+<stop offset="45%"
+stop-color="#FF9FC3"/>
+
+<stop offset="100%"
+stop-color="#E8577E"/>
+
+</linearGradient>
+
+</defs>
+
+<ellipse
+
+cx="150"
+cy="585"
+rx="120"
+ry="18"
+
+fill="rgba(0,0,0,.08)"
+
+id="shadow"/>
+
+<path
+
+id="stem"
+
+d="M150 570
+C151 520
+151 470
+150 420
+C149 360
+150 300
+150 230"
+
+stroke="url(#stemGradient)"
+
+stroke-width="10"
+
+stroke-linecap="round"
+
+fill="none"/>
+
+<path
+
+id="leafLeft"
+
+d="M150,520 C134.1,526.2 105.8,512.7 74.2,480.6 C45.9,452.2 30.5,423.1 39.6,397.4 C66.1,391 93.5,409.4 118.8,440.5 C147.4,475.3 157.9,504.8 150,520 Z"
+
+fill="#78B881"
+
+opacity=".95"/>
+
+<path
+
+id="leafRight"
+
+d="M150,470 C142.1,454.8 152.6,425.3 181.2,390.5 C206.5,359.4 233.9,341 260.4,347.4 C269.5,373.1 254.1,402.2 225.8,430.6 C194.2,462.7 165.9,476.2 150,470 Z"
+
+fill="#7FC687"
+
+opacity=".95"/>
+
+<ellipse
+
+id="bud"
+
+cx="150"
+
+cy="226"
+
+rx="24"
+
+ry="20"
+
+fill="#6FA478"/>
+
+<g id="petalCenter">
+<path d="M150,230 C130,225 120,205 121,178 C122,158 131,144 150,136 C169,144 178,158 179,178 C180,205 170,225 150,230 Z" fill="url(#petalGradient)"/>
+<path d="M150,222 C136,217 129,202 130,182 C131,166 138,155 150,148 C162,155 169,166 170,182 C171,202 164,217 150,222 Z" fill="rgba(255,255,255,.30)"/>
+</g>
+
+<g id="petalLeft" transform="rotate(-34 150 230)">
+<path d="M150,230 C130,225 120,205 121,178 C122,158 131,144 150,136 C169,144 178,158 179,178 C180,205 170,225 150,230 Z" fill="url(#petalGradient)"/>
+<path d="M150,222 C136,217 129,202 130,182 C131,166 138,155 150,148 C162,155 169,166 170,182 C171,202 164,217 150,222 Z" fill="rgba(255,255,255,.30)"/>
+</g>
+
+<g id="petalRight" transform="rotate(34 150 230)">
+<path d="M150,230 C130,225 120,205 121,178 C122,158 131,144 150,136 C169,144 178,158 179,178 C180,205 170,225 150,230 Z" fill="url(#petalGradient)"/>
+<path d="M150,222 C136,217 129,202 130,182 C131,166 138,155 150,148 C162,155 169,166 170,182 C171,202 164,217 150,222 Z" fill="rgba(255,255,255,.30)"/>
+</g>
+
+</svg>
+
+`;
+
+            const style = document.createElement("style");
+
+            style.textContent = `
+
+#ground{
+
+position:absolute;
+
+bottom:0;
+
+width:100%;
+
+height:26%;
+
+background:
+
+linear-gradient(
+
+180deg,
+
+rgba(88,126,92,.15),
+
+rgba(67,104,73,.45)
+
+);
+
+backdrop-filter:blur(8px);
+
+}
+
+#flowerSVG{
+
+width:min(72vw,290px);
+
+height:auto;
+
+overflow:visible;
+
+filter:
+
+drop-shadow(0 10px 18px rgba(0,0,0,.15));
+
+}
+
+`;
+
+            document.head.appendChild(style);
+
+            /*======================================================
+            ESTADO INICIAL
+            ======================================================*/
+
+            const stemPath = document.getElementById("stem");
+            const stemLength = stemPath.getTotalLength();
+
+            stemPath.style.strokeDasharray = stemLength;
+            stemPath.style.strokeDashoffset = stemLength;
+
+            gsap.set("#leafLeft", {
+
+                scale: 0,
+
+                transformOrigin: "94% 96%"
+
+            });
+
+            gsap.set("#leafRight", {
+
+                scale: 0,
+
+                transformOrigin: "6% 96%"
+
+            });
+
+            gsap.set("#bud", {
+
+                scale: 0,
+
+                transformOrigin: "50% 100%"
+
+            });
+
+            gsap.set("#petalCenter", {
+
+                scaleY: 0,
+
+                transformOrigin: "50% 100%"
+
+            });
+
+            gsap.set("#petalLeft", {
+
+                scale: 0,
+
+                transformOrigin: "50% 100%"
+
+            });
+
+            gsap.set("#petalRight", {
+
+                scale: 0,
+
+                transformOrigin: "50% 100%"
+
+            });
+
+            /*======================================================
+            ANIMACIÓN DEL CRECIMIENTO
+            ======================================================*/
+
+            const tl = gsap.timeline();
+
+            tl.to("#stem", {
+
+                duration: 3.2,
+
+                strokeDashoffset: 0,
+
+                ease: "power2.out"
+
+            })
+
+                .to("#leafLeft", {
+
+                    scale: 1,
+
+                    duration: 1,
+
+                    ease: "back.out(2)"
+
+                }, "-=.5")
+
+                .to("#leafRight", {
+
+                    scale: 1,
+
+                    duration: 1,
+
+                    ease: "back.out(2)"
+
+                }, "-=.8")
+
+                .to("#bud", {
+
+                    scale: 1,
+
+                    duration: 1.2,
+
+                    ease: "elastic.out(1,.6)"
+
+                }, "-=.4")
+
+                .to("#petalCenter", {
+
+                    scaleY: 1,
+
+                    duration: 1.1,
+
+                    ease: "power2.out"
+
+                })
+
+                .to("#petalLeft", {
+
+                    scale: 1,
+
+                    rotation: -22,
+
+                    duration: .8,
+
+                    ease: "back.out(2)"
+
+                }, "-=.6")
+
+                .to("#petalRight", {
+
+                    scale: 1,
+
+                    rotation: 22,
+
+                    duration: .8,
+
+                    ease: "back.out(2)"
+
+                }, "-=.8")
+
+                .call(onBloomComplete);
+
+            /*======================================================
+            RESPIRACIÓN
+            ======================================================*/
+
+            gsap.to("#flowerSVG", {
+
+                y: -4,
+
+                duration: 2.8,
+
+                repeat: -1,
+
+                yoyo: true,
+
+                ease: "sine.inOut"
+
+            });
+
+            /*======================================================
+            VIENTO
+            ======================================================*/
+
+            gsap.to("#leafLeft", {
+
+                rotation: 4,
+
+                duration: 2.6,
+
+                repeat: -1,
+
+                yoyo: true,
+
+                transformOrigin: "94% 96%",
+
+                ease: "sine.inOut"
+
+            });
+
+            gsap.to("#leafRight", {
+
+                rotation: -4,
+
+                duration: 2.8,
+
+                repeat: -1,
+
+                yoyo: true,
+
+                transformOrigin: "6% 96%",
+
+                ease: "sine.inOut"
+
+            });
+
+            /*======================================================
+            VIENTO (pétalos): se agrega dentro de onBloomComplete,
+            una vez que ya terminaron de abrirse, para no pelear
+            con esa animación de apertura
+            ======================================================*/
+
+            /*======================================================
+            INTERACCIÓN
+            ======================================================*/
+
+            document
+
+                .getElementById("flowerSVG")
+
+                .addEventListener("click", (e) => {
+
+                    gsap.fromTo(
+
+                        "#flowerSVG",
+
+                        {
+
+                            scale: 1
+
+                        },
+
+                        {
+
+                            scale: 1.06,
+
+                            duration: .25,
+
+                            yoyo: true,
+
+                            repeat: 1,
+
+                            ease: "power2.out"
+
+                        }
+
+                    );
+
+                    for (let i = 0; i < 12; i++) {
+
+                        petals.push(
+
+                            new Petal()
+
+                        );
+
+                    }
+
+                    spawnSparkles(e.clientX, e.clientY);
+
+                    gsap.to(".sunGlow", {
+
+                        opacity: 0.55,
+                        duration: 0.35,
+                        yoyo: true,
+                        repeat: 1,
+                        ease: "power2.out"
+
+                    });
+
+                });
+
+            /*======================================================
+            TOCAR UN PÉTALO — MUESTRA UNA FRASE
+            ======================================================*/
+
+            ["petalLeft", "petalCenter", "petalRight"].forEach(id => {
+
+                const petalEl = document.getElementById(id);
+
+                if (!petalEl) return;
+
+                petalEl.style.pointerEvents = "auto";
+                petalEl.style.cursor = "pointer";
+
+                petalEl.addEventListener("click", e => {
+
+                    e.stopPropagation();
+
+                    const hint = document.getElementById("interactionHint");
+                    if (hint) {
+                        gsap.to(hint, { opacity: 0, duration: 0.5, onComplete: () => hint.remove() });
+                    }
+
+                    const rect = petalEl.getBoundingClientRect();
+
+                    showPhraseBubble(
+                        rect.left + rect.width / 2,
+                        rect.top
+                    );
+
+                    gsap.fromTo(petalEl,
+                        { scale: 1 },
+                        {
+                            scale: 1.08,
+                            duration: 0.18,
+                            yoyo: true,
+                            repeat: 1,
+                            transformOrigin: "50% 100%"
+                        }
+                    );
+
+                });
+
+            });
+
+        }
+
+        /*======================================================
+        DESPUÉS DEL FLORECIMIENTO
+        ======================================================*/
+
+        function onBloomComplete() {
+
+            spawnButterflies();
+
+            showVerse();
+
+            ["#petalCenter", "#petalLeft", "#petalRight"].forEach(sel => {
+
+                gsap.to(sel, {
+
+                    rotation: "+=3",
+
+                    duration: 2.2,
+
+                    repeat: -1,
+
+                    yoyo: true,
+
+                    transformOrigin: "50% 100%",
+
+                    ease: "sine.inOut"
+
+                });
+
+            });
+
+            const uiLayer = document.getElementById("uiLayer");
+
+            if (!document.getElementById("interactionHint")) {
+                const hint = document.createElement("div");
+                hint.id = "interactionHint";
+                hint.textContent = "✨ Toca los pétalos ✨";
+                uiLayer.appendChild(hint);
+                gsap.to(hint, { opacity: 1, duration: 1, delay: 1 });
+            }
+
+            if (!document.getElementById("verseBtn")) {
+
+                const verseBtn = document.createElement("button");
+
+                verseBtn.id = "verseBtn";
+                verseBtn.className = "pulse-btn";
+                verseBtn.textContent = "📖 Ver versículo";
+
+                uiLayer.appendChild(verseBtn);
+
+                gsap.to(verseBtn, {
+                    opacity: 1,
+                    duration: 1.2,
+                    delay: 1.4,
+                    ease: "power2.out"
+                });
+
+                verseBtn.addEventListener("click", () => showVerse());
+
+            }
+
+            if (document.getElementById("readLetterBtn")) return;
+
+            const btn = document.createElement("button");
+
+            btn.id = "readLetterBtn";
+            btn.className = "pulse-btn";
+            btn.textContent = "Leer tu carta";
+
+            uiLayer.appendChild(btn);
+
+            gsap.to(btn, {
+                opacity: 1,
+                duration: 1.2,
+                delay: 1,
+                ease: "power2.out"
+            });
+
+            btn.addEventListener("click", () => {
+
+                btn.style.pointerEvents = "none";
+                gsap.to(btn, { opacity: 0, duration: 0.5 });
+                SceneManager.next(3);
+
+            });
+
+        }
+
+        /*======================================================
+        CARTA — CONTENIDO
+        (Nota: estos párrafos son un marcador de posición general.
+        La sección 15 de tus indicaciones pide que la carta se
+        inspire únicamente en tus propias dedicatorias — reemplaza
+        este arreglo con tu texto real cuando lo tengas listo)
+        ======================================================*/
+
+        const LETTER_PARAGRAPHS = [
+
+            "Esta es una cartita para ti mi dama, primeramente se que Dios siempre está, y tu eres parte de Su grandeza.",
+
+            "Verte sonreír, escucharte y simplemente mirarte es de mis actividades más bonitas porque te veo a ti, la persona que me encanta y de la que estoy enamorado.",
+
+            "Una y otra vez retomo la idea de seguir enamorándome de ti y conociéndote. Creo que todo en ti es hermoso.",
+
+            "Decido amarte porque sí, porque eres tú y nadie más. Eres mi ejemplo, a quien admiro, y a través de tu vida veo a Dios. Me has hecho enamorar más de Él, y sigo aprendiendo a tu lado.",
+
+            "Es una bendición adorar a Dios juntos. Le doy gracias porque aprendí de tu devoción, de tu sencillez y humildad. Que Dios sea siempre el centro, Te amo mucho mi dama."
+
+        ];
+
+        /*======================================================
+        ESCENA: CARTA
+        ======================================================*/
+
+        function LetterScene() {
+
+            SceneManager.scene = 3;
+
+            const letterLayer = document.getElementById("letterLayer");
+
+            letterLayer.innerHTML = `
+
+<div class="letterCard">
+<div class="letterTitle">Para ti, Aracely</div>
+<div id="letterBody"></div>
+<button id="closeLetterBtn" class="pulse-btn">Cerrar</button>
+</div>
+
+`;
+
+            letterLayer.style.pointerEvents = "auto";
+
+            gsap.to("#letterLayer", {
+                opacity: 1,
+                duration: 1,
+                ease: "power2.out"
+            });
+
+            const body = document.getElementById("letterBody");
+            let paraIndex = 0;
+
+            function typeParagraph() {
+
+                if (paraIndex >= LETTER_PARAGRAPHS.length) {
+
+                    gsap.to("#closeLetterBtn", {
+                        opacity: 1,
+                        duration: 0.8
+                    });
+
+                    return;
+
+                }
+
+                const text = LETTER_PARAGRAPHS[paraIndex];
+
+                const p = document.createElement("div");
+                p.className = "letterParagraph";
+
+                const cursor = document.createElement("span");
+                cursor.className = "typingCursor";
+
+                body.appendChild(p);
+
+                let charIndex = 0;
+                const speed = 28;
+
+                function typeChar() {
+
+                    if (charIndex < text.length) {
+
+                        p.textContent = text.slice(0, charIndex + 1);
+                        p.appendChild(cursor);
+
+                        charIndex++;
+
+                        const lastChar = text.charAt(charIndex - 1);
+                        const pause = (lastChar === "," || lastChar === ".") ? speed * 6 : speed;
+
+                        setTimeout(typeChar, pause);
+
+                    } else {
+
+                        cursor.remove();
+
+                        paraIndex++;
+
+                        if (paraIndex % 2 === 0) {
+
+                            showVerse();
+
+                        }
+
+                        setTimeout(typeParagraph, 650);
+
+                    }
+
+                }
+
+                typeChar();
+
+            }
+
+            typeParagraph();
+
+            document.getElementById("closeLetterBtn").addEventListener("click", () => {
+
+                gsap.to("#letterLayer", {
+
+                    opacity: 0,
+                    duration: 0.8,
+
+                    onComplete: () => {
+
+                        letterLayer.style.pointerEvents = "none";
+                        letterLayer.innerHTML = "";
+
+                        const openBtn = document.getElementById("readLetterBtn");
+                        if (openBtn) {
+                            openBtn.style.pointerEvents = "auto";
+                            gsap.to(openBtn, { opacity: 1, duration: 0.8 });
+                        }
+
+                    }
+
+                });
+
+            });
+
+        }
+
+        /*======================================================
+        INICIAR
+        ======================================================*/
+
+        SceneManager.next(0);
+    </script>
+
+</body>
+
+</html>

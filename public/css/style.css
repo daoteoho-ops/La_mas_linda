@@ -1,0 +1,1097 @@
+/* =========================================================
+   VARIABLES
+========================================================= */
+
+:root {
+    --black: #050505;
+    --white: #ffffff;
+
+    --scene-width: min(100vw,
+            calc(100vh * 0.5625));
+
+    --scene-height: min(100vh,
+            calc(100vw * 1.7777778));
+
+    --ease-smooth: cubic-bezier(0.22,
+            1,
+            0.36,
+            1);
+}
+
+
+/* =========================================================
+   RESET
+========================================================= */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+}
+
+body {
+    overflow: hidden;
+    background: var(--black);
+    color: var(--white);
+
+    font-family:
+        Inter,
+        Arial,
+        Helvetica,
+        sans-serif;
+}
+
+button {
+    font: inherit;
+}
+
+
+/* =========================================================
+   PRE-INTRO (LA CAJITA)
+========================================================= */
+
+.pre-intro {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #050505;
+    transition: opacity 1s ease, visibility 1s ease;
+}
+
+.pre-intro.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.pre-intro-box {
+    background: linear-gradient(145deg, #1f1b18, #120f0c);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 40px 30px;
+    max-width: 400px;
+    width: 85%;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), inset 0 0 20px rgba(0, 0, 0, 0.5);
+    animation: boxAppear 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    transform: translateY(20px);
+    opacity: 0;
+}
+
+@keyframes boxAppear {
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.pre-intro-message {
+    color: #e5d8c5;
+    font-size: 16px;
+    line-height: 1.7;
+    margin-bottom: 30px;
+    font-weight: 300;
+    opacity: 0;
+    animation: fadeInText 1.5s ease 0.5s forwards;
+}
+
+@keyframes fadeInText {
+    to { opacity: 1; }
+}
+
+.pre-intro-button {
+    background: transparent;
+    color: #d1bfae;
+    border: 1px solid rgba(209, 191, 174, 0.4);
+    padding: 12px 24px;
+    border-radius: 4px;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    opacity: 0;
+    animation: fadeInText 1.5s ease 1s forwards;
+}
+
+.pre-intro-button:hover {
+    background: rgba(209, 191, 174, 0.1);
+    border-color: #d1bfae;
+}
+
+
+/* =========================================================
+   INTRO
+========================================================= */
+
+.intro {
+    position: fixed;
+    inset: 0;
+
+    z-index: 1000;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+
+    background:
+        radial-gradient(circle at 50% 45%,
+            rgba(255, 255, 255, 0.06),
+            transparent 35%),
+        #050505;
+
+    transition:
+        opacity 1.2s var(--ease-smooth),
+        visibility 1.2s ease;
+}
+
+.intro.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+
+/* =========================================================
+   LUZ DE LA INTRO
+========================================================= */
+
+.intro-glow {
+    position: absolute;
+
+    width: 45vmin;
+    height: 45vmin;
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(circle,
+            rgba(255, 238, 181, 0.12),
+            transparent 70%);
+
+    filter: blur(20px);
+
+    animation:
+        introBreath 5s ease-in-out infinite;
+}
+
+
+/* =========================================================
+   PUERTA
+========================================================= */
+
+.door-scene {
+    position: relative;
+
+    width: min(72vw,
+            430px);
+
+    aspect-ratio: 0.58;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    /* overflow visible para que el botón ENTRA no quede cortado */
+    overflow: visible;
+
+    cursor: pointer;
+}
+
+
+/* MARCO */
+
+.door-frame {
+    position: absolute;
+    inset: 0;
+
+    padding: 13px;
+
+    border-radius: 7px 7px 0 0;
+
+    background:
+        linear-gradient(135deg,
+            #4a3320, /* Madera marco claro */
+            #2a1a0f); /* Madera marco oscuro */
+
+    box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.08),
+        0 20px 80px rgba(0, 0, 0, 0.8);
+
+    transform-origin: left center;
+}
+
+
+/* PUERTA */
+
+.door {
+    position: relative;
+
+    width: 100%;
+    height: 100%;
+
+    overflow: hidden;
+
+    border-radius: 2px;
+
+    background:
+        linear-gradient(120deg,
+            #6b4226, /* Madera café clara */
+            #4f2c16 50%,
+            #381c0b); /* Madera café oscura */
+
+    box-shadow:
+        inset 0 0 50px rgba(0, 0, 0, 0.7);
+}
+
+
+/* LUZ QUE SALE DE LA PUERTA */
+
+.door-light {
+    position: absolute;
+
+    inset: -20%;
+
+    background:
+        radial-gradient(ellipse at center,
+            rgba(255, 241, 197, 0.95),
+            rgba(255, 216, 120, 0.24) 30%,
+            transparent 65%);
+
+    opacity: 0;
+
+    transform:
+        scale(0.7);
+
+    transition:
+        opacity 0.8s ease,
+        transform 1.2s var(--ease-smooth);
+}
+
+.door-scene:hover .door-light {
+    opacity: 0.35;
+    transform: scale(1);
+}
+
+
+/* PANEL SUPERIOR */
+
+.door-panel {
+    position: absolute;
+
+    left: 10%;
+    right: 10%;
+
+    border: 1px solid rgba(255,
+            255,
+            255,
+            0.06);
+
+    background:
+        linear-gradient(135deg,
+            rgba(255, 255, 255, 0.03),
+            rgba(0, 0, 0, 0.1));
+}
+
+.door-panel-top {
+    top: 9%;
+    height: 37%;
+}
+
+.door-panel-bottom {
+    bottom: 8%;
+    height: 34%;
+}
+
+
+/* MANIJA */
+
+.door-handle {
+    position: absolute;
+
+    right: 12%;
+    top: 53%;
+
+    width: 12px;
+    height: 12px;
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(circle at 35% 35%,
+            #f5dd9b,
+            #9a6d29);
+
+    box-shadow:
+        0 0 12px rgba(255,
+            205,
+            107,
+            0.25);
+}
+
+
+/* TEXTO */
+
+.door-title {
+    position: absolute;
+
+    inset: auto 0 14%;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    pointer-events: none;
+
+    letter-spacing: 0.28em;
+
+    text-shadow:
+        0 2px 15px rgba(0, 0, 0, 0.7);
+}
+
+.door-title span {
+    font-size: clamp(1rem,
+            3vw,
+            1.5rem);
+
+    font-weight: 600;
+}
+
+.door-title small {
+    margin-top: 8px;
+
+    font-size: 0.55rem;
+
+    letter-spacing: 0.2em;
+
+    opacity: 0.6;
+}
+
+
+/* BOTÓN — hijo directo del .intro, debajo de .door-scene */
+
+.enter-button {
+    margin-top: 28px;
+
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    padding: 13px 32px;
+    color: white;
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 999px;
+    cursor: pointer;
+    letter-spacing: 0.25em;
+    font-size: 0.72rem;
+    z-index: 1100;
+    pointer-events: auto;
+    flex-shrink: 0;
+
+    transition:
+        background 0.3s ease,
+        border-color 0.3s ease,
+        transform 0.3s ease;
+}
+
+.enter-button:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.5);
+    transform: translateY(-3px);
+}
+
+
+/* =========================================================
+   EXPERIENCIA
+========================================================= */
+
+.experience {
+    position: fixed;
+    inset: 0;
+
+    display: grid;
+    place-items: center;
+
+    background: #071006;
+
+    opacity: 0;
+    visibility: hidden;
+
+    transition:
+        opacity 1s ease,
+        visibility 1s ease;
+}
+
+.experience.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+
+/* =========================================================
+   ESCENA 9:16
+========================================================= */
+
+.scene {
+    position: relative;
+
+    width: var(--scene-width);
+    height: var(--scene-height);
+
+    max-width: 100vw;
+    max-height: 100vh;
+
+    aspect-ratio: 9 / 16;
+
+    overflow: hidden;
+
+    isolation: isolate;
+
+    background: #7fc4ef;
+}
+
+
+/* =========================================================
+   CAPAS
+========================================================= */
+
+.layer {
+    position: absolute;
+
+    inset: -2.5%;
+
+    pointer-events: none;
+
+    transform:
+        translate3d(var(--parallax-x, 0px),
+            var(--parallax-y, 0px),
+            0) scale(var(--layer-scale, 1.025));
+
+    will-change:
+        transform;
+
+    transition:
+        transform 0.15s linear;
+}
+
+.layer img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    user-select: none;
+
+    -webkit-user-drag: none;
+}
+
+
+/* ---------------------------------------------------------
+   Z-INDEX
+--------------------------------------------------------- */
+
+.layer-sky {
+    z-index: 1;
+    --layer-scale: 1.01;
+}
+
+.layer-branches {
+    z-index: 2;
+    --layer-scale: 1.025;
+}
+
+.layer-lit-leaves {
+    z-index: 3;
+    --layer-scale: 1.035;
+}
+
+.layer-leaves {
+    z-index: 4;
+    --layer-scale: 1.045;
+}
+
+.layer-dark-foliage {
+    z-index: 5;
+    --layer-scale: 1.055;
+}
+
+
+.layer-flower {
+    z-index: 6;
+
+    /* Sobrescribir el inset heredado del .layer base.
+       inset: 0 = el contenedor coincide EXACTAMENTE con la escena.
+       El .layer base usa inset: -2.5% que agranda el div y hace
+       que object-fit: cover escale la imagen hacia arriba. */
+    inset: 0;
+
+    border: 0;
+    padding: 0;
+
+    cursor: pointer;
+    pointer-events: auto;
+    background: transparent;
+
+    transform:
+        translate3d(var(--parallax-x, 0px),
+            var(--parallax-y, 0px),
+            0);
+
+    transform-origin: center center;
+
+    outline: none;
+
+    transition:
+        transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.3s ease;
+}
+
+/* La imagen de la flor se muestra en tamaño natural sin zoom */
+.layer-flower img {
+    object-fit: contain;
+}
+
+/* Microinteracción: la flor respira levemente al pasar el cursor */
+.layer-flower:hover {
+    filter: brightness(1.06);
+    transform:
+        translate3d(var(--parallax-x, 0px),
+            var(--parallax-y, 0px),
+            0) scale(1.012);
+}
+
+.layer-flower:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.9);
+    outline-offset: -5px;
+}
+
+
+/* =========================================================
+   MANO
+========================================================= */
+
+.layer-photo-hand {
+    z-index: 7;
+
+    opacity: 0;
+
+    /* Estilos de botón */
+    border: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+
+    /*
+    La mano ocupa el lienzo completo (1080×1920).
+    Reducimos al 65% para que sea proporcional a la escena.
+    La mano queda anclada en la esquina inferior izquierda.
+    */
+    transform:
+        translate3d(-115%, 4%, 0) scale(0.65);
+
+    transform-origin: 15% 85%;
+
+    pointer-events: none; /* Se activa en JS cuando entra */
+
+    will-change:
+        transform,
+        opacity;
+    outline: none;
+}
+
+/* Tono de piel más oscuro y bronceado intenso */
+.layer-photo-hand img {
+    filter:
+        brightness(0.60)
+        saturate(1.5)
+        sepia(0.35);
+}
+
+.layer-photo-hand.visible {
+    opacity: 1;
+}
+
+/* =========================================================
+   OJO REFLEJANDO EL PAISAJE (CAPA 8)
+========================================================= */
+
+.layer-eye {
+    z-index: 8;
+
+    inset: 0;
+    
+    border: 0;
+    padding: 0;
+
+    pointer-events: none;
+
+    /* Oculto al inicio */
+    opacity: 0;
+
+    transform:
+        translate3d(var(--parallax-x, 0px),
+            var(--parallax-y, 0px),
+            0);
+
+    will-change: opacity, transform;
+}
+
+/* Imagen clara y original del ojo (sin filtros que lo oscurezcan o hagan transparente) */
+.layer-eye img {
+    object-fit: cover;
+}
+
+
+/* =========================================================
+   VIÑETA
+========================================================= */
+
+.scene-vignette {
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 50;
+
+    pointer-events: none;
+
+    background:
+        radial-gradient(ellipse at center,
+            transparent 45%,
+            rgba(0, 0, 0, 0.16) 100%);
+}
+
+
+/* =========================================================
+   EFECTOS CINEMATOGRÁFICOS (Párpados / Barras)
+========================================================= */
+
+.cinematic-bar {
+    position: fixed;
+    left: 0;
+    width: 100%;
+    height: 50vh; /* Cada barra es media pantalla para poder cerrar del todo */
+    background: #000;
+    z-index: 100;
+    pointer-events: none;
+    box-shadow: 0 0 50px rgba(0,0,0,0.9); /* Sombra para dar profundidad a los párpados */
+    /* Transición extremadamente lenta y soñadora para los parpadeos */
+    transition: transform 2.5s cubic-bezier(0.5, 0.05, 0.2, 1);
+}
+
+.cinematic-bar.top {
+    top: 0;
+    transform: translateY(-100%);
+}
+
+.cinematic-bar.bottom {
+    bottom: 0;
+    transform: translateY(100%);
+}
+
+/* Parpadeo cerrado (pantalla en negro) */
+body.blink-close .cinematic-bar.top,
+body.blink-close .cinematic-bar.bottom {
+    transform: translateY(0);
+}
+
+/* Párpados entrecerrados (Modo cine) */
+body.cinematic-mode .cinematic-bar.top {
+    transform: translateY(-50%); /* Deja 25vh de barra negra arriba (aún más cerrado) */
+}
+body.cinematic-mode .cinematic-bar.bottom {
+    transform: translateY(50%);  /* Deja 25vh de barra negra abajo (aún más cerrado) */
+}
+
+/* Partículas más intensas cuando entra el recuerdo (ojo) */
+body.cinematic-mode .particle {
+    filter: brightness(2) drop-shadow(0 0 8px rgba(255, 255, 255, 0.8));
+    animation-duration: 3s !important;
+}
+
+
+/* =========================================================
+   LUZ AMBIENTAL
+========================================================= */
+
+.ambient-light {
+    position: absolute;
+
+    border-radius: 50%;
+
+    pointer-events: none;
+
+    filter: blur(40px);
+
+    mix-blend-mode: screen;
+}
+
+.ambient-light-1 {
+    z-index: 8;
+
+    width: 36%;
+    aspect-ratio: 1;
+
+    top: -5%;
+    left: -10%;
+
+    background:
+        radial-gradient(circle,
+            rgba(255,
+                230,
+                132,
+                0.26),
+            transparent 70%);
+
+    animation:
+        sunlightBreath 6s ease-in-out infinite;
+}
+
+.ambient-light-2 {
+    z-index: 8;
+
+    width: 42%;
+    aspect-ratio: 1;
+
+    bottom: 0;
+    right: -15%;
+
+    background:
+        radial-gradient(circle,
+            rgba(255,
+                241,
+                163,
+                0.08),
+            transparent 72%);
+
+    animation:
+        sunlightBreath 8s ease-in-out infinite reverse;
+}
+
+
+/* =========================================================
+   PARTICULAS DE LUZ
+========================================================= */
+
+.light-particles {
+    position: absolute;
+
+    inset: 0;
+
+    z-index: 9;
+
+    pointer-events: none;
+}
+
+.particle {
+    position: absolute;
+
+    width: 2px;
+    height: 2px;
+
+    border-radius: 50%;
+
+    background: rgba(255,
+            241,
+            184,
+            0.6);
+
+    filter: blur(0.3px);
+
+    animation:
+        particleFloat 7s ease-in-out infinite;
+}
+
+.p1 {
+    left: 21%;
+    top: 33%;
+    animation-delay: -1s;
+}
+
+.p2 {
+    left: 37%;
+    top: 46%;
+    animation-delay: -4s;
+}
+
+.p3 {
+    left: 64%;
+    top: 27%;
+    animation-delay: -2s;
+}
+
+.p4 {
+    left: 77%;
+    top: 52%;
+    animation-delay: -5s;
+}
+
+.p5 {
+    left: 48%;
+    top: 62%;
+    animation-delay: -3s;
+}
+
+.p6 {
+    left: 18%;
+    top: 69%;
+    animation-delay: -6s;
+}
+
+.p7 {
+    left: 82%;
+    top: 72%;
+    animation-delay: -2.5s;
+}
+
+.p8 {
+    left: 53%;
+    top: 18%;
+    animation-delay: -4.5s;
+}
+
+
+/* =========================================================
+   TEXTO DE AYUDA (CENTER HINTS)
+========================================================= */
+
+.center-hint {
+    position: absolute;
+    z-index: 200;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    color: rgba(255, 255, 255, 0.95);
+    font-size: 24px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.center-hint.show {
+    opacity: 1;
+}
+
+
+/* =========================================================
+   FLASH
+========================================================= */
+
+.transition-flash {
+    position: absolute;
+
+    inset: 0;
+
+    z-index: 100;
+
+    background:
+        radial-gradient(circle at center,
+            rgba(255,
+                255,
+                255,
+                0.9),
+            rgba(255,
+                255,
+                255,
+                0) 70%);
+
+    opacity: 0;
+
+    pointer-events: none;
+}
+
+
+/* =========================================================
+   LABEL
+========================================================= */
+
+.scene-label {
+    position: fixed;
+
+    z-index: 200;
+
+    left: 20px;
+    bottom: 18px;
+
+    color:
+        rgba(255,
+            255,
+            255,
+            0.45);
+
+    font-size: 9px;
+
+    letter-spacing:
+        0.22em;
+
+    text-transform:
+        uppercase;
+
+    pointer-events: none;
+}
+
+
+/* =========================================================
+   ANIMACIONES
+========================================================= */
+
+@keyframes introBreath {
+
+    0%,
+    100% {
+        transform: scale(0.9);
+        opacity: 0.65;
+    }
+
+    50% {
+        transform: scale(1.08);
+        opacity: 1;
+    }
+}
+
+
+@keyframes sunlightBreath {
+
+    0%,
+    100% {
+        transform: scale(0.95);
+        opacity: 0.7;
+    }
+
+    50% {
+        transform: scale(1.08);
+        opacity: 1;
+    }
+}
+
+
+@keyframes particleFloat {
+
+    0% {
+        opacity: 0;
+        transform:
+            translate3d(0,
+                15px,
+                0);
+    }
+
+    25% {
+        opacity: 0.7;
+    }
+
+    75% {
+        opacity: 0.2;
+    }
+
+    100% {
+        opacity: 0;
+        transform:
+            translate3d(8px,
+                -25px,
+                0);
+    }
+}
+
+
+/* =========================================================
+   REALISMO CINEMATOGRÁFICO (Grano y color de piel)
+========================================================= */
+
+/* Oscurecer la piel y dar un tono ligeramente más cálido y fílmico */
+.layer-photo-hand img,
+.layer-eye img {
+    filter: brightness(0.85) contrast(1.12) saturate(0.95) sepia(0.1);
+}
+
+/* Grano de película animado sobre toda la experiencia */
+body::after {
+    content: "";
+    position: fixed;
+    inset: -50%;
+    z-index: 9999;
+    pointer-events: none;
+    background-image: url('data:image/svg+xml,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)"/%3E%3C/svg%3E');
+    opacity: 0.05;
+    animation: grainNoise 0.35s steps(2) infinite;
+    mix-blend-mode: overlay;
+}
+
+@keyframes grainNoise {
+    0%, 100% { transform: translate(0, 0); }
+    10% { transform: translate(-1%, -1%); }
+    20% { transform: translate(1%, 2%); }
+    30% { transform: translate(-2%, -2%); }
+    40% { transform: translate(2%, 1%); }
+    50% { transform: translate(-1%, 2%); }
+    60% { transform: translate(1%, -1%); }
+    70% { transform: translate(2%, 2%); }
+    80% { transform: translate(-2%, 1%); }
+    90% { transform: translate(1%, -2%); }
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 600px) {
+
+    .door-scene {
+        width: min(76vw,
+                360px);
+    }
+
+    .enter-button {
+        bottom: -56px;
+    }
+
+    .scene-label {
+        bottom:
+            calc(12px + env(safe-area-inset-bottom));
+
+        left: 14px;
+
+        font-size: 8px;
+    }
+
+    .flower-hint {
+        bottom:
+            calc(4% + env(safe-area-inset-bottom));
+    }
+}
+
+
+/* =========================================================
+   REDUCCIÓN DE MOVIMIENTO
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .layer {
+        transition: none;
+    }
+}

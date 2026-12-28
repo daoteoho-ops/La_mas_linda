@@ -1,0 +1,1848 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Para Aracely</title>
+    <style>
+        /* ============================================================
+     TOKENS: paleta cálida de atardecer / escritorio con farol
+     ============================================================ */
+        :root {
+            --bg-deep: #170f0a;
+            --wood-dark: #241811;
+            --wood-mid: #34241a;
+            --wood-light: #4a3626;
+            --amber: #ffb877;
+            --amber-soft: #e8c27a;
+            --amber-dim: #a97a45;
+            --paper: #f4ead6;
+            --paper-shadow: #d8c6a4;
+            --ink: #3c2e20;
+            --ink-soft: #6b5642;
+            --rose: #c98374;
+            --wax: #7d2b22;
+            --wax-light: #a8493a;
+
+            --font-display: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', serif;
+            --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --font-sign: 'Segoe Script', 'Bradley Hand', 'Brush Script MT', cursive;
+
+            --vh: 1vh;
+            /* corregido por JS para móviles con barra de navegación */
+            --dawn: 0;
+            /* controlado por JS: intensidad de la luz cálida que crece con cada interacción */
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-deep);
+            overflow: hidden;
+            font-family: var(--font-ui);
+            color: var(--paper);
+            -webkit-user-select: none;
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        /* ============================================================
+     ESCENARIO
+     ============================================================ */
+        #scene {
+            position: fixed;
+            inset: 0;
+            height: calc(var(--vh, 1vh) * 100);
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 1200px;
+        }
+
+        /* fondo: degradado nocturno cálido con viñeta */
+        .backdrop {
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(120% 90% at 30% 20%, rgba(255, 184, 119, 0.10), transparent 60%),
+                linear-gradient(180deg, #120b07 0%, #1c130c 45%, var(--wood-dark) 100%);
+        }
+
+        .vignette {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(120% 90% at 50% 55%, transparent 40%, rgba(0, 0, 0, 0.55) 100%);
+            pointer-events: none;
+        }
+
+        /* luz cálida que va creciendo suavemente con cada interacción con la rosa,
+           como si amaneciera poco a poco sobre el escritorio */
+        .dawn-glow {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(140% 100% at 50% 88%, rgba(255, 184, 119, var(--dawn)), transparent 62%);
+            pointer-events: none;
+            transition: background 1.2s ease;
+        }
+
+        /* profundidad atmosférica: una neblina cálida muy leve hacia el fondo,
+           para que lo lejano se sienta apenas más suave y claro */
+        .atmos-far {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(255, 220, 190, 0.05) 0%, transparent 40%, transparent 60%, rgba(255, 200, 160, 0.04) 100%);
+            filter: blur(1.5px);
+            pointer-events: none;
+        }
+
+        /* capas de fondo que pueden atenuarse muy suavemente cuando aparece una frase,
+           para que la mirada se dirija hacia ella sin recurrir a un desenfoque fuerte */
+        .desk,
+        #heartsLayer,
+        canvas#dust {
+            transition: filter 0.9s ease;
+        }
+
+        #scene.focus-active .desk,
+        #scene.focus-active #heartsLayer,
+        #scene.focus-active canvas#dust {
+            filter: brightness(0.93) saturate(0.92);
+        }
+
+        canvas#dust {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            mix-blend-mode: screen;
+            opacity: 0.85;
+        }
+
+        canvas#dustFore {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            mix-blend-mode: screen;
+            opacity: 0.7;
+            z-index: 7;
+        }
+
+        /* mesa de madera al fondo */
+        .desk {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 38%;
+            background:
+                linear-gradient(180deg, var(--wood-mid) 0%, var(--wood-dark) 100%);
+            box-shadow: inset 0 12px 40px rgba(0, 0, 0, 0.5);
+            will-change: transform;
+        }
+
+        .desk::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: repeating-linear-gradient(90deg,
+                    rgba(0, 0, 0, 0.10) 0px, rgba(0, 0, 0, 0.10) 2px,
+                    transparent 2px, transparent 46px);
+            opacity: 0.5;
+        }
+
+        .desk::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 0;
+            height: 6px;
+            background: linear-gradient(180deg, rgba(255, 184, 119, 0.25), transparent);
+        }
+
+        /* ============================================================
+     FAROL (elemento de iluminación y latido de vida de la escena)
+     ============================================================ */
+        .lantern-wrap {
+            position: absolute;
+            top: 8%;
+            left: 12%;
+            width: min(20vw, 92px);
+            filter: drop-shadow(0 0 18px rgba(255, 184, 119, 0.35));
+            transform-origin: 50% 0%;
+            will-change: transform;
+        }
+
+        .lantern-glow {
+            position: absolute;
+            top: 38%;
+            left: 50%;
+            width: 340px;
+            height: 340px;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle, rgba(255, 184, 119, 0.28) 0%, rgba(255, 184, 119, 0.08) 40%, transparent 70%);
+            pointer-events: none;
+            animation: glowBreathe 5.5s ease-in-out infinite;
+        }
+
+        @keyframes glowBreathe {
+
+            0%,
+            100% {
+                opacity: 0.75;
+                transform: translate(-50%, -50%) scale(1);
+            }
+
+            50% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.08);
+            }
+        }
+
+        .lantern svg {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .flame {
+            transform-origin: 50% 100%;
+            animation: flicker 2.6s ease-in-out infinite;
+        }
+
+        @keyframes flicker {
+
+            0%,
+            100% {
+                transform: scaleY(1) scaleX(1) rotate(0deg);
+                opacity: 1;
+            }
+
+            20% {
+                transform: scaleY(1.06) scaleX(0.96) rotate(-1.5deg);
+                opacity: 0.94;
+            }
+
+            45% {
+                transform: scaleY(0.94) scaleX(1.05) rotate(1.5deg);
+                opacity: 1;
+            }
+
+            70% {
+                transform: scaleY(1.08) scaleX(0.95) rotate(-1deg);
+                opacity: 0.9;
+            }
+        }
+
+        /* ============================================================
+     ROSA — pequeño momento antes de la carta
+     ============================================================ */
+        .rose-stage,
+        .hidden-group {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 4;
+        }
+
+        .rose-stage {
+            transition: opacity 0.95s ease, transform 0.95s ease;
+            will-change: transform;
+        }
+
+        .rose-stage.fading {
+            opacity: 0;
+            transform: scale(0.92) translateY(6px);
+            pointer-events: none;
+        }
+
+        /* el sobre y su carta permanecen intactos: solo se revelan al terminar */
+        .hidden-group {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1.3s ease;
+            will-change: transform, opacity;
+        }
+
+        .hidden-group.unlocked {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .rose-wrap {
+            position: relative;
+            width: min(46vw, 190px);
+            cursor: pointer;
+            transform-origin: 50% 90%;
+            animation: roseSway 6.5s ease-in-out infinite;
+        }
+
+        @keyframes roseSway {
+
+            0%,
+            100% {
+                transform: rotate(-1.3deg);
+            }
+
+            50% {
+                transform: rotate(1.3deg);
+            }
+        }
+
+        .rose-wrap.tapped {
+            animation: roseTap 0.55s ease;
+        }
+
+        @keyframes roseTap {
+            0% {
+                transform: scale(1) rotate(0deg);
+            }
+
+            30% {
+                transform: scale(1.06) rotate(-2deg);
+            }
+
+            60% {
+                transform: scale(0.98) rotate(1.5deg);
+            }
+
+            100% {
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        .rose-bloom-glow {
+            position: absolute;
+            top: 26%;
+            left: 50%;
+            width: 260px;
+            height: 260px;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle, rgba(201, 131, 116, 0.32) 0%, rgba(201, 131, 116, 0.10) 45%, transparent 70%);
+            pointer-events: none;
+            animation: glowBreathe 6s ease-in-out infinite;
+        }
+
+        /* sombra suave que ancla la rosa dentro del espacio, sobre el escritorio */
+        .rose-shadow {
+            position: absolute;
+            left: 50%;
+            bottom: -6%;
+            width: 58%;
+            height: 14%;
+            transform: translateX(-50%);
+            background: radial-gradient(ellipse, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.18) 55%, transparent 75%);
+            filter: blur(2.5px);
+            opacity: calc(0.25 + var(--dawn, 0));
+            pointer-events: none;
+            transition: opacity 1.2s ease;
+        }
+
+        .rose-svg {
+            display: block;
+            width: 100%;
+            height: auto;
+            filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.35));
+            animation: roseBreathe 4.2s ease-in-out infinite;
+            transform-origin: 50% 62%;
+        }
+
+        @keyframes roseBreathe {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.015);
+            }
+        }
+
+        .rose-leaf {
+            transform-origin: 48px 128px;
+            animation: leafSway 5.5s ease-in-out infinite;
+        }
+
+        @keyframes leafSway {
+
+            0%,
+            100% {
+                transform: rotate(0deg);
+            }
+
+            50% {
+                transform: rotate(-4deg);
+            }
+        }
+
+        /* la flor se abre muy poco a poco con cada toque */
+        .rose-petals-outer,
+        .rose-petals-mid,
+        .rose-petals-inner {
+            transform-box: fill-box;
+            transform-origin: 50% 78%;
+            transition: transform 1.3s cubic-bezier(.2, .7, .3, 1);
+        }
+
+        .rose-petals-outer {
+            transform: scale(0.82) rotate(-4deg);
+        }
+
+        .rose-petals-mid {
+            transform: scale(0.9) rotate(-2deg);
+        }
+
+        .rose-bloom.bloom-2 .rose-petals-outer {
+            transform: scale(0.93) rotate(-1deg);
+        }
+
+        .rose-bloom.bloom-2 .rose-petals-mid {
+            transform: scale(1) rotate(0deg);
+        }
+
+        .rose-bloom.bloom-3 .rose-petals-outer {
+            transform: scale(1.02) rotate(0deg);
+        }
+
+        .rose-bloom.bloom-3 .rose-petals-mid {
+            transform: scale(1.08) rotate(0deg);
+        }
+
+        .rose-bloom.bloom-3 .rose-petals-inner {
+            transform: scale(1.08);
+        }
+
+        /* ============================================================
+     PALABRAS FLOTANTES — las frases existen dentro del escenario,
+     no pegadas a la interfaz. Cada una aparece cerca de la rosa,
+     flota con una trayectoria suave, gira levemente y se apaga sola.
+     ============================================================ */
+        .phrase-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 6;
+        }
+
+        .phrase-light {
+            position: absolute;
+            transform: translate(-50%, -50%) translateZ(0) scale(var(--pz, 1)) rotate(var(--rot, 0deg));
+            text-align: center;
+            font-family: var(--font-display);
+            font-style: italic;
+            color: var(--paper);
+            white-space: nowrap;
+            text-shadow: 0 0 12px rgba(255, 200, 150, 0.35), 0 2px 10px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            animation: phraseFloat var(--dur, 4.2s) ease-out forwards;
+        }
+
+        @keyframes phraseFloat {
+            0% {
+                opacity: 0;
+                filter: brightness(1.6);
+                transform: translate(-50%, -50%) translate(0, 10px) scale(calc(var(--pz, 1) * 0.9)) rotate(var(--rot, 0deg));
+            }
+
+            14% {
+                opacity: var(--pa, 0.92);
+                filter: brightness(1.15);
+            }
+
+            80% {
+                opacity: var(--pa, 0.92);
+                filter: brightness(1);
+            }
+
+            100% {
+                opacity: 0;
+                filter: brightness(1);
+                transform: translate(-50%, -50%) translate(var(--dx, 0px), calc(-1 * var(--dy, 40px))) scale(var(--pz, 1)) rotate(calc(var(--rot, 0deg) + 4deg));
+            }
+        }
+
+        /* ============================================================
+     CORAZONES — pequeños destellos de cristal dispersos en el espacio,
+     cada uno con su propia profundidad, tamaño y ritmo.
+     ============================================================ */
+        #heartsLayer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .heart {
+            position: absolute;
+            will-change: transform;
+        }
+
+        .heart-inner {
+            display: block;
+            animation: heartFloat var(--hdur, 7s) ease-in-out infinite;
+            animation-delay: var(--hdelay, 0s);
+            opacity: var(--hop, 0.5);
+            filter: drop-shadow(0 0 4px rgba(255, 210, 190, 0.45));
+        }
+
+        @keyframes heartFloat {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(var(--hrot, 0deg));
+                opacity: var(--hop, 0.5);
+            }
+
+            50% {
+                transform: translateY(calc(-1 * var(--hamp, 10px))) rotate(calc(var(--hrot, 0deg) + 6deg));
+                opacity: calc(var(--hop, 0.5) * 0.7);
+            }
+        }
+
+        /* microinteracciones: nunca se repite la misma sensación dos veces seguidas */
+        .fx-petal {
+            position: absolute;
+            width: 9px;
+            height: 13px;
+            background: var(--rose);
+            border-radius: 60% 60% 60% 0;
+            opacity: 0.9;
+            pointer-events: none;
+            z-index: 5;
+            animation: fxPetalFall 2.6s ease-in forwards;
+        }
+
+        @keyframes fxPetalFall {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+                opacity: 0.9;
+            }
+
+            100% {
+                transform: translate(var(--dx, 20px), 200px) rotate(140deg);
+                opacity: 0;
+            }
+        }
+
+        .fx-spark {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #fff6e0, var(--amber-soft) 60%, transparent 75%);
+            pointer-events: none;
+            z-index: 5;
+            animation: fxSparkPop 1.3s ease-out forwards;
+        }
+
+        @keyframes fxSparkPop {
+            0% {
+                transform: scale(0.2);
+                opacity: 0;
+            }
+
+            30% {
+                transform: scale(1.3);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(0.6) translateY(-18px);
+                opacity: 0;
+            }
+        }
+
+        .fx-firefly {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--amber);
+            box-shadow: 0 0 8px 3px rgba(255, 184, 119, 0.6);
+            pointer-events: none;
+            z-index: 5;
+            animation: fxFireflyDrift 3.2s ease-in-out forwards;
+        }
+
+        @keyframes fxFireflyDrift {
+            0% {
+                transform: translate(0, 0);
+                opacity: 0;
+            }
+
+            15% {
+                opacity: 1;
+            }
+
+            50% {
+                transform: translate(var(--dx, 30px), -30px);
+            }
+
+            100% {
+                transform: translate(calc(var(--dx, 30px) * -1), -8px);
+                opacity: 0;
+            }
+        }
+
+        .fx-ray {
+            position: absolute;
+            width: 2px;
+            height: 130px;
+            background: linear-gradient(180deg, rgba(255, 220, 170, 0.55), transparent);
+            pointer-events: none;
+            z-index: 5;
+            transform-origin: top center;
+            animation: fxRaySweep 1.7s ease-out forwards;
+        }
+
+        @keyframes fxRaySweep {
+            0% {
+                opacity: 0;
+                transform: rotate(-14deg) scaleY(0.4);
+            }
+
+            40% {
+                opacity: 0.85;
+            }
+
+            100% {
+                opacity: 0;
+                transform: rotate(14deg) scaleY(1);
+            }
+        }
+
+        /* ============================================================
+     SOBRE
+     ============================================================ */
+        .envelope-stage {
+            position: relative;
+            z-index: 4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 1400px;
+            animation: envelopeIdle 4.5s ease-in-out infinite;
+        }
+
+        @keyframes envelopeIdle {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-4px);
+            }
+        }
+
+        .envelope {
+            position: relative;
+            width: min(72vw, 300px);
+            aspect-ratio: 3/2;
+            cursor: pointer;
+            transform-style: preserve-3d;
+        }
+
+        .env-body {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(160deg, #efe1c5 0%, var(--paper) 55%, var(--paper-shadow) 100%);
+            border-radius: 4px;
+            box-shadow:
+                0 18px 40px rgba(0, 0, 0, 0.45),
+                0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .env-body::before {
+            /* pliegues laterales inferiores */
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(115deg, transparent 49%, rgba(0, 0, 0, 0.08) 50%, transparent 51%),
+                linear-gradient(65deg, transparent 49%, rgba(0, 0, 0, 0.08) 50%, transparent 51%);
+            border-radius: 4px;
+        }
+
+        .env-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 62%;
+            background: linear-gradient(160deg, #f2e6cc 0%, var(--paper) 60%, var(--paper-shadow) 100%);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            transform-origin: top center;
+            transform: rotateX(0deg);
+            transition: transform 1.1s cubic-bezier(.4, 0, .2, 1);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            z-index: 3;
+        }
+
+        .envelope.open .env-flap {
+            transform: rotateX(178deg);
+        }
+
+        .env-shadow-fold {
+            position: absolute;
+            inset: 0;
+            clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.06), transparent 30%);
+            pointer-events: none;
+        }
+
+        .seal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 15%;
+            aspect-ratio: 1/1;
+            transform: translate(-50%, -58%);
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, var(--wax-light), var(--wax) 70%, #5c1d17 100%);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4), inset 0 -2px 4px rgba(0, 0, 0, 0.35), inset 0 2px 3px rgba(255, 255, 255, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+            transition: transform .5s ease, opacity .5s ease;
+            font-family: var(--font-sign);
+        }
+
+        .seal span {
+            color: rgba(244, 234, 214, 0.85);
+            font-size: clamp(14px, 3.4vw, 18px);
+            transform: translateY(-1px);
+        }
+
+        .envelope.open .seal {
+            transform: translate(-50%, -58%) scale(0.4) rotate(35deg);
+            opacity: 0;
+        }
+
+        /* carta asomando dentro del sobre antes de sacarla */
+        .env-letter-peek {
+            position: absolute;
+            left: 8%;
+            right: 8%;
+            bottom: 8%;
+            height: 0%;
+            background: linear-gradient(180deg, var(--paper), #ece0c4);
+            border-radius: 2px 2px 0 0;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.15);
+            transition: height 0.9s cubic-bezier(.2, .7, .3, 1) 0.5s;
+            z-index: 2;
+        }
+
+        .envelope.open .env-letter-peek {
+            height: 58%;
+        }
+
+        .hint {
+            position: absolute;
+            bottom: 9%;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: clamp(12px, 3.2vw, 14px);
+            letter-spacing: 0.08em;
+            color: rgba(244, 234, 214, 0.55);
+            opacity: 0;
+            animation: hintFade 2.5s ease forwards 2.2s;
+            pointer-events: none;
+        }
+
+        @keyframes hintFade {
+            0% {
+                opacity: 0;
+                transform: translateY(4px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hint.gone {
+            animation: none;
+            opacity: 0;
+            transition: opacity .6s ease;
+        }
+
+        /* ============================================================
+     CARTA (vista de lectura completa)
+     ============================================================ */
+        .letter-veil {
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 7, 4, 0.0);
+            backdrop-filter: blur(0px);
+            z-index: 10;
+            pointer-events: none;
+            transition: background 1s ease, backdrop-filter 1s ease;
+        }
+
+        .letter-veil.show {
+            background: rgba(10, 7, 4, 0.55);
+            backdrop-filter: blur(3px);
+            pointer-events: auto;
+        }
+
+        .letter-card {
+            position: fixed;
+            left: 50%;
+            top: 52%;
+            transform: translate(-50%, -50%) scale(0.7);
+            width: min(90vw, 460px);
+            max-height: 82dvh;
+            background:
+                linear-gradient(180deg, #faf3e2, var(--paper) 8%, var(--paper) 92%, #ece0c4);
+            border-radius: 3px;
+            box-shadow:
+                0 30px 60px rgba(0, 0, 0, 0.5),
+                0 4px 14px rgba(0, 0, 0, 0.3);
+            padding: clamp(22px, 7vw, 40px) clamp(20px, 6vw, 34px);
+            opacity: 0;
+            z-index: 11;
+            display: flex;
+            flex-direction: column;
+            pointer-events: none;
+            transition: transform 1.1s cubic-bezier(.16, .8, .28, 1), opacity 0.9s ease;
+        }
+
+        .letter-card.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+            pointer-events: auto;
+        }
+
+        .letter-card::before {
+            /* textura sutil de papel */
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.015) 0px, transparent 1px, transparent 3px);
+            pointer-events: none;
+        }
+
+        .letter-scroll {
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            padding-right: 4px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--paper-shadow) transparent;
+        }
+
+        .letter-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .letter-scroll::-webkit-scrollbar-thumb {
+            background: var(--paper-shadow);
+            border-radius: 4px;
+        }
+
+        .letter-title {
+            font-family: var(--font-sign);
+            color: var(--rose);
+            font-size: clamp(22px, 6.5vw, 28px);
+            margin: 0 0 clamp(10px, 3vw, 16px) 0;
+            letter-spacing: 0.02em;
+        }
+
+        .letter-body p {
+            font-family: var(--font-display);
+            color: var(--ink);
+            font-size: clamp(14.5px, 4vw, 16.5px);
+            line-height: 1.75;
+            margin: 0 0 1.1em 0;
+            text-align: left;
+        }
+
+        .letter-body p .cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1em;
+            background: var(--ink-soft);
+            margin-left: 1px;
+            vertical-align: -0.15em;
+            animation: blink 0.9s steps(1) infinite;
+        }
+
+        @keyframes blink {
+            50% {
+                opacity: 0;
+            }
+        }
+
+        .letter-sign {
+            font-family: var(--font-sign);
+            color: var(--rose);
+            font-size: clamp(18px, 5vw, 22px);
+            margin-top: 0.4em;
+        }
+
+        .letter-close {
+            align-self: center;
+            margin-top: clamp(14px, 4vw, 20px);
+            background: transparent;
+            border: 1px solid var(--paper-shadow);
+            color: var(--ink-soft);
+            font-family: var(--font-ui);
+            font-size: 12.5px;
+            letter-spacing: 0.06em;
+            padding: 9px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(6px);
+            transition: opacity .6s ease, transform .6s ease, background .25s ease, color .25s ease;
+        }
+
+        .letter-close.ready {
+            opacity: 0.85;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .letter-close:hover {
+            background: rgba(60, 46, 32, 0.06);
+            color: var(--ink);
+        }
+
+        /* ============================================================
+     RESPONSIVE — CELULAR
+     ============================================================ */
+
+        /* Pantallas muy pequeñas (≤ 380px) */
+        @media (max-width: 380px) {
+            .lantern-wrap {
+                width: min(14vw, 54px);
+                top: 5%;
+                left: 6%;
+            }
+
+            .rose-wrap {
+                width: min(52vw, 160px);
+            }
+
+            .envelope {
+                width: min(82vw, 260px);
+            }
+
+            .letter-card {
+                width: 94vw;
+                padding: 18px 16px;
+                max-height: 88dvh;
+                top: 50%;
+            }
+
+            .letter-title {
+                font-size: 20px;
+            }
+
+            .letter-body p {
+                font-size: 13.5px;
+                line-height: 1.7;
+            }
+
+            .phrase-light {
+                font-size: 11px !important;
+                max-width: 80vw;
+                white-space: normal;
+                text-align: center;
+            }
+        }
+
+        /* Celulares estándar (≤ 480px) */
+        @media (max-width: 480px) {
+            .lantern-wrap {
+                width: min(16vw, 64px);
+                top: 6%;
+                left: 8%;
+            }
+
+            .rose-wrap {
+                width: min(50vw, 180px);
+            }
+
+            .envelope {
+                width: min(78vw, 280px);
+            }
+
+            .letter-card {
+                width: 92vw;
+                padding: 20px 16px;
+                max-height: 86dvh;
+                top: 50%;
+                left: 50%;
+            }
+
+            .letter-title {
+                font-size: clamp(20px, 6vw, 24px);
+            }
+
+            .letter-body p {
+                font-size: clamp(13px, 3.8vw, 15.5px);
+                line-height: 1.72;
+            }
+
+            .phrase-light {
+                max-width: 82vw;
+                white-space: normal;
+                text-align: center;
+            }
+
+            .hint {
+                font-size: clamp(11px, 3vw, 13px);
+            }
+
+            .letter-close {
+                font-size: 12px;
+                padding: 8px 18px;
+            }
+
+            .desk {
+                height: 32%;
+            }
+        }
+
+        /* Tablets y pantallas medianas (≥ 768px) */
+        @media (min-width: 768px) {
+            .lantern-wrap {
+                left: 16%;
+                top: 10%;
+            }
+
+            .envelope {
+                width: min(30vw, 320px);
+            }
+
+            .rose-wrap {
+                width: min(22vw, 210px);
+            }
+        }
+
+        /* Escritorio (≥ 1024px) */
+        @media (min-width: 1024px) {
+            .envelope {
+                width: 280px;
+            }
+
+            .letter-card {
+                width: 520px;
+            }
+
+            .rose-wrap {
+                width: 190px;
+            }
+        }
+
+        /* Accesibilidad: respetar preferencia de movimiento reducido */
+        @media (prefers-reduced-motion: reduce) {
+
+            .lantern-glow,
+            .flame,
+            .envelope-stage,
+            .hint,
+            .rose-wrap,
+            .rose-svg,
+            .rose-leaf,
+            .rose-bloom-glow,
+            .compliment,
+            .fx-petal,
+            .fx-spark,
+            .fx-firefly,
+            .fx-ray,
+            .phrase-light,
+            .heart-inner {
+                animation: none !important;
+            }
+
+            .rose-stage,
+            .hidden-group {
+                transition: opacity .4s ease !important;
+            }
+
+            .phrase-light {
+                opacity: var(--pa, 0.92) !important;
+            }
+
+            .heart-inner {
+                opacity: var(--hop, 0.5) !important;
+            }
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+        }
+    </style>
+</head>
+
+<body>
+
+    <main id="scene" aria-label="Un pequeño detalle para Aracely">
+        <div class="backdrop"></div>
+        <div class="dawn-glow" aria-hidden="true"></div>
+        <div class="atmos-far" aria-hidden="true"></div>
+        <canvas id="dust" aria-hidden="true"></canvas>
+        <div id="heartsLayer" aria-hidden="true"></div>
+
+        <!-- FAROL: fuente de luz y vida constante de la escena -->
+        <div class="lantern-wrap" id="lanternWrap">
+            <div class="lantern-glow"></div>
+            <div class="lantern">
+                <svg viewBox="0 0 100 160" xmlns="http://www.w3.org/2000/svg">
+                    <!-- asa -->
+                    <path d="M35 8 Q50 -6 65 8" fill="none" stroke="#5c4530" stroke-width="4" stroke-linecap="round" />
+                    <!-- techo -->
+                    <path d="M28 16 L72 16 L62 30 L38 30 Z" fill="#5c4530" />
+                    <!-- cuerpo de cristal -->
+                    <rect x="30" y="30" width="40" height="70" rx="4" fill="rgba(255,200,140,0.10)" stroke="#5c4530"
+                        stroke-width="3" />
+                    <!-- marco central -->
+                    <line x1="50" y1="30" x2="50" y2="100" stroke="#5c4530" stroke-width="2" opacity="0.6" />
+                    <!-- llama -->
+                    <g class="flame">
+                        <ellipse cx="50" cy="72" rx="9" ry="16" fill="var(--amber)" opacity="0.9" />
+                        <ellipse cx="50" cy="76" rx="5" ry="10" fill="#fff2d8" />
+                    </g>
+                    <!-- base -->
+                    <rect x="24" y="100" width="52" height="10" rx="2" fill="#5c4530" />
+                    <rect x="34" y="110" width="32" height="6" rx="2" fill="#4a3626" />
+                </svg>
+            </div>
+        </div>
+
+        <div class="desk"></div>
+
+        <!-- ROSA: pequeño momento antes de la carta -->
+        <div class="rose-stage" id="roseStage">
+            <div class="rose-wrap" id="roseWrap" role="button" tabindex="0" aria-label="Tocar la rosa">
+                <div class="rose-shadow" aria-hidden="true"></div>
+                <div class="rose-bloom-glow"></div>
+                <svg class="rose-svg" viewBox="0 0 100 170" xmlns="http://www.w3.org/2000/svg">
+                    <!-- tallo -->
+                    <path d="M50 95 C 46 120, 52 140, 48 165" fill="none" stroke="#5b7a4a" stroke-width="2.4"
+                        stroke-linecap="round" />
+                    <!-- hoja -->
+                    <path class="rose-leaf" d="M48 128 C 36 124, 28 132, 26 144 C 38 144, 46 138, 48 128 Z"
+                        fill="#5b7a4a" opacity="0.85" />
+                    <!-- espinas leves -->
+                    <path d="M49 108 l-4 -2 M47 122 l4 2" stroke="#4a6339" stroke-width="1.6" stroke-linecap="round" />
+                    <!-- flor -->
+                    <g class="rose-bloom" id="roseBloom" transform="translate(50 62)">
+                        <path d="M0 34 C -14 30 -16 14 -8 2 C -4 10 0 16 0 22 C 0 16 4 10 8 2 C 16 14 14 30 0 34 Z"
+                            fill="#4a6339" opacity="0.55" />
+                        <g class="rose-petals-outer">
+                            <path
+                                d="M0 30 C -20 24 -22 2 -8 -14 C -14 0 -10 16 0 24 C 10 16 14 0 8 -14 C 22 2 20 24 0 30 Z"
+                                fill="var(--rose)" />
+                        </g>
+                        <g class="rose-petals-mid">
+                            <path
+                                d="M0 22 C -14 16 -15 0 -5 -12 C -9 -1 -6 10 0 16 C 6 10 9 -1 5 -12 C 15 0 14 16 0 22 Z"
+                                fill="var(--wax-light)" />
+                        </g>
+                        <g class="rose-petals-inner">
+                            <path d="M0 12 C -7 8 -8 -2 -2 -8 C -4 -2 -2 5 0 8 C 2 5 4 -2 2 -8 C 8 -2 7 8 0 12 Z"
+                                fill="var(--wax)" />
+                        </g>
+                        <circle cx="0" cy="0" r="2.2" fill="#3a0f0b" opacity="0.5" />
+                    </g>
+                </svg>
+            </div>
+            <p class="hint" id="roseHint">toca la rosa</p>
+        </div>
+
+        <!-- FRASES: existen dentro del escenario, no pegadas a la interfaz -->
+        <div class="phrase-layer" id="phraseLayer" aria-live="polite"></div>
+
+        <!-- SOBRE: se conserva intacto, solo se revela al terminar el momento con la rosa -->
+        <div class="hidden-group" id="envelopeGroup">
+            <div class="envelope-stage">
+                <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Tocar para abrir el sobre">
+                    <div class="env-body"></div>
+                    <div class="env-letter-peek"></div>
+                    <div class="env-shadow-fold"></div>
+                    <div class="env-flap"></div>
+                    <div class="seal"><span>A</span></div>
+                </div>
+            </div>
+            <p class="hint" id="hint">toca el sobre</p>
+        </div>
+
+        <canvas id="dustFore" aria-hidden="true"></canvas>
+
+        <div class="vignette"></div>
+    </main>
+
+    <!-- CARTA: vista de lectura -->
+    <div class="letter-veil" id="letterVeil"></div>
+    <section class="letter-card" id="letterCard" aria-live="polite">
+        <div class="letter-scroll" id="letterScroll">
+            <h1 class="letter-title">Para Aracely</h1>
+            <div class="letter-body" id="letterBody"></div>
+        </div>
+        <button class="letter-close" id="letterClose" type="button">volver</button>
+    </section>
+
+    <script>
+        (function () {
+            "use strict";
+
+            /* ============================================================
+               0. UTILIDADES BÁSICAS
+               ============================================================ */
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            // corrige la altura real de viewport en móviles (barras del navegador)
+            function setVH() {
+                document.documentElement.style.setProperty('--vh', (window.innerHeight * 0.01) + 'px');
+            }
+            setVH();
+            window.addEventListener('resize', setVH);
+
+            function lerp(a, b, t) { return a + (b - a) * t; }
+            function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+            /* ============================================================
+               1. DETECCIÓN DE RENDIMIENTO
+               Mide el primer segundo de frames; si el dispositivo va lento,
+               reduce partículas y desactiva blur para mantener fluidez.
+               ============================================================ */
+            let perfMode = 'high'; // 'high' | 'low'
+            (function detectPerf() {
+                if (reduceMotion) { perfMode = 'low'; return; }
+                let frames = 0;
+                const start = performance.now();
+                function tick() {
+                    frames++;
+                    const elapsed = performance.now() - start;
+                    if (elapsed < 1000) {
+                        requestAnimationFrame(tick);
+                    } else {
+                        const fps = frames / (elapsed / 1000);
+                        if (fps < 45) perfMode = 'low';
+                    }
+                }
+                requestAnimationFrame(tick);
+            })();
+
+            /* ============================================================
+               2. PARTÍCULAS DE POLVO (canvas)
+               Motas de luz muy discretas flotando con física simple:
+               velocidad + leve atracción al tacto + deltaTime.
+               ============================================================ */
+            const canvas = document.getElementById('dust');
+            const ctx = canvas.getContext('2d');
+            let W, H, DPR;
+            let particles = [];
+            let pointer = { x: null, y: null, active: false };
+
+            function resizeCanvas() {
+                DPR = Math.min(window.devicePixelRatio || 1, 2);
+                W = window.innerWidth;
+                H = window.innerHeight;
+                canvas.width = W * DPR;
+                canvas.height = H * DPR;
+                ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+            }
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            function makeParticle() {
+                return {
+                    x: Math.random() * W,
+                    y: Math.random() * H,
+                    r: Math.random() * 1.6 + 0.4,
+                    baseVX: (Math.random() - 0.5) * 6,
+                    baseVY: -Math.random() * 6 - 2,
+                    vx: 0, vy: 0,
+                    alpha: Math.random() * 0.5 + 0.15,
+                    flicker: Math.random() * Math.PI * 2
+                };
+            }
+
+            function initParticles() {
+                const count = perfMode === 'low' ? 14 : 34;
+                particles = Array.from({ length: count }, makeParticle);
+            }
+            initParticles();
+
+            let lastTime = performance.now();
+            function stepParticles(dt) {
+                const t = dt / 1000;
+                for (const p of particles) {
+                    // deriva natural
+                    p.vx = lerp(p.vx, p.baseVX, 0.02);
+                    p.vy = lerp(p.vy, p.baseVY, 0.02);
+
+                    // atracción muy sutil hacia el dedo/cursor
+                    if (pointer.active) {
+                        const dx = pointer.x - p.x, dy = pointer.y - p.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+                        if (dist < 140) {
+                            const force = (1 - dist / 140) * 18;
+                            p.vx += (dx / dist) * force * t;
+                            p.vy += (dy / dist) * force * t;
+                        }
+                    }
+
+                    p.x += p.vx * t;
+                    p.y += p.vy * t;
+                    p.flicker += t * 1.5;
+
+                    // reciclar si sale de pantalla
+                    if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
+                    if (p.x < -10) p.x = W + 10;
+                    if (p.x > W + 10) p.x = -10;
+                    if (p.y > H + 10) p.y = -10;
+                }
+            }
+
+            function drawParticles() {
+                ctx.clearRect(0, 0, W, H);
+                for (const p of particles) {
+                    const a = p.alpha * (0.7 + 0.3 * Math.sin(p.flicker));
+                    ctx.beginPath();
+                    ctx.fillStyle = `rgba(255,200,150,${a.toFixed(3)})`;
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            function loop(now) {
+                const dt = Math.min(now - lastTime, 48); // evita saltos si la pestaña estuvo inactiva
+                lastTime = now;
+                stepParticles(dt);
+                drawParticles();
+                requestAnimationFrame(loop);
+            }
+            requestAnimationFrame(loop);
+
+            /* ============================================================
+               3. PARALLAX SUAVE con lerp — reacciona al puntero/tilt.
+               El farol conserva su fórmula original; el bucle de animación
+               que la aplica (junto con el resto de las capas de profundidad)
+               se define más abajo, una vez existen esas capas.
+               ============================================================ */
+            const lanternWrap = document.getElementById('lanternWrap');
+            let targetRX = 0, targetRY = 0, curRX = 0, curRY = 0;
+
+            function updatePointerTarget(clientX, clientY) {
+                const nx = (clientX / window.innerWidth) - 0.5;
+                const ny = (clientY / window.innerHeight) - 0.5;
+                targetRY = nx * 10;   // rotación Y según X
+                targetRX = -ny * 6;   // rotación X según Y
+                pointer.x = clientX; pointer.y = clientY; pointer.active = true;
+            }
+
+            window.addEventListener('pointermove', (e) => updatePointerTarget(e.clientX, e.clientY));
+            window.addEventListener('pointerleave', () => { pointer.active = false; });
+            window.addEventListener('pointerdown', (e) => updatePointerTarget(e.clientX, e.clientY));
+
+            // inclinación del dispositivo, cuando el navegador la ofrece sin permiso explícito
+            if (window.DeviceOrientationEvent) {
+                window.addEventListener('deviceorientation', (e) => {
+                    if (e.gamma == null || e.beta == null) return;
+                    targetRY = clamp(e.gamma / 3, -10, 10);
+                    targetRX = clamp((e.beta - 45) / 6, -6, 6);
+                });
+            }
+
+            /* ============================================================
+               3b. ROSA — pequeño momento antes de la carta
+               Toques que revelan frases, con una microinteracción distinta
+               cada vez y un escenario que responde poco a poco. Al final,
+               una transición integrada (sin botones) revela el sobre ya
+               existente, que continúa funcionando exactamente igual.
+               ============================================================ */
+            const roseStage = document.getElementById('roseStage');
+            const roseWrap = document.getElementById('roseWrap');
+            const roseBloom = document.getElementById('roseBloom');
+            const phraseLayer = document.getElementById('phraseLayer');
+            const heartsLayer = document.getElementById('heartsLayer');
+            const envelopeGroup = document.getElementById('envelopeGroup');
+            const scene = document.getElementById('scene');
+            const deskEl = document.querySelector('.desk');
+
+            const compliments = [
+                "Hoy te ves muy linda, como siempre.",
+                "Me encantas muchooo, ¿lo sabías?",
+                "Eres el paisaje más hermoso a mis ojos.",
+                "Dios hizo un trabajo muy bonito contigo.",
+                "Me gusta mucho verte sonreír.",
+                "Siempre agradezco a Dios por haberte conocido.",
+                "Espero que siempre tengas un día muy bonito igual de hermoso que tu.",
+                "Hoy también estás muy guapa.",
+                "Dios siga cuidando cada paso que des."
+            ];
+
+            let lastPhraseIndex = -1;
+            function pickCompliment() {
+                if (compliments.length === 1) return compliments[0];
+                let idx;
+                do { idx = Math.floor(Math.random() * compliments.length); }
+                while (idx === lastPhraseIndex);
+                lastPhraseIndex = idx;
+                return compliments[idx];
+            }
+
+            let lastPhraseTimer = null;
+            function showCompliment(text) {
+                clearTimeout(lastPhraseTimer);
+
+                const r = roseWrap.getBoundingClientRect();
+                const anchorX = r.left + r.width * 0.5;
+                const anchorY = r.top + r.height * 0.3;
+
+                const el = document.createElement('p');
+                el.className = 'phrase-light';
+                el.textContent = text;
+
+                // posición dispersa alrededor de la rosa, nunca en el mismo lugar
+                const spreadX = (Math.random() * 2 - 1) * Math.min(window.innerWidth * 0.32, 150);
+                const spreadY = (Math.random() * -1) * 110 - 20;
+                const depth = 0.82 + Math.random() * 0.36;      // más cerca o más lejos
+                const rot = (Math.random() * 2 - 1) * 5;         // giro leve
+                const dx = (Math.random() * 2 - 1) * 26;         // deriva lateral al desvanecer
+                const dy = 34 + Math.random() * 30;              // deriva ascendente al desvanecer
+                const dur = reduceMotion ? 1.8 : 4 + Math.random() * 1.4;
+
+                el.style.left = (anchorX + spreadX) + 'px';
+                el.style.top = (anchorY + spreadY) + 'px';
+                el.style.fontSize = `${(14 * depth + 3).toFixed(1)}px`;
+                el.style.setProperty('--pz', depth.toFixed(2));
+                el.style.setProperty('--rot', rot.toFixed(1) + 'deg');
+                el.style.setProperty('--dx', dx.toFixed(0) + 'px');
+                el.style.setProperty('--dy', dy.toFixed(0) + 'px');
+                el.style.setProperty('--pa', (0.7 + depth * 0.22).toFixed(2));
+                el.style.setProperty('--dur', dur.toFixed(2) + 's');
+
+                phraseLayer.appendChild(el);
+                const cleanup = () => el.remove();
+                el.addEventListener('animationend', cleanup);
+                setTimeout(cleanup, (dur * 1000) + 400);
+
+                // el resto del escenario cede protagonismo un instante, muy suavemente
+                scene.classList.add('focus-active');
+                clearTimeout(lastPhraseTimer);
+                lastPhraseTimer = setTimeout(() => scene.classList.remove('focus-active'), 1500);
+            }
+
+            // --- microinteracciones: cada una se siente distinta, nunca se repiten seguidas ---
+            function fxAnchor() {
+                const r = roseWrap.getBoundingClientRect();
+                return { x: r.left + r.width * 0.5, y: r.top + r.height * 0.32 };
+            }
+
+            function spawnFx(className, styleFn, animMs) {
+                const el = document.createElement('div');
+                el.className = className;
+                styleFn(el);
+                scene.appendChild(el);
+                const cleanup = () => el.remove();
+                el.addEventListener('animationend', cleanup);
+                setTimeout(cleanup, animMs); // respaldo por si el evento no dispara
+            }
+
+            function spawnPetal() {
+                const a = fxAnchor();
+                spawnFx('fx-petal', (el) => {
+                    el.style.setProperty('--dx', (Math.random() * 40 - 20).toFixed(0) + 'px');
+                    el.style.left = (a.x - 5) + 'px';
+                    el.style.top = a.y + 'px';
+                }, 2700);
+            }
+
+            function spawnSpark() {
+                const a = fxAnchor();
+                spawnFx('fx-spark', (el) => {
+                    el.style.left = (a.x + (Math.random() * 50 - 25) - 3) + 'px';
+                    el.style.top = (a.y - 20 + Math.random() * 20) + 'px';
+                }, 1400);
+            }
+
+            function spawnFirefly() {
+                const a = fxAnchor();
+                spawnFx('fx-firefly', (el) => {
+                    el.style.setProperty('--dx', (24 + Math.random() * 24).toFixed(0) + 'px');
+                    el.style.left = (a.x - 40 + Math.random() * 80) + 'px';
+                    el.style.top = (a.y + 30 + Math.random() * 30) + 'px';
+                }, 3300);
+            }
+
+            function spawnRay() {
+                const a = fxAnchor();
+                spawnFx('fx-ray', (el) => {
+                    el.style.left = (a.x - 1) + 'px';
+                    el.style.top = (a.y - 90) + 'px';
+                }, 1800);
+            }
+
+            const fxPool = [spawnPetal, spawnSpark, spawnFirefly, spawnRay];
+
+            // --- el escenario responde poco a poco a cada interacción ---
+            let warmth = 0;
+            function bumpWarmth(threshold) {
+                warmth = Math.min(warmth + 1 / threshold, 1);
+                document.documentElement.style.setProperty('--dawn', (warmth * 0.4).toFixed(3));
+                const cap = perfMode === 'low' ? 18 : 44;
+                if (particles.length < cap) {
+                    particles.push(makeParticle());
+                    if (perfMode !== 'low') particles.push(makeParticle());
+                }
+            }
+
+            function advanceBloom(count, threshold) {
+                roseBloom.classList.remove('bloom-2', 'bloom-3');
+                if (count >= threshold - 1) roseBloom.classList.add('bloom-3');
+                else if (count >= 2) roseBloom.classList.add('bloom-2');
+            }
+
+            // --- transición integrada: la rosa deja paso al sobre, sin botones ---
+            function unlockLetter() {
+                // deja de aplicarle paralaje para que su transición de salida (CSS) no compita con el bucle de profundidad
+                const idx = depthLayers.findIndex((l) => l.el === roseStage);
+                if (idx !== -1) depthLayers.splice(idx, 1);
+
+                roseStage.classList.add('fading');
+                if (!reduceMotion) spawnPetal();
+                setTimeout(() => {
+                    roseStage.style.display = 'none';
+                    envelopeGroup.classList.add('unlocked');
+                }, reduceMotion ? 300 : 950);
+            }
+
+            const unlockThreshold = 5 + Math.floor(Math.random() * 2); // 5 o 6 toques
+            let interactionCount = 0;
+            let roseLocked = false;
+            let tapLock = false;
+            let fxIndex = 0;
+
+            function onRoseTap() {
+                if (roseLocked || tapLock) return;
+                tapLock = true;
+                setTimeout(() => { tapLock = false; }, 380);
+
+                interactionCount++;
+
+                if (!reduceMotion) {
+                    roseWrap.style.animation = 'roseTap 0.55s ease';
+                    setTimeout(() => { roseWrap.style.animation = ''; }, 560);
+                }
+
+                showCompliment(pickCompliment());
+
+                if (!reduceMotion && (perfMode !== 'low' || interactionCount % 2 === 0)) {
+                    fxPool[fxIndex % fxPool.length]();
+                    fxIndex++;
+                }
+
+                bumpWarmth(unlockThreshold);
+                advanceBloom(interactionCount, unlockThreshold);
+
+                if (interactionCount >= unlockThreshold) {
+                    roseLocked = true;
+                    setTimeout(unlockLetter, 900);
+                }
+            }
+
+            roseWrap.addEventListener('click', onRoseTap);
+            roseWrap.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onRoseTap(); }
+            });
+
+            /* ============================================================
+               3c. CORAZONES — pequeños destellos de cristal dispersos en
+               el espacio, cada uno con su propia profundidad y ritmo.
+               Puramente ambientales, nunca alineados ni repetidos.
+               ============================================================ */
+            const heartLayers = []; // { el, depth } para el sistema de paralaje
+
+            function makeHeartSVG() {
+                const ns = 'http://www.w3.org/2000/svg';
+                const svg = document.createElementNS(ns, 'svg');
+                svg.setAttribute('viewBox', '0 0 32 28');
+                svg.setAttribute('width', '14');
+                svg.setAttribute('height', '13');
+                const path = document.createElementNS(ns, 'path');
+                path.setAttribute('d', 'M16 25 C 4 17, 1 9, 8 4 C 12 1.5, 16 4, 16 8 C 16 4, 20 1.5, 24 4 C 31 9, 28 17, 16 25 Z');
+                path.setAttribute('fill', 'rgba(244,234,214,0.9)');
+                svg.appendChild(path);
+                return svg;
+            }
+
+            function initHearts() {
+                const count = perfMode === 'low' ? 5 : 10;
+                for (let i = 0; i < count; i++) {
+                    const depth = 0.25 + Math.random() * 1.1; // algunos muy cerca, otros muy lejos
+                    const outer = document.createElement('div');
+                    outer.className = 'heart';
+                    outer.style.left = (8 + Math.random() * 84) + '%';
+                    outer.style.top = (10 + Math.random() * 62) + '%';
+                    outer.style.willChange = 'transform';
+
+                    const inner = document.createElement('div');
+                    inner.className = 'heart-inner';
+                    const scale = 0.6 + depth * 0.7;
+                    inner.style.transform = `scale(${scale.toFixed(2)})`;
+                    inner.style.setProperty('--hdur', (5 + Math.random() * 4).toFixed(1) + 's');
+                    inner.style.setProperty('--hdelay', (-Math.random() * 6).toFixed(1) + 's');
+                    inner.style.setProperty('--hop', (0.2 + Math.random() * 0.35).toFixed(2));
+                    inner.style.setProperty('--hamp', (6 + Math.random() * 10).toFixed(0) + 'px');
+                    inner.style.setProperty('--hrot', (Math.random() * 16 - 8).toFixed(0) + 'deg');
+                    inner.appendChild(makeHeartSVG());
+
+                    outer.appendChild(inner);
+                    heartsLayer.appendChild(outer);
+                    heartLayers.push({ el: outer, depth });
+                }
+            }
+            initHearts();
+
+            /* ============================================================
+               3d. POLVO DE PRIMER PLANO — motas más grandes y lentas que
+               pasan delante del personaje, para reforzar la inmersión.
+               ============================================================ */
+            const canvasFore = document.getElementById('dustFore');
+            const ctxFore = canvasFore.getContext('2d');
+            let particlesFore = [];
+
+            function resizeCanvasFore() {
+                canvasFore.width = W * DPR;
+                canvasFore.height = H * DPR;
+                ctxFore.setTransform(DPR, 0, 0, DPR, 0, 0);
+            }
+            resizeCanvasFore();
+            window.addEventListener('resize', resizeCanvasFore);
+
+            function makeForeParticle() {
+                return {
+                    x: Math.random() * W,
+                    y: Math.random() * H,
+                    r: Math.random() * 2 + 2,
+                    vx: (Math.random() - 0.5) * 5,
+                    vy: -Math.random() * 4 - 1.5,
+                    alpha: Math.random() * 0.22 + 0.08
+                };
+            }
+
+            if (perfMode !== 'low') {
+                particlesFore = Array.from({ length: 7 }, makeForeParticle);
+            }
+
+            function stepDrawFore(dt) {
+                if (!particlesFore.length) return;
+                const t = dt / 1000;
+                ctxFore.clearRect(0, 0, W, H);
+                for (const p of particlesFore) {
+                    p.x += p.vx * t;
+                    p.y += p.vy * t;
+                    if (p.y < -12) { p.y = H + 12; p.x = Math.random() * W; }
+                    if (p.x < -12) p.x = W + 12;
+                    if (p.x > W + 12) p.x = -12;
+                    ctxFore.beginPath();
+                    ctxFore.fillStyle = `rgba(255,214,170,${p.alpha.toFixed(3)})`;
+                    ctxFore.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctxFore.fill();
+                }
+            }
+
+            /* ============================================================
+               3e. CÁMARA Y PROFUNDIDAD — un único bucle que hace respirar
+               la escena y mueve cada capa (farol, escritorio, rosa/sobre y
+               corazones) a una velocidad distinta según su cercanía,
+               respondiendo también al puntero, al tacto y a la inclinación.
+               ============================================================ */
+            const depthLayers = [
+                { el: deskEl, depth: 0.16, moveY: false },   // fondo: apenas se mueve
+                { el: roseStage, depth: 0.55, moveY: true }, // plano principal
+                { el: envelopeGroup, depth: 0.55, moveY: true }
+            ];
+
+            let lastForeTime = performance.now();
+            function animateDepth(now) {
+                if (!reduceMotion) {
+                    // la cámara nunca está del todo quieta: una respiración muy leve y continua
+                    const t = now / 1000;
+                    const breatheX = Math.sin(t / 2.7) * 1.1;
+                    const breatheY = Math.cos(t / 3.3) * 0.85;
+
+                    curRX = lerp(curRX, targetRX + breatheX, 0.05);
+                    curRY = lerp(curRY, targetRY + breatheY, 0.05);
+
+                    lanternWrap.style.transform = `rotate(${curRY * 0.3}deg) translate(${curRY * 0.4}px, ${curRX * 0.4}px)`;
+
+                    for (const layer of depthLayers) {
+                        if (!layer.el) continue;
+                        const tx = curRY * layer.depth * 1.7;
+                        const ty = layer.moveY ? -curRX * layer.depth * 1.3 : 0;
+                        layer.el.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0)`;
+                    }
+
+                    for (const heart of heartLayers) {
+                        const tx = curRY * heart.depth * 2.2;
+                        const ty = -curRX * heart.depth * 1.6;
+                        heart.el.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0)`;
+                    }
+
+                    const dtFore = Math.min(now - lastForeTime, 48);
+                    lastForeTime = now;
+                    stepDrawFore(dtFore);
+                }
+                requestAnimationFrame(animateDepth);
+            }
+            requestAnimationFrame(animateDepth);
+
+            /* ============================================================
+               4. CARTA — TEXTO
+               El párrafo marcado tal cual se pidió, sin alterar una sola
+               palabra. El resto mantiene el mismo tono, cercano y sencillo.
+               ============================================================ */
+            const paragraphs = [
+                `Linda, antes que nada, gracias por darte un momentito para leer esto. No quiero ser dramático ni nada de eso, solo quería darte un detallito bonito para hecerte sonreir.`,
+
+                `Creo que bastante te hago enojar o mi actitud de lloron es insorpotable, lo se y la verdad no deseo estar asi contigo, soy muy lloron jsjsj y mis palabras te han llegado a herir, pero quiero esforzarme para tambien demostrate que te amo un monton, y hacerte sacar una sonrisa con este detallito, mi esfuerzo con mucho amor para ti, estas cosas solo las hago para ti porque me encantas y la verdad a veces no soy el mejor chico, pero espero que sean pocas las veces que te haga enojar y mas las veces que te haga sonreir, se que no la estas pasando bien por varias situaciones, por eso perdon por no actuar como se deba y hacerte pasar un mal rato, que sepas que te quiero mucho mas que eso te amo mucho, aqui estoy para ti para escucharte y apoyarte.`,
+
+                `Gracias por aguantar a este niño llorón, de verdad. Sé que no siempre es fácil estar cerca de alguien que se pone así, y aun así sigues aquí, y eso lo valoro un montón. Le doy gracias a Dios por haberte puesto en mi camino, por cada momento que hemos compartido, y por la paciencia que me tienes aunque no siempre la merezca.`,
+
+                `Solo quería regalarte esto, hecho con cariño, para que por un ratito te haga sonreir y ojalá pudiera hacer más, pero mientras tanto, aquí estoy, para lo que necesites, para escucharte y para apoyarte en lo que sea.`,
+
+                `Voy a esforzarme por mejorar, y quizas soy muy dramatico, pero tambien quiero mostrarte mas mucho mas este lado tierno y esclusivo para ti.`,
+
+                `Que tengas una linda noche, mi dama. Y por si no fue suficiente: te ves muy linda hoy, enserio me encantas un montonnnnn, hoy, ayer y mañana estas hermosa porque eres tu y me encantas. Quizas soy repetitivo con esto, pero enserio me encantas cada vez que te pienso o te veo me enamoro otra vez de ti, eres muy importante para mi y me gustas muchisimo. Que Dios te cuide y te fortalezca siempre, y que te llene de paz en medio de todo lo que estás viviendo.`
+            ];
+            const signature = "Con todo mi cariño.";
+
+            /* ============================================================
+               5. EFECTO MÁQUINA DE ESCRIBIR
+               Revela párrafo por párrafo, carácter por carácter, con un
+               ritmo levemente variable para que se sienta natural. Respeta
+               "movimiento reducido" mostrando el texto de inmediato.
+               ============================================================ */
+            const letterBody = document.getElementById('letterBody');
+            const letterScroll = document.getElementById('letterScroll');
+            const letterClose = document.getElementById('letterClose');
+
+            function typeParagraphs(list, onDone) {
+                if (reduceMotion) {
+                    list.forEach(text => {
+                        const p = document.createElement('p');
+                        p.textContent = text;
+                        letterBody.appendChild(p);
+                    });
+                    onDone();
+                    return;
+                }
+
+                let pi = 0;
+                function nextParagraph() {
+                    if (pi >= list.length) { onDone(); return; }
+                    const p = document.createElement('p');
+                    const cursor = document.createElement('span');
+                    cursor.className = 'cursor';
+                    letterBody.appendChild(p);
+                    const text = list[pi];
+                    let ci = 0;
+
+                    function typeChar() {
+                        if (ci < text.length) {
+                            p.textContent = text.slice(0, ci + 1);
+                            p.appendChild(cursor);
+                            ci++;
+                            letterScroll.scrollTop = letterScroll.scrollHeight;
+                            // ritmo natural: pausas leves tras puntuación
+                            const c = text[ci - 1];
+                            let delay = 16 + Math.random() * 18;
+                            if (c === ',') delay += 120;
+                            if (c === '.') delay += 260;
+                            setTimeout(typeChar, delay);
+                        } else {
+                            cursor.remove();
+                            pi++;
+                            setTimeout(nextParagraph, 420);
+                        }
+                    }
+                    typeChar();
+                }
+                nextParagraph();
+            }
+
+            /* ============================================================
+               6. FLUJO: sobre → carta
+               ============================================================ */
+            const envelope = document.getElementById('envelope');
+            const hint = document.getElementById('hint');
+            const letterVeil = document.getElementById('letterVeil');
+            const letterCard = document.getElementById('letterCard');
+            let opened = false;
+
+            function openEnvelope() {
+                if (opened) return;
+                opened = true;
+                hint.classList.add('gone');
+                envelope.classList.add('open');
+                envelope.setAttribute('aria-label', 'Sobre abierto');
+
+                // tras la animación del sobre, se revela la carta
+                setTimeout(() => {
+                    letterVeil.classList.add('show');
+                    letterCard.classList.add('show');
+
+                    typeParagraphs(paragraphs, () => {
+                        const sign = document.createElement('p');
+                        sign.className = 'letter-sign';
+                        sign.textContent = signature;
+                        letterBody.appendChild(sign);
+                        letterScroll.scrollTop = letterScroll.scrollHeight;
+                        letterClose.classList.add('ready');
+                    });
+                }, 1500);
+            }
+
+            envelope.addEventListener('click', openEnvelope);
+            envelope.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEnvelope(); }
+            });
+
+            letterClose.addEventListener('click', () => {
+                letterVeil.classList.remove('show');
+                letterCard.classList.remove('show');
+                // la escena continúa respirando de fondo: partículas y farol
+                // siguen su animación sin interrupción.
+            });
+
+        })();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Una Rosa en la Galaxia para Ti</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Quicksand:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-dark: #020206;
+            --pink-neon: #ff65a3;
+            --pink-glow: rgba(255, 101, 163, 0.8);
+            --gold-neon: #ffd700;
+            --text-main: #f3eff6;
+            --text-muted: rgba(243, 239, 246, 0.6);
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body,
+        html {
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-dark);
+            font-family: 'Quicksand', sans-serif;
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        /* --- CONTENEDOR DE LA ESCENA 3D --- */
+        #canvas-container {
+            width: 100%;
+            height: 75vh;
+            cursor: grab;
+            position: relative;
+        }
+
+        #canvas-container:active {
+            cursor: grabbing;
+        }
+
+        .interface-overlay {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            pointer-events: none;
+            user-select: none;
+            z-index: 10;
+        }
+
+        .title {
+            font-family: 'Caveat', cursive;
+            font-size: clamp(1.8rem, 5vw, 3rem);
+            color: #ffffff;
+            text-shadow: 0 0 15px var(--pink-glow);
+            margin-bottom: 8px;
+            animation: pulse 3s infinite ease-in-out;
+            padding: 0 15px;
+        }
+
+        .scroll-hint {
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            opacity: 0.7;
+        }
+
+        /* BOTÓN DE MENSAJES */
+        #btn-msg {
+            position: absolute;
+            top: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 28px;
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: white;
+            font-size: 14px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(255, 77, 109, 0.3);
+            z-index: 100;
+            transition: all 0.3s ease;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        #btn-msg:hover {
+            background: rgba(255, 77, 109, 0.2);
+            border-color: rgba(255, 77, 109, 0.5);
+            box-shadow: 0 0 25px rgba(255, 77, 109, 0.6);
+            transform: translateX(-50%) scale(1.05);
+        }
+
+        #btn-msg:active {
+            transform: translateX(-50%) scale(0.95);
+        }
+
+        /* --- NUEVA SECCIÓN DE TARJETAS (ESTILO araaa.html) --- */
+        .main-wrapper {
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        .text-panels-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 35px;
+        }
+
+        .glass-panel {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            padding: 35px;
+            width: 100%;
+            max-width: 850px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+        }
+
+        .panel-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 15px;
+        }
+
+        .panel-title i {
+            color: var(--pink-neon);
+            text-shadow: 0 0 10px var(--pink-glow);
+        }
+
+        .panel-subtitle {
+            font-size: 0.9rem;
+            color: var(--pink-neon);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: -15px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            opacity: 0.9;
+        }
+
+        .messages-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+        }
+
+        .message-item {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            padding: 18px 25px;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .message-item:hover {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: rgba(255, 101, 163, 0.25);
+            transform: scale(1.01);
+            box-shadow: 0 5px 15px rgba(255, 101, 163, 0.05);
+        }
+
+        .message-item p {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #e2d9e6;
+            padding-right: 20px;
+        }
+
+        .message-item .heart-icon {
+            color: var(--pink-neon);
+            font-size: 0.75rem;
+            opacity: 0.4;
+            transition: opacity 0.3s ease;
+        }
+
+        .message-item:hover .heart-icon {
+            opacity: 1;
+            text-shadow: 0 0 8px var(--pink-glow);
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 0.7;
+                transform: scale(0.98);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @media (max-width: 600px) {
+            #canvas-container {
+                height: 60vh;
+            }
+
+            #btn-msg {
+                padding: 10px 20px;
+                font-size: 12px;
+            }
+
+            .glass-panel {
+                padding: 25px 20px;
+            }
+
+            .panel-title {
+                font-size: 1.15rem;
+            }
+
+            .message-item p {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="canvas-container">
+        <button id="btn-msg">Ver mensaje en las estrellas ✨</button>
+        <div class="interface-overlay">
+            <div class="title">El universo es inmenso, pero tú eres mi flor más bella</div>
+            <div class="scroll-hint">Desliza hacia abajo para leer más <i class="fa-solid fa-chevron-down"></i></div>
+        </div>
+    </div>
+
+    <div class="main-wrapper">
+        <div class="text-panels-container">
+
+            <section class="glass-panel">
+                <h2 class="panel-title"><i class="fa-solid fa-wand-magic-sparkles"></i> Eres Luz a mi vida✨</h2>
+                <p class="panel-subtitle">Luz de parte de Dios en mi vida</p>
+                <div class="messages-list">
+                    <div class="message-item">
+                        <p>Dayanna Aracely Ortiz Taday ✨, tu caminar brilla con una luz celestial.</p>
+                        <i class="fa-solid fa-heart heart-icon"></i>
+                    </div>
+                    <div class="message-item">
+                        <p>Amo como se glorifica Dios en tu vida.</p>
+                        <i class="fa-solid fa-heart heart-icon"></i>
+                    </div>
+                    <div class="message-item">
+                        <p>Tu fe ilumina cada rincón de mi corazón.</p>
+                        <i class="fa-solid fa-heart heart-icon"></i>
+                    </div>
+                    <div class="message-item">
+                        <p>Dios puso en ti una luz que alegra mi existir.</p>
+                        <i class="fa-solid fa-heart heart-icon"></i>
+                    </div>
+                </div>
+            </section>
+
+            <section class="glass-panel">
+                <h2 class="panel-title"><i class="fa-solid fa-eye"></i> Eres hermosa & La hermosura de Dios veo en tus
+                    ojos</h2>
+                <p class="panel-subtitle">Mirada de Gracia y Paz</p>
+                <div class="messages-list">
+                    <div class="message-item">
+                        <p>Hoy estás deslumbrante, como cada día.</p>
+                        <i class="fa-solid fa-heart heart-icon"></i>
+                    </div>
+                    <div class="message-item">
+                        <p>Tu belleza exterior es solo el reflejo del alma tan pura que tienes.</p>
+                        <i class="fa-solid fa-heart heart-icon"></i>
+                    </div>
+                    <div class="message-item">
+                        <p>Puedo ver el amor y la gracia de Dios en tu mirada.</p>
+                        <i class="fa-solid fa-heart heart-icon"></i>
+                    </div>
+                    <div class="message-item">
+                        <p>Tus ojos reflejan la paz y la hermosura del Creador.</p>
+                        <i class="fa-solid fa-heart heart-icon"></i>
+                    </div>
+                </div>
+            </section>
+
+            <section class="glass-panel">
+                <h2 class="panel-title"><i class="fa-solid fa-crown"></i> Gran adoradora & Hija de Dios</h2>
+                <p class="panel-subtitle">Corazón dedicado al Rey</p>
+                <div class="messages-list">
+                    <div class="message-item">
+                        <p>Me inspira ver cómo tu corazón adora al Señor con tanta entrega.</p>
+                        <i class="fa-solid fa-heart heart-icon"></i>
+                    </div>
+                    <div class="message-item">
+                        <p>Eres una hija amada del Rey, y eso te hace brillar aún más.</p>
+                        <i class="fa-solid fa-heart heart-icon"></i>
+                    </div>
+                    <div class="message-item">
+                        <p>Tu devoción y tu fe te hacen una mujer verdaderamente virtuosa.</p>
+                        <i class="fa-solid fa-heart heart-icon"></i>
+                    </div>
+                    <div class="message-item">
+                        <p>Admiro la pasión con la que buscas y honras a Dios.</p>
+                        <i class="fa-solid fa-heart heart-icon"></i>
+                    </div>
+                </div>
+            </section>
+
+            <section class="glass-panel">
+                <h2 class="panel-title"><i class="fa-solid fa-fire"></i> Me enamoro de ti & Eres única</h2>
+                <p class="panel-subtitle">Un diseño perfecto e invaluable</p>
+                <div class="messages-list">
+                    <div class="message-item">
+                        <p>Cada día me enamoro más de la mujer única que Dios diseñó en ti.</p>
+                        <i class="fa-solid fa-heart heart-icon"></i>
+                    </div>
+                    <div class="message-item">
+                        <p>No hay nadie como tú; Eres la estrella en mi dia, en mi vida.</p>
+                        <i class="fa-solid fa-heart heart-icon"></i>
+                    </div>
+                    <div class="message-item">
+                        <p>Ver cómo amas al Señor hace que mi corazón se enamore más de ti.</p>
+                        <i class="fa-solid fa-heart heart-icon"></i>
+                    </div>
+                    <div class="message-item">
+                        <p>Eres un diseño perfecto y único del Creador.</p>
+                        <i class="fa-solid fa-heart heart-icon"></i>
+                    </div>
+                </div>
+            </section>
+
+            <section class="glass-panel">
+                <h2 class="panel-title"><i class="fa-solid fa-star"></i> Te admiro & Veo al Señor a través de ti</h2>
+                <p class="panel-subtitle">Fe y Gracia Absoluta</p>
+                <div class="messages-list">
+                    <div class="message-item">
+                        <p>Te admiro profundamente por tu gracia, tu fe y tu gran corazón.</p>
+                        <i class="fa-solid fa-heart heart-icon"></i>
+                    </div>
+                    <div class="message-item">
+                        <p>Es imposible mirarte y no dar gracias a Dios por tu vida.</p>
+                        <i class="fa-solid fa-heart heart-icon"></i>
+                    </div>
+                    <div class="message-item">
+                        <p>Tu forma de ser me acerca más al Señor.</p>
+                        <i class="fa-solid fa-heart heart-icon"></i>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <script>
+        // --- 1. CONFIGURACIÓN DEL ESPACIO ---
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x020206, 0.008);
+
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / (window.innerHeight * 0.75), 0.1, 1000);
+        camera.position.set(0, 12, 35);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight * 0.75);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.minDistance = 10;
+        controls.maxDistance = 80;
+
+        const ambientLight = new THREE.AmbientLight(0x111133, 1.8);
+        scene.add(ambientLight);
+
+        const rosaLight = new THREE.PointLight(0xff2255, 3.5, 30);
+        rosaLight.position.set(0, 2, 0);
+        scene.add(rosaLight);
+
+        const createStarTexture = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = 16; canvas.height = 16;
+            const ctx = canvas.getContext('2d');
+            const grad = ctx.createRadialGradient(8, 8, 0, 8, 8, 8);
+            grad.addColorStop(0, 'rgba(255,255,255,1)');
+            grad.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = grad; ctx.fillRect(0, 0, 16, 16);
+            return new THREE.CanvasTexture(canvas);
+        };
+        const starTexture = createStarTexture();
+
+        // --- NUEVO: ESTRELLAS DE FONDO Y COMETAS ---
+        const bgStarsCount = 200;
+        const bgStarsGeometry = new THREE.BufferGeometry();
+        const bgStarsPositions = new Float32Array(bgStarsCount * 3);
+        for (let i = 0; i < bgStarsCount; i++) {
+            bgStarsPositions[i * 3] = (Math.random() - 0.5) * 150;
+            bgStarsPositions[i * 3 + 1] = (Math.random() - 0.2) * 100;
+            bgStarsPositions[i * 3 + 2] = (Math.random() - 0.5) * 150;
+        }
+        bgStarsGeometry.setAttribute('position', new THREE.BufferAttribute(bgStarsPositions, 3));
+        const bgStarsMaterial = new THREE.PointsMaterial({
+            size: 0.35, map: starTexture, transparent: true, blending: THREE.AdditiveBlending, color: 0xffffff
+        });
+        const bgStars = new THREE.Points(bgStarsGeometry, bgStarsMaterial);
+        scene.add(bgStars);
+
+        // Lógica de Cometas (Estrellas fugaces)
+        const cometCount = 3;
+        const comets = [];
+        for (let i = 0; i < cometCount; i++) {
+            const cometGeo = new THREE.BufferGeometry();
+            const pos = new Float32Array(3);
+            cometGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+            const cometMat = new THREE.PointsMaterial({
+                size: 0.6, map: starTexture, transparent: true, color: 0xffeef7, blending: THREE.AdditiveBlending
+            });
+            const comet = new THREE.Points(cometGeo, cometMat);
+            resetComet(comet);
+            scene.add(comet);
+            comets.push(comet);
+        }
+
+        function resetComet(comet) {
+            const pos = comet.geometry.attributes.position.array;
+            pos[0] = (Math.random() - 0.5) * 80;
+            pos[1] = 30 + Math.random() * 10;
+            pos[2] = (Math.random() - 0.5) * 40;
+            comet.geometry.attributes.position.needsUpdate = true;
+            comet.userData = {
+                speedX: -0.2 - Math.random() * 0.2,
+                speedY: -0.2 - Math.random() * 0.2,
+                active: Math.random() > 0.3
+            };
+        }
+
+        // --- 2. CONSTRUCCIÓN DE LA ROSA MÍSTICA ---
+        const roseGroup = new THREE.Group();
+        const petalCount = 4000;
+        const roseGeometry = new THREE.BufferGeometry();
+        const rosePositions = new Float32Array(petalCount * 3);
+        const roseColors = new Float32Array(petalCount * 3);
+        const redColor = new THREE.Color('#ff0b45');
+        const goldColor = new THREE.Color('#ffaa44');
+
+        for (let i = 0; i < petalCount; i++) {
+            const phi = Math.random() * Math.PI * 8;
+            const theta = (Math.random() * Math.PI / 2) * 0.9;
+            const r = 6 * Math.sin(theta) * (1 + 0.2 * Math.sin(phi * 5)) * (1 - 0.5 * theta);
+            const x = r * Math.cos(phi) * Math.sin(theta * 2);
+            const z = r * Math.sin(phi) * Math.sin(theta * 2);
+            const y = (theta * 6) - (Math.pow(r, 2) * 0.15) + 2;
+
+            rosePositions[i * 3] = x;
+            rosePositions[i * 3 + 1] = y;
+            rosePositions[i * 3 + 2] = z;
+
+            const mixedColor = redColor.clone().lerp(goldColor, (r / 6));
+            roseColors[i * 3] = mixedColor.r;
+            roseColors[i * 3 + 1] = mixedColor.g;
+            roseColors[i * 3 + 2] = mixedColor.b;
+        }
+        roseGeometry.setAttribute('position', new THREE.BufferAttribute(rosePositions, 3));
+        roseGeometry.setAttribute('color', new THREE.BufferAttribute(roseColors, 3));
+        const roseMaterial = new THREE.PointsMaterial({
+            size: 0.28, map: starTexture, vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, opacity: 0.9
+        });
+        const roseParticles = new THREE.Points(roseGeometry, roseMaterial);
+        roseGroup.add(roseParticles);
+
+        const stemCount = 800;
+        const stemGeometry = new THREE.BufferGeometry();
+        const stemPositions = new Float32Array(stemCount * 3);
+        const stemColors = new Float32Array(stemCount * 3);
+        const greenColor = new THREE.Color('#00ffaa');
+
+        for (let i = 0; i < stemCount; i++) {
+            const h = - (Math.random() * 8);
+            const angle = Math.random() * Math.PI * 2;
+            const thickness = 0.2 * (1 + h * 0.02);
+            stemPositions[i * 3] = Math.cos(angle) * Math.random() * thickness;
+            stemPositions[i * 3 + 1] = h + 1.8;
+            stemPositions[i * 3 + 2] = Math.sin(angle) * Math.random() * thickness;
+            stemColors[i * 3] = greenColor.r; stemColors[i * 3 + 1] = greenColor.g; stemColors[i * 3 + 2] = greenColor.b;
+        }
+        stemGeometry.setAttribute('position', new THREE.BufferAttribute(stemPositions, 3));
+        stemGeometry.setAttribute('color', new THREE.BufferAttribute(stemColors, 3));
+        const stemMaterial = new THREE.PointsMaterial({ size: 0.18, vertexColors: true, blending: THREE.AdditiveBlending });
+        const stem = new THREE.Points(stemGeometry, stemMaterial);
+        roseGroup.add(stem);
+        scene.add(roseGroup);
+
+        // --- 3. GALAXIA MUTABLE ---
+        const starCount = 20000;
+        const galaxyGeometry = new THREE.BufferGeometry();
+
+        const currentPositions = new Float32Array(starCount * 3);
+        const galaxyPositions = new Float32Array(starCount * 3);
+        const targetPositions = new Float32Array(starCount * 3);
+        const colors = new Float32Array(starCount * 3);
+
+        const colorInside = new THREE.Color('#ff3377');
+        const colorOutside = new THREE.Color('#110033');
+
+        for (let i = 0; i < starCount; i++) {
+            const r = Math.pow(Math.random(), 2.5) * 45;
+            const arms = 3;
+            const armAngle = ((i % arms) * (2 * Math.PI)) / arms;
+            const mixAngle = r * 0.18;
+
+            const randomX = Math.pow(Math.random(), 3) * (Math.random() < 0.5 ? 1 : -1) * 1.5;
+            const randomY = Math.pow(Math.random(), 3) * (Math.random() < 0.5 ? 1 : -1) * 1.5;
+            const randomZ = Math.pow(Math.random(), 3) * (Math.random() < 0.5 ? 1 : -1) * 1.5;
+
+            galaxyPositions[i * 3] = Math.cos(armAngle + mixAngle) * r + randomX;
+            galaxyPositions[i * 3 + 1] = randomY - 2;
+            galaxyPositions[i * 3 + 2] = Math.sin(armAngle + mixAngle) * r + randomZ;
+
+            currentPositions[i * 3] = galaxyPositions[i * 3];
+            currentPositions[i * 3 + 1] = galaxyPositions[i * 3 + 1];
+            currentPositions[i * 3 + 2] = galaxyPositions[i * 3 + 2];
+
+            targetPositions[i * 3] = galaxyPositions[i * 3];
+            targetPositions[i * 3 + 1] = galaxyPositions[i * 3 + 1];
+            targetPositions[i * 3 + 2] = galaxyPositions[i * 3 + 2];
+
+            const mixedColor = colorInside.clone().lerp(colorOutside, r / 45);
+            colors[i * 3] = mixedColor.r;
+            colors[i * 3 + 1] = mixedColor.g;
+            colors[i * 3 + 2] = mixedColor.b;
+        }
+
+        galaxyGeometry.setAttribute('position', new THREE.BufferAttribute(currentPositions, 3));
+        galaxyGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+        const galaxyMaterial = new THREE.PointsMaterial({
+            size: 0.18, map: starTexture, vertexColors: true, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true
+        });
+
+        const galaxyParticles = new THREE.Points(galaxyGeometry, galaxyMaterial);
+        scene.add(galaxyParticles);
+
+        // --- 4. LÓGICA DE TEXTO EN PARTICULAS ---
+        const messages = [
+            "ERES MI LUZ",
+            "ERES HERMOSA",
+            "Altar del Cielo✨",
+            "Aquella que brilla",
+            "TE ADMIRO",
+            "Me encantas",
+            "ERES ÚNICA",
+            "TE AMO",
+            "Gran Hija",
+            "Gran Mujer",
+            "ME ENCANTASSS"
+        ];
+        let messageIndex = 0;
+        let isShowingMessage = false;
+        let restoreTimeout = null;
+
+        function setStarsToText(text) {
+            const tempCanvas = document.createElement("canvas");
+            const tctx = tempCanvas.getContext("2d");
+
+            // Adaptar dinámicamente el canvas según el tamaño de la pantalla
+            const isMobile = window.innerWidth < 600;
+            tempCanvas.width = isMobile ? 320 : 512;
+            tempCanvas.height = isMobile ? 160 : 128;
+
+            tctx.fillStyle = "black";
+            tctx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+
+            tctx.fillStyle = "white";
+            // Fuentes más pequeñas en móvil para evitar recortes de texto largo
+            let fontSize = isMobile ? Math.floor(tempCanvas.width * 0.08) : 42;
+            tctx.font = `bold ${fontSize}px sans-serif`;
+            tctx.textAlign = "center";
+            tctx.textBaseline = "middle";
+
+            // Soporte de salto de línea automático en móvil si el mensaje tiene más de 10 caracteres
+            if (isMobile && text.length > 10) {
+                const words = text.split(" ");
+                const mid = Math.ceil(words.length / 2);
+                const line1 = words.slice(0, mid).join(" ");
+                const line2 = words.slice(mid).join(" ");
+                tctx.fillText(line1, tempCanvas.width / 2, tempCanvas.height / 2 - fontSize / 1.8);
+                tctx.fillText(line2, tempCanvas.width / 2, tempCanvas.height / 2 + fontSize / 1.8);
+            } else {
+                tctx.fillText(text, tempCanvas.width / 2, tempCanvas.height / 2);
+            }
+
+            const imgData = tctx.getImageData(0, 0, tempCanvas.width, tempCanvas.height).data;
+            const points = [];
+            const sampleGap = isMobile ? 1 : 2; // Muestreo más fino en móvil
+
+            for (let y = 0; y < tempCanvas.height; y += sampleGap) {
+                for (let x = 0; x < tempCanvas.width; x += sampleGap) {
+                    let pixelIndex = (y * tempCanvas.width + x) * 4;
+                    if (imgData[pixelIndex] > 200) {
+                        // Factor de escala adaptativo
+                        const scaleFactor = isMobile ? 0.075 : 0.09;
+                        points.push({
+                            x: (x - tempCanvas.width / 2) * scaleFactor,
+                            y: -(y - tempCanvas.height / 2) * scaleFactor + 13,
+                            z: (Math.random() - 0.5) * 2
+                        });
+                    }
+                }
+            }
+
+            // Si por alguna razón el texto no generó puntos, evitar error
+            if (points.length === 0) return;
+
+            for (let i = 0; i < starCount; i++) {
+                let p = points[i % points.length];
+                targetPositions[i * 3] = p.x + (Math.random() - 0.5) * 0.2;
+                targetPositions[i * 3 + 1] = p.y + (Math.random() - 0.5) * 0.2;
+                targetPositions[i * 3 + 2] = p.z + (Math.random() - 0.5) * 0.2;
+            }
+        }
+
+        function restoreGalaxy() {
+            isShowingMessage = false;
+            for (let i = 0; i < starCount; i++) {
+                targetPositions[i * 3] = galaxyPositions[i * 3];
+                targetPositions[i * 3 + 1] = galaxyPositions[i * 3 + 1];
+                targetPositions[i * 3 + 2] = galaxyPositions[i * 3 + 2];
+            }
+        }
+
+        document.getElementById('btn-msg').onclick = () => {
+            if (restoreTimeout) clearTimeout(restoreTimeout); // Limpiar timeouts previos
+            isShowingMessage = true;
+            setStarsToText(messages[messageIndex]);
+            messageIndex = (messageIndex + 1) % messages.length;
+            // Ajustado a 5 segundos el tiempo de lectura óptimo
+            restoreTimeout = setTimeout(() => { restoreGalaxy(); }, 5000);
+        };
+
+        // --- 5. BUCLE DE RENDERING ---
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const time = clock.getElapsedTime();
+
+            roseGroup.rotation.y = time * 0.15;
+            const breathe = 1 + Math.sin(time * 1.5) * 0.02;
+            roseGroup.scale.set(breathe, breathe, breathe);
+
+            // Parpadeo sutil de estrellas de fondo
+            bgStarsMaterial.opacity = 0.6 + Math.sin(time * 3) * 0.4;
+
+            // Animación de cometas
+            comets.forEach(comet => {
+                if (comet.userData.active) {
+                    const pos = comet.geometry.attributes.position.array;
+                    pos[0] += comet.userData.speedX;
+                    pos[1] += comet.userData.speedY;
+                    comet.geometry.attributes.position.needsUpdate = true;
+
+                    if (pos[1] < -20 || pos[0] < -60) {
+                        resetComet(comet);
+                    }
+                } else if (Math.random() < 0.005) {
+                    comet.userData.active = true;
+                }
+            });
+
+            const posAttr = galaxyParticles.geometry.attributes.position.array;
+
+            if (!isShowingMessage) {
+                galaxyParticles.rotation.y = time * 0.04;
+            } else {
+                // Interpolar suavemente la rotación a 0 para que el texto quede fijo frente a la pantalla
+                galaxyParticles.rotation.y += (0 - galaxyParticles.rotation.y) * 0.05;
+            }
+
+            const speed = 0.08; // Transición sutilmente más ágil y elegante
+            for (let i = 0; i < starCount * 3; i++) {
+                posAttr[i] += (targetPositions[i] - posAttr[i]) * speed;
+            }
+            galaxyParticles.geometry.attributes.position.needsUpdate = true;
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        window.addEventListener('resize', () => {
+            const isMobile = window.innerWidth < 600;
+            const heightFactor = isMobile ? 0.60 : 0.75;
+
+            camera.aspect = window.innerWidth / (window.innerHeight * heightFactor);
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight * heightFactor);
+        });
+    </script>
+</body>
+
+</html>

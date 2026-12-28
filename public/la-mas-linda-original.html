@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <meta name="description" content="Experiencia interactiva entre naturaleza, memoria y fotografía.">
+
+    <title>La más linda</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <!-- =========================================================
+         PRE-INTRO (LA CAJITA)
+    ========================================================== -->
+    <main id="pre-intro" class="pre-intro">
+        <div class="pre-intro-box">
+            <p class="pre-intro-message">
+                Quiero compartirte un recuerdo, quiero hacerte saber de que eres muy especial y importante para mi. Agradezco a Dios de tenerte en mi vida y aprender de ti ❤️🩹.
+            </p>
+            <button id="preIntroButton" class="pre-intro-button" type="button">Ir al recuerdo</button>
+        </div>
+    </main>
+
+    <!-- =========================================================
+         PANTALLA DE ENTRADA
+    ========================================================== -->
+    <main id="intro" class="intro hidden">
+
+        <div class="intro-glow"></div>
+
+        <section class="door-scene" aria-label="Pantalla de entrada">
+
+            <div class="door-frame">
+
+                <div class="door">
+
+                    <div class="door-light"></div>
+
+                    <div class="door-panel door-panel-top"></div>
+
+                    <div class="door-panel door-panel-bottom"></div>
+
+                    <div class="door-handle"></div>
+
+                    <div class="door-title">
+                        <span>ENTRA</span>
+                        <small>abre la puerta</small>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Botón fuera del door-scene para evitar conflictos de z-index -->
+        <button id="enterButton" class="enter-button" type="button" aria-label="Entrar">
+            ENTRA
+        </button>
+
+    </main>
+
+
+    <!-- =========================================================
+         ESCENA PRINCIPAL
+    ========================================================== -->
+    <main id="experience" class="experience" aria-hidden="true">
+
+        <!-- BARRAS CINEMATOGRÁFICAS -->
+        <div class="cinematic-bar top"></div>
+        <div class="cinematic-bar bottom"></div>
+
+        <div class="scene-vignette"></div>
+
+        <div id="scene" class="scene" aria-label="Escena de naturaleza">
+
+            <!-- CAPA 1 -->
+            <div class="layer layer-sky" data-depth="0">
+                <img src="img/capa-1-cielo.png" alt="" draggable="false">
+            </div>
+
+
+            <!-- CAPA 2 -->
+            <div class="layer layer-branches" data-depth="0.25">
+                <img src="img/capa-2-ramas.png" alt="" draggable="false">
+            </div>
+
+
+            <!-- CAPA 3 -->
+            <div class="layer layer-lit-leaves" data-depth="0.45">
+                <img src="img/capa-3-hojas-iluminadas.png" alt="" draggable="false">
+            </div>
+
+
+            <!-- CAPA 4 -->
+            <div class="layer layer-leaves" data-depth="0.65">
+                <img src="img/capa-4-hojas.png" alt="" draggable="false">
+            </div>
+
+
+            <!-- CAPA 5 -->
+            <div class="layer layer-dark-foliage" data-depth="0.85">
+                <img src="img/capa-5-follaje-oscuro.png" alt="" draggable="false">
+            </div>
+
+
+            <!-- CAPA 6 — FLOR -->
+            <button id="flowerButton" class="layer layer-flower" type="button" aria-label="Observar la flor"
+                data-depth="1">
+                <img src="img/capa-6-flor.png" alt="Flor roja" draggable="false">
+            </button>
+
+
+            <!-- CAPA 7 — MANO + FOTOGRAFÍA -->
+            <button id="photoHand" class="layer layer-photo-hand" type="button" data-depth="1.15" aria-hidden="true" disabled>
+                <img src="img/Capa-7-fotografia.png" alt="Mano sosteniendo una fotografía" draggable="false">
+            </button>
+
+
+            <!-- CAPA 8 — OJO REFLEJANDO -->
+            <div id="eyeReflection" class="layer layer-eye" data-depth="0.1" aria-hidden="true">
+                <img src="img/Capa-8-ojo.png" alt="Ojo reflejando el paisaje" draggable="false">
+            </div>
+
+
+            <!-- LUZ AMBIENTAL -->
+            <div class="ambient-light ambient-light-1"></div>
+            <div class="ambient-light ambient-light-2"></div>
+
+
+            <!-- DESTELLOS -->
+            <div class="light-particles" aria-hidden="true">
+
+                <span class="particle p1"></span>
+                <span class="particle p2"></span>
+                <span class="particle p3"></span>
+                <span class="particle p4"></span>
+                <span class="particle p5"></span>
+                <span class="particle p6"></span>
+                <span class="particle p7"></span>
+                <span class="particle p8"></span>
+
+            </div>
+
+
+            <!-- MENSAJES GRANDES (HINTS) -->
+            <div id="flowerHint" class="center-hint" aria-hidden="true">
+                toca la flor
+            </div>
+
+            <div id="handHint" class="center-hint" aria-hidden="true">
+                toca la mano
+            </div>
+
+
+            <!-- FLASH DE TRANSICIÓN -->
+            <div id="transitionFlash" class="transition-flash" aria-hidden="true"></div>
+
+        </div>
+
+
+        <!-- TEXTO DISCRETO -->
+        <div class="scene-label">
+            <span>un pequeño recuerdo</span>
+        </div>
+
+    </main>
+
+
+    <!-- =========================================================
+         AUDIOS
+    ========================================================== -->
+    <audio id="bgMusic" src="Sonidos/Sound-fondo.mpeg" loop preload="auto"></audio>
+    <audio id="audio1" src="Sonidos/Audio-1.aac" preload="auto"></audio>
+    <audio id="audio2" src="Sonidos/Audio-2.aac" preload="auto"></audio>
+    <audio id="audio3" src="Sonidos/Audio-3.aac" preload="auto"></audio>
+
+
+    <script src="js/main.js"></script>
+
+</body>
+
+</html>

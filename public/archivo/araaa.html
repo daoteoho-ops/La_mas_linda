@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Aracely ✨</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Quicksand:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        :root {
+            /* Paleta de colores extraída de tus ejemplos */
+            --bg-dark: #090110;
+            --bg-gradient: radial-gradient(circle at center, #1a0b2a 0%, #090110 100%);
+            --pink-neon: #ff65a3;
+            --pink-glow: rgba(255, 101, 163, 0.8);
+            --gold-neon: #ffd700;
+            --text-main: #f3eff6;
+            --text-muted: rgba(243, 239, 246, 0.6);
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+
+            /* Colores de la Flor Única */
+            --flower-stem: #2ecc71;
+            --flower-petal-top: #ff4081;
+            --flower-petal-bottom: #ff8fab;
+            --flower-center: #ffeb3b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--bg-dark);
+            background-image: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* --- FONDO DE ESTRELLAS FLOTANTES --- */
+        .space-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: moveStar linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes moveStar {
+            0% {
+                transform: translateY(110vh) translateX(0);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            90% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(-10vh) translateX(50px);
+                opacity: 0;
+            }
+        }
+
+        /* --- CONTENEDOR PRINCIPAL CENTRAL --- */
+        .main-wrapper {
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            max-width: 1100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+            padding: 20px 0;
+        }
+
+        /* Sección Superior: Título Centrado */
+        .header-section {
+            text-align: center;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header-section h1 {
+            font-family: 'Caveat', cursive;
+            font-size: clamp(3rem, 8vw, 4.5rem);
+            color: #ffffff;
+            text-shadow: 0 0 15px var(--pink-glow), 0 0 30px rgba(255, 101, 163, 0.4);
+            margin-bottom: 10px;
+        }
+
+        .header-section p {
+            font-size: 0.9rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--pink-neon);
+            font-weight: 600;
+            opacity: 0.8;
+        }
+
+        /* Sección Media: Diseño en Columna Centrado */
+        .content-layout {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        /* --- FLOR ÚNICA Y MACETA --- */
+        .flower-container {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end; /* la escena se ancla al fondo del card */
+            width: 320px;
+            height: 480px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        .flower-container:hover {
+            transform: translateY(-5px);
+        }
+
+        .click-hint {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            background: rgba(0, 0, 0, 0.5);
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 20;
+            transition: opacity 0.5s ease;
+            pointer-events: none;
+            animation: pulseHint 1.5s infinite;
+        }
+
+        @keyframes pulseHint {
+
+            0%,
+            100% {
+                opacity: 0.6;
+                transform: translate(-50%, -50%) scale(0.95);
+            }
+
+            50% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.05);
+            }
+        }
+
+        /* =====================================================
+           ESCENA DE LA FLOR — CORRECCIÓN DE LAYOUT
+           =====================================================
+           La escena es un bloque en flujo normal dentro del card
+           (justify-content: flex-end lo pega abajo).
+           La maceta es la "base" fija.
+           El tallo y la flower-head son position:absolute
+           anclados desde el borde superior de .pot-wrapper.
+        ====================================================== */
+        .flower-pot-scene {
+            position: relative;          /* contexto de posicionamiento para stem y head */
+            width: 120px;               /* ancho suficiente para maceta + tallo */
+            /* La altura la define la maceta en estado inicial;
+               al florecer añadimos espacio vía padding-top */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Zona de crecimiento: espacio sobre la maceta que se expande */
+        .flower-growth-area {
+            width: 100%;
+            height: 0;                  /* estado inicial: 0 */
+            position: relative;
+            overflow: visible;
+            transition: height 2s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        /* Tallo: crece desde la base de .flower-growth-area hacia arriba */
+        .stem {
+            position: absolute;
+            bottom: 0;                  /* anclado al fondo del área de crecimiento */
+            left: 50%;
+            transform: translateX(-50%);
+            width: 8px;
+            height: 100%;               /* ocupa toda la altura del área de crecimiento */
+            background: linear-gradient(to right, #4caf50, var(--flower-stem));
+            border-radius: 4px;
+            z-index: 2;
+        }
+
+        .leaf {
+            position: absolute;
+            width: 35px;
+            height: 20px;
+            background: var(--flower-stem);
+            border-radius: 0 20px 0 20px;
+            opacity: 0;
+            transition: opacity 1s 1.5s ease, transform 1s 1.5s ease;
+        }
+
+        .leaf.left {
+            left: -30px;
+            bottom: 80px;               /* posición relativa al fondo del tallo */
+            transform: rotate(-25deg) scale(0);
+            transform-origin: right center;
+        }
+
+        .leaf.right {
+            right: -30px;
+            bottom: 50px;
+            transform: rotate(45deg) scale(0) scaleY(-1);
+            transform-origin: left center;
+        }
+
+        /* Cabeza de la Flor Única (Brillo Neón y Pétalos Corazón) */
+        .flower-head {
+            width: 100px;
+            height: 100px;
+            position: absolute;
+            bottom: 100%;               /* justo encima del tallo */
+            left: 50%;
+            transform: translateX(-50%) scale(0) rotate(-90deg);
+            opacity: 0;
+            z-index: 3;
+            transition: transform 1.5s 1.8s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+                        opacity 1s 1.8s ease;
+        }
+
+        .flower-center {
+            position: absolute;
+            top: 40px;   /* center at Y=60 where petals' transform-origin converges */
+            left: 30px;
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle, #ffffff 0%, var(--flower-center) 60%, #ffa000 100%);
+            border-radius: 50%;
+            z-index: 10;
+            box-shadow: 0 0 20px var(--flower-center), 0 0 40px rgba(255, 235, 59, 0.5);
+        }
+
+        /* Pétalos Únicos (Forma de Corazón Estilizado) */
+        .petal {
+            position: absolute;
+            top: 10px;
+            left: 35px;
+            width: 30px;
+            height: 50px;
+            background: linear-gradient(to top, var(--flower-petal-bottom), var(--flower-petal-top));
+            border-radius: 50% 50% 10% 10% / 60% 60% 40% 40%;
+            transform-origin: center bottom;
+            box-shadow: 0 0 10px rgba(255, 64, 129, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .petal::after {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: 5px;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(to top, var(--flower-petal-bottom), var(--flower-petal-top));
+            border-radius: 50%;
+            box-shadow: -10px 0 0 0 linear-gradient(to top, var(--flower-petal-bottom), var(--flower-petal-top));
+            transform: translateX(10px);
+            display: none;
+            /* Desactivado para mantener forma simple y recta */
+        }
+
+        /* Distribución radial de 8 pétalos */
+        .petal-1 {
+            transform: rotate(0deg) translateY(-25px);
+        }
+
+        .petal-2 {
+            transform: rotate(45deg) translateY(-25px);
+        }
+
+        .petal-3 {
+            transform: rotate(90deg) translateY(-25px);
+        }
+
+        .petal-4 {
+            transform: rotate(135deg) translateY(-25px);
+        }
+
+        .petal-5 {
+            transform: rotate(180deg) translateY(-25px);
+        }
+
+        .petal-6 {
+            transform: rotate(225deg) translateY(-25px);
+        }
+
+        .petal-7 {
+            transform: rotate(270deg) translateY(-25px);
+        }
+
+        .petal-8 {
+            transform: rotate(315deg) translateY(-25px);
+        }
+
+        /* Maceta Recta y Centrada */
+        .pot-wrapper {
+            position: relative;
+            width: 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 5;
+            flex-shrink: 0;             /* la maceta no se comprime nunca */
+        }
+
+        .pot-rim {
+            width: 110px;
+            height: 15px;
+            background: #8e6e61;
+            border-radius: 5px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            margin-bottom: -2px;
+        }
+
+        .pot-body {
+            width: 90px;
+            height: 85px;
+            background: linear-gradient(135deg, #795548 0%, #5d4037 100%);
+            clip-path: polygon(0 0, 100% 0, 85% 100%, 15% 100%);
+            border-radius: 0 0 10px 10px;
+            box-shadow: inset 0 10px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        /* =====================================================
+           ESTADO FLORECIDO
+        ====================================================== */
+        .flower-container.bloomed .click-hint {
+            opacity: 0;
+        }
+
+        /* El área de crecimiento se expande hacia arriba (el tallo crece) */
+        .flower-container.bloomed .flower-growth-area {
+            height: 200px;
+        }
+
+        /* La flower-head aparece y gira en su lugar */
+        .flower-container.bloomed .flower-head {
+            transform: translateX(-50%) scale(1) rotate(0deg);
+            opacity: 1;
+        }
+
+        .flower-container.bloomed .leaf.left {
+            opacity: 1;
+            transform: rotate(-25deg) scale(1);
+        }
+
+        .flower-container.bloomed .leaf.right {
+            opacity: 1;
+            transform: rotate(45deg) scale(1) scaleY(-1);
+        }
+
+        /* --- PANELES DE TEXTO (MENSAJES Y ATRIBUTOS) --- */
+        .text-panels-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .glass-panel {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            padding: 30px;
+            width: 100%;
+            max-width: 800px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        .panel-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 15px;
+        }
+
+        .panel-title i {
+            color: var(--pink-neon);
+        }
+
+        /* Mensajes Dedicados (Formato Lista Centrada) */
+        .messages-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .message-item {
+            background: rgba(255, 255, 255, 0.015);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            padding: 18px 25px;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 650px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .message-item:hover {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: rgba(255, 101, 163, 0.2);
+            transform: scale(1.01);
+        }
+
+        .message-item p {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #e2d9e6;
+        }
+
+        .message-item .heart-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--pink-neon);
+            font-size: 0.7rem;
+            opacity: 0.3;
+        }
+
+        /* Nube de Atributos (Badges Centrados) */
+        .attributes-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .attribute-badge {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-main);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .attribute-badge i {
+            font-size: 0.75rem;
+            opacity: 0.5;
+        }
+
+        .attribute-badge:hover {
+            background: linear-gradient(135deg, rgba(255, 101, 163, 0.15) 0%, rgba(162, 90, 237, 0.15) 100%);
+            border-color: var(--pink-neon);
+            transform: scale(1.1);
+            color: #ffffff;
+            box-shadow: 0 5px 15px rgba(255, 101, 163, 0.2);
+        }
+
+        .attribute-badge:hover i {
+            opacity: 1;
+            color: var(--gold-neon);
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 600px) {
+            .header-section h1 {
+                font-size: 2.8rem;
+            }
+
+            .flower-container {
+                width: 100%;
+                max-width: 300px;
+                height: 450px;
+                padding: 20px 15px;     /* menos padding lateral para dar más espacio */
+            }
+
+            /* La escena necesita ser más ancha en móvil para no recortar hojas */
+            .flower-pot-scene {
+                width: 140px;
+            }
+
+            .flower-container.bloomed .flower-growth-area {
+                height: 170px;
+            }
+
+            .flower-head {
+                width: 80px;
+                height: 80px;
+            }
+
+            .petal {
+                width: 25px;
+                height: 40px;
+                left: 28px;
+                top: 10px;              /* explícito para evitar herencia incorrecta */
+            }
+
+            /* flower-center: 30×30px
+               petal transform-origin en flower-head 80px: X=40.5, Y=50
+               → top = 50 - 15 = 35px | left = 40.5 - 15 ≈ 25px          */
+            .flower-center {
+                width: 30px;
+                height: 30px;
+                top: 35px;              /* corregido: antes 25px (10px arriba del centro) */
+                left: 25px;
+            }
+
+            .pot-rim {
+                width: 100px;
+            }
+
+            .pot-body {
+                width: 80px;
+                height: 75px;
+            }
+
+            .panel-title {
+                font-size: 1.1rem;
+            }
+
+            .message-item p {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="space-background" id="starField"></div>
+
+    <div class="main-wrapper">
+
+        <header class="header-section">
+            <h1>Aracely</h1>
+            <p>Un regalo para ti</p>
+        </header>
+
+        <div class="content-layout">
+
+            <section class="flower-container" id="flowerCard" onclick="bloomFlower()">
+                <div class="click-hint">Tócame <i class="fa-solid fa-hand-pointer"></i></div>
+
+                <div class="flower-pot-scene">
+
+                    <!-- Zona de crecimiento: se expande hacia arriba al florecer -->
+                    <div class="flower-growth-area">
+
+                        <!-- Tallo: ocupa el 100% de altura de flower-growth-area, anclado abajo -->
+                        <div class="stem">
+                            <div class="leaf left"></div>
+                            <div class="leaf right"></div>
+                        </div>
+
+                        <!-- Flower-head: flota justo encima del tallo -->
+                        <div class="flower-head">
+                            <div class="flower-center"></div>
+                            <div class="petal petal-1"></div>
+                            <div class="petal petal-2"></div>
+                            <div class="petal petal-3"></div>
+                            <div class="petal petal-4"></div>
+                            <div class="petal petal-5"></div>
+                            <div class="petal petal-6"></div>
+                            <div class="petal petal-7"></div>
+                            <div class="petal petal-8"></div>
+                        </div>
+
+                    </div>
+
+                    <!-- Maceta: siempre en la base, nunca se mueve -->
+                    <div class="pot-wrapper">
+                        <div class="pot-rim"></div>
+                        <div class="pot-body"></div>
+                    </div>
+
+                </div>
+            </section>
+
+            <div class="text-panels-container">
+
+                <fieldset class="glass-panel">
+                    <legend class="panel-title"><i class="fa-solid fa-heart"></i> Pensamientos para ti</legend>
+                    <div class="messages-list">
+                        <div class="message-item">
+                            <p>Todo tu esfuerzo será recompensado linda, te admiro mucho.</p>
+                            <i class="fa-solid fa-heart heart-icon"></i>
+                        </div>
+                        <div class="message-item">
+                            <p>Muy lindaa, irradias luz y tienes un corazón dedicado a Dios.</p>
+                            <i class="fa-solid fa-heart heart-icon"></i>
+                        </div>
+                        <div class="message-item">
+                            <p>Estoy orgulloso de la gran mujer que eres.</p>
+                            <i class="fa-solid fa-heart heart-icon"></i>
+                        </div>
+                        <div class="message-item">
+                            <p>Pase lo que pase estaré para apoyarte, acompañarte y escucharte. Eres muy importante en
+                                mi vida.</p>
+                            <i class="fa-solid fa-heart heart-icon"></i>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <section class="glass-panel">
+                    <h2 class="panel-title"><i class="fa-solid fa-sparkles"></i> Eres...</h2>
+                    <div class="attributes-cloud">
+                        <span class="attribute-badge"><i class="fa-solid fa-star"></i> Linda</span>
+                        <span class="attribute-badge"><i class="fa-solid fa-sun"></i> Preciosa</span>
+                        <span class="attribute-badge"><i class="fa-solid fa-moon"></i> Hermosa</span>
+                        <span class="attribute-badge"><i class="fa-solid fa-gem"></i> Resiliente</span>
+                        <span class="attribute-badge"><i class="fa-solid fa-feather"></i> Tierna</span>
+                        <span class="attribute-badge"><i class="fa-solid fa-shield-heart"></i> Valiente</span>
+                        <span class="attribute-badge"><i class="fa-solid fa-brain"></i> Inteligente</span>
+                        <span class="attribute-badge"><i class="fa-solid fa-crown"></i> Sabia</span>
+                        <span class="attribute-badge"><i class="fa-solid fa-leaf"></i> Humilde</span>
+                        <span class="attribute-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> Encantadora</span>
+                        <span class="attribute-badge"><i class="fa-solid fa-fire"></i> Me encantas</span>
+                        <span class="attribute-badge"><i class="fa-solid fa-face-smile-beam"></i> Única</span>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Función principal para hacer florecer la flor
+        function bloomFlower() {
+            const flowerCard = document.getElementById('flowerCard');
+            if (!flowerCard.classList.contains('bloomed')) {
+                flowerCard.classList.add('bloomed');
+                // Efecto de sonido sutil opcional podría ir aquí
+            }
+        }
+
+        // Generador dinámico de estrellas de fondo
+        function initStarField() {
+            const field = document.getElementById('starField');
+            const starCount = window.innerWidth < 600 ? 50 : 120; // Menos estrellas en móvil
+
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+
+                // Tamaño aleatorio (pequeño)
+                const size = Math.random() * 2 + 1;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+
+                // Posición horizontal aleatoria
+                star.style.left = `${Math.random() * 100}vw`;
+
+                // Duración y retraso de animación aleatorios para naturalidad
+                star.style.animationDuration = `${Math.random() * 10 + 5}s`;
+                star.style.animationDelay = `${Math.random() * -15}s`;
+
+                field.appendChild(star);
+            }
+        }
+
+        // Ejecutar al cargar
+        window.addEventListener('DOMContentLoaded', initStarField);
+    </script>
+</body>
+
+</html>

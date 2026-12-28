@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para Aracely ❤️</title>
+
+<style>
+body{
+    margin:0;
+    padding:20px;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#ff9a9e,#fad0c4);
+    font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+    text-align:center;
+    color:#fff;
+    overflow:hidden;
+}
+
+/* Secciones normales */
+.card,.extra{
+    background:rgba(255,255,255,0.15);
+    padding:40px;
+    border-radius:20px;
+    backdrop-filter:blur(10px);
+    box-shadow:0 10px 25px rgba(0,0,0,0.2);
+    animation:fadeIn 1.5s ease-in-out;
+    max-width:600px;
+    width:100%;
+}
+
+h1{
+    font-size:clamp(1.5rem, 4vw, 2.2rem);
+}
+
+p{
+    font-size:clamp(1rem, 3vw, 1.1rem);
+}
+
+button{
+    margin-top:25px;
+    padding:12px 25px;
+    border:none;
+    border-radius:25px;
+    background-color:#fff;
+    color:#000000;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+    font-size:clamp(0.9rem,3vw,1rem);
+}
+
+button:hover{
+    transform:scale(1.05);
+}
+
+.extra,.final{
+    display:none;
+    position:absolute;
+}
+
+/* PÁGINA FINAL */
+.final{
+    width:100%;
+    height:100%;
+    background:linear-gradient(180deg,#ff758c,#ff7eb3,#ffc3a0);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    animation:fadeIn 2s ease;
+    padding:20px;
+}
+
+.big-text{
+    font-size:clamp(1.8rem,6vw,3rem);
+    font-weight:bold;
+    line-height:1.4em;
+    animation:glow 2s infinite alternate;
+}
+
+.sub-text{
+    font-size:clamp(1.3rem,5vw,2rem);
+    margin-top:20px;
+    animation:fadeIn 3s ease;
+}
+
+.cat{
+    position:absolute;
+    font-size:30px;
+    animation:float 8s linear infinite;
+}
+
+/* Animaciones */
+@keyframes fadeIn{
+    from{opacity:0;transform:translateY(20px);}
+    to{opacity:1;transform:translateY(0);}
+}
+
+@keyframes glow{
+    from{text-shadow:0 0 10px #fff,0 0 20px #ff4b7d;}
+    to{text-shadow:0 0 25px #fff,0 0 50px #ff1493;}
+}
+
+@keyframes float{
+    0%{transform:translateY(100vh);opacity:1;}
+    100%{transform:translateY(-10vh);opacity:0;}
+}
+
+/* Ajustes extra para celulares pequeños */
+@media (max-width:480px){
+    body{
+        padding:15px;
+    }
+    .card,.extra{
+        padding:25px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Página 1 -->
+<div class="card" id="mainCard">
+    <h1>Para ti, Aracely 💖</h1>
+    <p>
+        Quiero que sepas que eres la persona más linda, tierna, hermosa y preciosa para mí.
+        Admiro tu forma de ser, tu humildad, tu sonrisa tan linda y aun más la luz que transmites 
+        (aquella luz de Jesús que sale de ti).
+    </p>
+    <p>Amo y admiro eso de ti</p>
+    <button onclick="mostrarSegunda()">Haz clic aquí 💌</button>
+</div>
+
+<!-- Página 2 -->
+<div class="extra" id="segunda">
+    <h1>Mi Aracely nunca se rinde ✨</h1>
+    <p>
+        Porque veo la fuerza que hay en ti. No proviene de ti sino de Dios.
+        Siempre te he visto salir en victoria y seguir adelante con fe.
+    </p>
+    <p>
+        Pase lo que pase estaré para apoyarte, acompañarte y escucharte.
+        Eres muy importante en mi vida.
+    </p>
+    <button onclick="mostrarFinal()">Hay algo más 🐱</button>
+</div>
+
+<!-- Página 3 FINAL -->
+<div class="final" id="tercera">
+    <div class="big-text">
+        Me gustas como eres 💖<br><br>
+        Me gusta cómo Dios obra en ti ✨<br><br>
+        Me gusta tú 🐱
+    </div>
+
+    <div class="sub-text">
+        En fin… <br>
+        <strong>Me encantas Aracely ❤️</strong>
+    </div>
+
+    <button onclick="volverInicio()" style="margin-top:40px;">Volver al inicio 💞</button>
+</div>
+
+<script>
+function mostrarSegunda(){
+    document.getElementById("mainCard").style.display="none";
+    document.getElementById("segunda").style.display="block";
+}
+
+function mostrarFinal(){
+    document.getElementById("segunda").style.display="none";
+    const final=document.getElementById("tercera");
+    final.style.display="flex";
+    setInterval(crearGatito,500);
+}
+
+function volverInicio(){
+    document.getElementById("tercera").style.display="none";
+    document.getElementById("mainCard").style.display="block";
+}
+
+function crearGatito(){
+    const cat=document.createElement("div");
+    cat.classList.add("cat");
+    cat.innerHTML="🐱";
+    cat.style.left=Math.random()*100+"vw";
+    cat.style.fontSize=(Math.random()*20+20)+"px";
+    cat.style.animationDuration=(Math.random()*5+5)+"s";
+    document.body.appendChild(cat);
+
+    setTimeout(()=>{cat.remove();},8000);
+}
+</script>
+
+</body>
+</html>

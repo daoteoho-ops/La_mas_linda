@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dayanna Aracely Ortiz Taday · Constelación Ara Coeli</title>
+
+  <!-- Google Fonts: Cinzel y Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js & OrbitControls via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <!-- GSAP para transiciones cinematográficas -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  <style>
+    :root {
+      --gold: #e7c980;
+      --gold-soft: rgba(231, 201, 128, 0.35);
+      --ivory: #fbf7ee;
+      --bg-deep: #0b1024;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #1c2448 0%, #0d132a 55%, #070a18 100%);
+      color: var(--ivory);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      user-select: none;
+    }
+
+    .font-cinzel {
+      font-family: 'Cinzel', serif;
+    }
+
+    #webgl-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    /* Glassmorphism refinado con borde dorado sutil */
+    .glass-panel {
+      background: linear-gradient(145deg, rgba(20, 27, 56, 0.68), rgba(11, 16, 36, 0.78));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(231, 201, 128, 0.28);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 245, 214, 0.12);
+    }
+
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #fff6dd 0%, #e7c980 48%, #c99d4e 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, rgba(231, 201, 128, 0.22), rgba(182, 138, 62, 0.14));
+      border: 1px solid rgba(231, 201, 128, 0.55);
+      box-shadow: 0 0 24px rgba(231, 201, 128, 0.18), inset 0 1px 0 rgba(255, 248, 224, 0.25);
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .btn-gold:hover {
+      background: linear-gradient(135deg, rgba(231, 201, 128, 0.36), rgba(182, 138, 62, 0.25));
+      border-color: rgba(255, 232, 175, 0.9);
+      box-shadow: 0 0 32px rgba(231, 201, 128, 0.4), inset 0 1px 0 rgba(255, 250, 232, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .btn-gold:active {
+      transform: translateY(0px) scale(0.98);
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 18px rgba(231, 201, 128, 0.25); }
+      50% { box-shadow: 0 0 34px rgba(231, 201, 128, 0.58); }
+    }
+
+    .secret-unlocked {
+      animation: pulseGlow 2.4s ease-in-out infinite;
+    }
+
+    /* Etiquetas 3D proyectadas a pantalla */
+    #labels-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .constellation-label {
+      position: absolute;
+      transform: translate(-50%, -130%);
+      pointer-events: auto;
+      cursor: pointer;
+      transition: opacity 0.4s ease, transform 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .constellation-label:hover .label-pill {
+      border-color: rgba(255, 235, 180, 0.95);
+      background: rgba(24, 32, 68, 0.88);
+      transform: scale(1.06);
+    }
+
+    .label-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(13, 19, 42, 0.72);
+      border: 1px solid rgba(231, 201, 128, 0.45);
+      backdrop-filter: blur(8px);
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: #fbf4e2;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+      transition: all 0.25s ease;
+    }
+
+    .label-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #f2d58d;
+      box-shadow: 0 0 8px #f2d58d;
+    }
+
+    .label-pill.visited .label-dot {
+      background: #8be0ff;
+      box-shadow: 0 0 10px #8be0ff;
+    }
+
+    /* Transición de tarjetas */
+    .card-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(18px) scale(0.97);
+    }
+
+    .card-visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Ocultar scrollbar en menú horizontal móvil */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Pequeño keycap para la tecla E */
+    .keycap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: rgba(255, 245, 214, 0.16);
+      border: 1px solid rgba(231, 201, 128, 0.65);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff3d1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Contenedor WebGL 3D -->
+  <div id="webgl-container"></div>
+
+  <!-- Capa de etiquetas flotantes proyectadas en 2D -->
+  <div id="labels-layer"></div>
+
+  <!-- Encabezado sutil superior -->
+  <header class="fixed top-0 left-0 right-0 z-20 flex items-start justify-between p-4 sm:p-6 pointer-events-none">
+    <div class="pointer-events-auto max-w-[70%]">
+      <h1 class="font-cinzel gold-gradient-text text-base sm:text-xl md:text-2xl font-semibold tracking-[0.12em] leading-tight">
+        DAYANNA ARACELY ORTIZ TADAY
+      </h1>
+      <p class="text-[11px] sm:text-xs md:text-sm text-amber-100/75 tracking-wide mt-0.5 font-light">
+        Mi Altar del Cielo · Luz · Adoración en Espíritu y en Verdad
+      </p>
+    </div>
+
+    <!-- Controles discretos esquina superior derecha -->
+    <div class="pointer-events-auto flex items-center gap-2">
+      <!-- Contador discreto (visible en escena galaxia) -->
+      <div id="counter-badge" class="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-full glass-panel text-[11px] text-amber-100/90 tracking-wider opacity-0 transition-opacity duration-500">
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-300 shadow-[0_0_8px_#fcd34d]"></span>
+        <span id="counter-text">0 / 4 descubiertas</span>
+      </div>
+
+      <!-- Botón Esfera / Galaxia -->
+      <button id="btn-toggle-scene" title="Volver a la Esfera Armilar / Expandir"
+        class="glass-panel p-2.5 rounded-full text-amber-200 hover:text-white hover:border-amber-300/80 transition cursor-pointer">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="12" cy="12" r="7" />
+          <ellipse cx="12" cy="12" rx="11" ry="4" transform="rotate(-24 12 12)" />
+        </svg>
+      </button>
+
+      <!-- Botón Vista General -->
+      <button id="btn-reset-camera" title="Centrar vista general"
+        class="glass-panel p-2.5 rounded-full text-amber-200 hover:text-white hover:border-amber-300/80 transition cursor-pointer hidden">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M12 3v3m0 12v3M3 12h3m12 0h3" stroke-linecap="round"/>
+          <circle cx="12" cy="12" r="4"/>
+        </svg>
+      </button>
+
+      <!-- Botón Audio Celestial -->
+      <button id="btn-audio" title="Activar/desactivar melodía ambiental"
+        class="glass-panel p-2.5 rounded-full text-amber-200/80 hover:text-white hover:border-amber-300/80 transition cursor-pointer flex items-center gap-1.5">
+        <svg id="icon-audio-off" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+          <path d="M23 9l-6 6M17 9l6 6" stroke-linecap="round"/>
+        </svg>
+        <svg id="icon-audio-on" class="w-4 h-4 sm:w-5 sm:h-5 hidden text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Botón de Entrada (ESCENA 1) -->
+  <div id="entry-ui" class="fixed bottom-8 sm:bottom-12 left-0 right-0 z-20 flex flex-col items-center justify-center gap-3 px-4 transition-all duration-700">
+    <button id="btn-open-constellations" class="btn-gold px-6 py-3.5 rounded-full flex items-center gap-3 text-amber-50 font-medium tracking-wide cursor-pointer text-sm sm:text-base">
+      <span class="keycap">E</span>
+      <span class="font-cinzel tracking-[0.08em]">Abrir constelaciones</span>
+    </button>
+    <p class="text-[11px] sm:text-xs text-amber-100/55 tracking-wide text-center">
+      Arrastra para girar la esfera · Toca el botón o presiona la tecla E
+    </p>
+  </div>
+
+  <!-- Navegación Inferior Compacta (ESCENA 2) -->
+  <nav id="galaxy-nav" class="fixed bottom-4 sm:bottom-6 left-0 right-0 z-20 flex flex-col items-center gap-2 px-3 opacity-0 pointer-events-none transition-all duration-700">
+    <div id="mobile-counter" class="sm:hidden text-[10px] text-amber-200/80 tracking-widest uppercase">
+      0 / 4 descubiertas
+    </div>
+    <div class="glass-panel rounded-full p-1.5 flex items-center gap-1 sm:gap-1.5 max-w-full overflow-x-auto no-scrollbar">
+      <button data-index="0" class="nav-pill px-3 sm:px-4 py-2 rounded-full text-[11px] sm:text-xs font-medium text-amber-100/85 hover:bg-amber-200/15 transition whitespace-nowrap cursor-pointer">
+        I · Dayana
+      </button>
+      <button data-index="1" class="nav-pill px-3 sm:px-4 py-2 rounded-full text-[11px] sm:text-xs font-medium text-amber-100/85 hover:bg-amber-200/15 transition whitespace-nowrap cursor-pointer">
+        II · Araceli
+      </button>
+      <button data-index="2" class="nav-pill px-3 sm:px-4 py-2 rounded-full text-[11px] sm:text-xs font-medium text-amber-100/85 hover:bg-amber-200/15 transition whitespace-nowrap cursor-pointer">
+        III · Alabanza
+      </button>
+      <button data-index="3" class="nav-pill px-3 sm:px-4 py-2 rounded-full text-[11px] sm:text-xs font-medium text-amber-100/85 hover:bg-amber-200/15 transition whitespace-nowrap cursor-pointer">
+        IV · Servicio
+      </button>
+      <button id="btn-secret-letter" class="hidden px-3.5 sm:px-4 py-2 rounded-full text-[11px] sm:text-xs font-semibold text-amber-100 bg-amber-300/20 border border-amber-300/70 secret-unlocked whitespace-nowrap cursor-pointer">
+        ✦ Carta Final
+      </button>
+    </div>
+  </nav>
+
+  <!-- Tarjeta de Constelación (Glassmorphism) -->
+  <aside id="detail-card" class="fixed bottom-20 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:right-8 left-4 right-4 sm:left-auto z-30 sm:w-[390px] max-w-md mx-auto glass-panel rounded-3xl p-5 sm:p-7 transition-all duration-500 card-hidden">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <span id="card-badge" class="inline-block text-[10px] tracking-[0.18em] uppercase text-amber-300/90 font-semibold mb-1">
+          Constelación I
+        </span>
+        <h2 id="card-title" class="font-cinzel gold-gradient-text text-xl sm:text-2xl font-semibold leading-snug">
+          Dayana — Luz que Inspira
+        </h2>
+      </div>
+      <button id="btn-close-card" class="p-1.5 rounded-full text-amber-100/70 hover:text-white hover:bg-white/10 transition cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="h-px w-full bg-gradient-to-r from-amber-300/50 via-amber-200/15 to-transparent my-3.5"></div>
+
+    <p id="card-message" class="text-sm sm:text-[15px] text-amber-50/90 leading-relaxed font-light">
+      Mensaje...
+    </p>
+
+    <blockquote class="mt-4 pl-3.5 border-l-2 border-amber-300/60">
+      <p id="card-verse" class="text-xs sm:text-[13px] italic text-amber-100/80 leading-relaxed"></p>
+      <footer id="card-ref" class="text-[11px] text-amber-300/90 mt-1 font-medium tracking-wide"></footer>
+    </blockquote>
+
+    <div class="mt-5 flex items-center justify-between gap-3">
+      <button id="btn-card-overview" class="text-xs text-amber-100/70 hover:text-amber-200 transition cursor-pointer">
+        Ver galaxia
+      </button>
+      <button id="btn-card-next" class="btn-gold px-4 py-2 rounded-full text-xs sm:text-[13px] font-medium text-amber-50 cursor-pointer flex items-center gap-1.5">
+        <span>Siguiente constelación</span>
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M5 12h14m-6-6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Modal Carta Final Secreta -->
+  <div id="secret-modal" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/55 backdrop-blur-sm transition-all duration-500 opacity-0 pointer-events-none">
+    <div class="glass-panel rounded-3xl p-6 sm:p-9 max-w-lg w-full text-center relative border border-amber-300/50 shadow-[0_0_60px_rgba(231,201,128,0.22)]">
+      <button id="btn-close-secret" class="absolute top-4 right-4 p-2 rounded-full text-amber-100/70 hover:text-white hover:bg-white/10 transition cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-amber-300/15 border border-amber-300/50 flex items-center justify-center text-amber-200 text-xl shadow-[0_0_24px_rgba(231,201,128,0.3)]">
+        ✦
+      </div>
+
+      <p class="text-[10px] tracking-[0.22em] uppercase text-amber-300/90 font-semibold mb-1.5">
+        Constelaciones Completas · 4 / 4
+      </p>
+      <h2 class="font-cinzel gold-gradient-text text-2xl sm:text-3xl font-semibold tracking-wide mb-4">
+        Dayanna Aracely Ortiz Taday
+      </h2>
+
+      <div class="h-px w-24 mx-auto bg-gradient-to-r from-transparent via-amber-300/70 to-transparent mb-5"></div>
+
+      <p class="text-sm sm:text-base text-amber-50/92 leading-relaxed font-light italic">
+        “Gracias por enseñarme a adorar en espíritu y en verdad, por ser luz y altar en lo que haces, y por hacerme tan feliz. Quiero seguir aprendiendo contigo y pidiéndole a Dios que siempre ilumine tu camino.”
+      </p>
+
+      <p class="mt-6 text-[11px] text-amber-200/70 tracking-[0.14em] uppercase font-cinzel">
+        Con todo mi cariño y admiración
+      </p>
+
+      <button id="btn-secret-return" class="btn-gold mt-6 px-6 py-2.5 rounded-full text-xs sm:text-sm font-medium text-amber-50 cursor-pointer">
+        Seguir contemplando el cielo
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       DATOS DE LAS 4 CONSTELACIONES
+    ========================================================================= */
+    const CONSTELLATIONS_DATA = [
+      {
+        id: 'dayana',
+        badge: 'Constelación I',
+        shortLabel: 'DAYANA — LUZ',
+        title: 'Dayana — Luz que Inspira',
+        message: 'Tu nombre lleva el brillo de la luz. Gracias por ser una persona tan especial, por alegrar mis días y por impulsarme siempre a mejorar y a caminar con propósito.',
+        verse: '“Vosotros sois la luz del mundo; una ciudad asentada sobre un monte no se puede esconder.”',
+        ref: '— Mateo 5:14',
+        center: new THREE.Vector3(-12.5, 4.2, 4.5),
+        cameraOffset: new THREE.Vector3(-3, 2.2, 12.5),
+        color: 0xffe4a0,
+        // Forma de corona luminosa / estrella guía
+        points: [
+          [-3.4, -1.2, 0.2],
+          [-2.8, 1.3, 0.0],
+          [-1.5, 0.0, 0.3],
+          [0.0, 2.4, 0.0],
+          [1.5, 0.0, 0.3],
+          [2.8, 1.3, 0.0],
+          [3.4, -1.2, 0.2]
+        ],
+        edges: [
+          [0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,0],[0,2],[2,4],[4,6]
+        ]
+      },
+      {
+        id: 'araceli',
+        badge: 'Constelación II',
+        shortLabel: 'ARACELI — ALTAR DEL CIELO',
+        title: 'Araceli — Altar del Cielo',
+        message: 'Del latín Ara Coeli, altar del cielo. Ver tu dedicación en el seminario y tu deseo constante de permanecer en la presencia del Señor es un testimonio vivo de tu nombre.',
+        verse: '“Una cosa he demandado a Jehová, ésta buscaré; que esté yo en la casa de Jehová todos los días de mi vida...”',
+        ref: '— Salmos 27:4',
+        center: new THREE.Vector3(12.2, 4.8, -2.5),
+        cameraOffset: new THREE.Vector3(3.2, 2.5, 13.0),
+        color: 0xfbe2a7,
+        // Forma de altar celestial con destello superior
+        points: [
+          [-2.6, -2.0, 0],
+          [2.6, -2.0, 0],
+          [2.0, -0.9, 0.2],
+          [2.0, 0.7, 0.2],
+          [-2.0, 0.7, 0.2],
+          [-2.0, -0.9, 0.2],
+          [0, 3.0, 0],
+          [-1.1, 1.5, 0.1],
+          [1.1, 1.5, 0.1]
+        ],
+        edges: [
+          [0,1],[1,2],[2,3],[3,4],[4,5],[5,0],
+          [2,5],[4,7],[7,6],[6,8],[8,3]
+        ]
+      },
+      {
+        id: 'alabanza',
+        badge: 'Constelación III',
+        shortLabel: 'SACRIFICIO DE ALABANZA',
+        title: 'Sacrificio de Alabanza',
+        message: 'A través de tu voz en el ministerio de alabanza me has enseñado a adorar en espíritu y en verdad, recordándome que la verdadera adoración nace de un corazón rendido.',
+        verse: '“Así que, ofrezcamos siempre a Dios, por medio de él, sacrificio de alabanza...”',
+        ref: '— Hebreos 13:15',
+        center: new THREE.Vector3(-10.5, -3.5, 8.2),
+        cameraOffset: new THREE.Vector3(-2.8, 1.8, 12.2),
+        color: 0xe6c7ff,
+        // Forma de arpa celestial estilizada
+        points: [
+          [-1.8, -2.4, 0],
+          [-2.2, 1.9, 0],
+          [-0.6, 2.5, 0.2],
+          [1.1, 1.6, 0.2],
+          [2.1, -0.2, 0.1],
+          [1.5, -1.9, 0],
+          [-0.3, -2.4, 0],
+          [-0.9, 0.8, 0.1],
+          [0.3, 0.2, 0.1]
+        ],
+        edges: [
+          [0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,0],
+          [1,6],[2,7],[7,0],[3,8],[8,5]
+        ]
+      },
+      {
+        id: 'servicio',
+        badge: 'Constelación IV',
+        shortLabel: 'LIDERAZGO & SERVICIO',
+        title: 'Liderazgo y Servicio',
+        message: 'Como líder y tesorera en la directiva de jóvenes, reflejas fidelidad, orden y un corazón dispuesto a servir. Me admiro de tu esfuerzo y oro para que Dios te siga respaldando.',
+        verse: '“Y todo lo que hagáis, hacedlo de corazón, como para el Señor y no para los hombres.”',
+        ref: '— Colosenses 3:23',
+        center: new THREE.Vector3(10.8, -3.2, 7.2),
+        cameraOffset: new THREE.Vector3(3.0, 2.0, 12.5),
+        color: 0xaedcff,
+        // Constelación guía firme (Osa estilizada / sendero)
+        points: [
+          [-3.2, 1.4, 0],
+          [-1.8, 1.0, 0.2],
+          [-0.7, 0.2, 0.2],
+          [0.3, -0.4, 0],
+          [0.6, -1.8, 0.1],
+          [2.4, -1.9, 0],
+          [2.7, -0.2, 0.2]
+        ],
+        edges: [
+          [0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       ESTADO GLOBAL
+    ========================================================================= */
+    let scene, camera, renderer, controls, clock;
+    let armillaryGroup, galaxyGroup, constellationsGroup, bgStars;
+    let currentSceneMode = 'armillary'; // 'armillary' | 'galaxy'
+    let activeConstellationIndex = -1;
+    const visitedSet = new Set();
+    const labelElements = [];
+    const clickableMeshes = [];
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let audioCtx = null;
+    let audioPlaying = false;
+    let audioInterval = null;
+    let masterGain = null;
+
+    /* =========================================================================
+       GENERADOR DE TEXTURA GLOW SUAVE (Sin imágenes externas)
+    ========================================================================= */
+    function createGlowTexture(innerColor = 'rgba(255,248,225,1)', midColor = 'rgba(231,201,128,0.45)', outerColor = 'rgba(0,0,0,0)') {
+      const size = 128;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createRadialGradient(size/2, size/2, 2, size/2, size/2, size/2);
+      grad.addColorStop(0, innerColor);
+      grad.addColorStop(0.28, midColor);
+      grad.addColorStop(1, outerColor);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+      const tex = new THREE.CanvasTexture(canvas);
+      return tex;
+    }
+
+    /* =========================================================================
+       INICIALIZACIÓN DE THREE.JS
+    ========================================================================= */
+    function init() {
+      const container = document.getElementById('webgl-container');
+      clock = new THREE.Clock();
+
+      scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x0b1024, 0.0085);
+
+      camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 400);
+      camera.position.set(0, 3.2, 11.5);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+      container.appendChild(renderer.domElement);
+
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.055;
+      controls.enablePan = false;
+      controls.minDistance = 5.5;
+      controls.maxDistance = 48;
+      controls.autoRotate = true;
+      controls.autoRotateSpeed = 0.35;
+
+      // Iluminación cálida y celestial
+      const ambientLight = new THREE.AmbientLight(0x8fa4e8, 0.75);
+      scene.add(ambientLight);
+
+      const coreLight = new THREE.PointLight(0xffe1a0, 2.2, 60);
+      coreLight.position.set(0, 2.5, 4);
+      scene.add(coreLight);
+
+      const rimLight = new THREE.DirectionalLight(0xc2d4ff, 1.1);
+      rimLight.position.set(-10, 8, -8);
+      scene.add(rimLight);
+
+      const warmBottom = new THREE.PointLight(0xd99b52, 1.1, 25);
+      warmBottom.position.set(0, -4, 3);
+      scene.add(warmBottom);
+
+      buildBackgroundStars();
+      buildArmillarySphere();
+      buildSpiralGalaxy();
+      buildConstellations();
+
+      // Inicialmente la galaxia y constelaciones están ocultas/compactas
+      galaxyGroup.visible = false;
+      galaxyGroup.scale.set(0.05, 0.05, 0.05);
+      constellationsGroup.visible = false;
+      constellationsGroup.scale.set(0.05, 0.05, 0.05);
+
+      setupEvents();
+      animate();
+    }
+
+    /* =========================================================================
+       CAMPO DE ESTRELLAS DE FONDO
+    ========================================================================= */
+    function buildBackgroundStars() {
+      const count = 2400;
+      const positions = new Float32Array(count * 3);
+      const colors = new Float32Array(count * 3);
+
+      const palette = [
+        new THREE.Color(0xffffff),
+        new THREE.Color(0xfff1cf),
+        new THREE.Color(0xbcd2ff),
+        new THREE.Color(0xe6c8ff)
+      ];
+
+      for (let i = 0; i < count; i++) {
+        const r = 45 + Math.random() * 110;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos((Math.random() * 2) - 1);
+
+        positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+        positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+        positions[i * 3 + 2] = r * Math.cos(phi);
+
+        const c = palette[Math.floor(Math.random() * palette.length)];
+        colors[i * 3] = c.r;
+        colors[i * 3 + 1] = c.g;
+        colors[i * 3 + 2] = c.b;
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+      const mat = new THREE.PointsMaterial({
+        size: 0.75,
+        map: createGlowTexture('rgba(255,255,255,1)', 'rgba(220,230,255,0.4)', 'rgba(0,0,0,0)'),
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.85,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+
+      bgStars = new THREE.Points(geo, mat);
+      scene.add(bgStars);
+    }
+
+    /* =========================================================================
+       ESCENA 1: ESFERA ARMILAR CELESTIAL (Inspirada en la imagen de referencia)
+    ========================================================================= */
+    function buildArmillarySphere() {
+      armillaryGroup = new THREE.Group();
+      scene.add(armillaryGroup);
+
+      // Material de madera noble
+      const woodDarkMat = new THREE.MeshStandardMaterial({
+        color: 0x5c331a,
+        roughness: 0.65,
+        metalness: 0.08,
+        flatShading: true
+      });
+      const woodTopMat = new THREE.MeshStandardMaterial({
+        color: 0x9b643b,
+        roughness: 0.55,
+        metalness: 0.08,
+        flatShading: true
+      });
+      const goldMat = new THREE.MeshStandardMaterial({
+        color: 0xdfb462,
+        roughness: 0.28,
+        metalness: 0.82,
+        emissive: 0x3b2a08,
+        emissiveIntensity: 0.35
+      });
+
+      // Pedestal (base estilizada)
+      const pedestalBox = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.5, 2.1), woodDarkMat);
+      pedestalBox.position.y = -2.75;
+      armillaryGroup.add(pedestalBox);
+
+      const pedestalTop = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.28, 2.4), woodTopMat);
+      pedestalTop.position.y = -1.92;
+      armillaryGroup.add(pedestalTop);
+
+      const baseDisc = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.25, 0.42, 18), woodDarkMat);
+      baseDisc.position.y = -1.58;
+      armillaryGroup.add(baseDisc);
+
+      // Pilar dorado central
+      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 1.15, 16), goldMat);
+      pillar.position.y = -0.95;
+      armillaryGroup.add(pillar);
+
+      // Esfera facetada azul medianoche (globo estelar)
+      const globeGeo = new THREE.IcosahedronGeometry(1.38, 2);
+      const globeMat = new THREE.MeshStandardMaterial({
+        color: 0x243456,
+        roughness: 0.42,
+        metalness: 0.35,
+        flatShading: true,
+        emissive: 0x0d152b,
+        emissiveIntensity: 0.55
+      });
+      const globe = new THREE.Mesh(globeGeo, globeMat);
+      globe.position.y = 0.75;
+      globe.name = 'mainGlobe';
+      armillaryGroup.add(globe);
+
+      // Sutil malla de constelaciones sobre el globo
+      const wireMat = new THREE.MeshBasicMaterial({
+        color: 0xe7c980,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.14
+      });
+      const globeWire = new THREE.Mesh(new THREE.IcosahedronGeometry(1.40, 2), wireMat);
+      globeWire.position.y = 0.75;
+      armillaryGroup.add(globeWire);
+
+      // Anillos armilares dorados
+      const ring1 = new THREE.Mesh(new THREE.TorusGeometry(1.88, 0.065, 16, 64), goldMat);
+      ring1.position.y = 0.75;
+      ring1.rotation.x = Math.PI * 0.42;
+      ring1.name = 'ring1';
+      armillaryGroup.add(ring1);
+
+      const ring2 = new THREE.Mesh(new THREE.TorusGeometry(2.12, 0.032, 12, 64), goldMat);
+      ring2.position.y = 0.75;
+      ring2.rotation.x = Math.PI * 0.25;
+      ring2.rotation.y = Math.PI * 0.28;
+      ring2.name = 'ring2';
+      armillaryGroup.add(ring2);
+
+      // Astro dorado orbitando
+      const orbitPivot = new THREE.Group();
+      orbitPivot.position.y = 0.75;
+      orbitPivot.name = 'orbitPivot';
+      armillaryGroup.add(orbitPivot);
+
+      const moon = new THREE.Mesh(new THREE.IcosahedronGeometry(0.24, 1), goldMat);
+      moon.position.set(1.88, 0.45, 0.4);
+      orbitPivot.add(moon);
+
+      const moonGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: createGlowTexture('rgba(255,244,200,1)', 'rgba(231,201,128,0.5)', 'rgba(0,0,0,0)'),
+        transparent: true,
+        blending: THREE.AdditiveBlending
+      }));
+      moonGlow.scale.set(1.2, 1.2, 1);
+      moon.add(moonGlow);
+
+      // Aura translúcida exterior (esfera de luz)
+      const auraGeo = new THREE.SphereGeometry(2.45, 32, 32);
+      const auraMat = new THREE.MeshBasicMaterial({
+        color: 0xaad4ff,
+        transparent: true,
+        opacity: 0.08,
+        side: THREE.BackSide,
+        blending: THREE.AdditiveBlending
+      });
+      const aura = new THREE.Mesh(auraGeo, auraMat);
+      aura.position.y = 0.75;
+      armillaryGroup.add(aura);
+
+      // Halo sprite detrás del globo
+      const backGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: createGlowTexture('rgba(255,240,190,0.65)', 'rgba(130,175,255,0.22)', 'rgba(0,0,0,0)'),
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      }));
+      backGlow.position.set(0, 0.75, -0.5);
+      backGlow.scale.set(8.5, 8.5, 1);
+      armillaryGroup.add(backGlow);
+    }
+
+    /* =========================================================================
+       ESCENA 2: GALAXIA ESPIRAL LUMINOSA (Núcleo cálido, sin agujero negro)
+    ========================================================================= */
+    function buildSpiralGalaxy() {
+      galaxyGroup = new THREE.Group();
+      scene.add(galaxyGroup);
+
+      // Núcleo radiante de luz (Sprite cálido dorado / marfil)
+      const coreGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: createGlowTexture('rgba(255,252,240,1)', 'rgba(244,205,126,0.65)', 'rgba(0,0,0,0)'),
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      }));
+      coreGlow.scale.set(16, 16, 1);
+      galaxyGroup.add(coreGlow);
+
+      const coreHalo = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: createGlowTexture('rgba(255,230,175,0.45)', 'rgba(130,155,255,0.18)', 'rgba(0,0,0,0)'),
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      }));
+      coreHalo.scale.set(30, 30, 1);
+      galaxyGroup.add(coreHalo);
+
+      // Partículas espirales
+      const count = 9500;
+      const positions = new Float32Array(count * 3);
+      const colors = new Float32Array(count * 3);
+
+      const colorCore = new THREE.Color(0xfff5dc);
+      const colorGold = new THREE.Color(0xe7c171);
+      const colorCobalt = new THREE.Color(0x4f7cff);
+      const colorLavender = new THREE.Color(0xb685ff);
+      const colorRose = new THREE.Color(0xf4a8c8);
+
+      const branches = 4;
+      const maxRadius = 28;
+
+      for (let i = 0; i < count; i++) {
+        const i3 = i * 3;
+        const radius = Math.pow(Math.random(), 1.55) * maxRadius;
+        const spinAngle = radius * 0.42;
+        const branchAngle = ((i % branches) / branches) * Math.PI * 2;
+
+        const scatter = 0.25 + (radius / maxRadius) * 1.9;
+        const randX = (Math.random() - 0.5) * 2 * scatter * Math.random() * 1.8;
+        const randY = (Math.random() - 0.5) * 2 * (0.45 + (1 - radius / maxRadius) * 1.4) * Math.random();
+        const randZ = (Math.random() - 0.5) * 2 * scatter * Math.random() * 1.8;
+
+        positions[i3] = Math.cos(branchAngle + spinAngle) * radius + randX;
+        positions[i3 + 1] = randY * 0.85;
+        positions[i3 + 2] = Math.sin(branchAngle + spinAngle) * radius + randZ;
+
+        const t = radius / maxRadius;
+        const mixedColor = new THREE.Color();
+        if (t < 0.22) {
+          mixedColor.copy(colorCore).lerp(colorGold, t / 0.22);
+        } else if (t < 0.6) {
+          mixedColor.copy(colorGold).lerp(Math.random() > 0.35 ? colorCobalt : colorLavender, (t - 0.22) / 0.38);
+        } else {
+          mixedColor.copy(colorCobalt).lerp(Math.random() > 0.5 ? colorLavender : colorRose, (t - 0.6) / 0.4);
+        }
+
+        colors[i3] = mixedColor.r;
+        colors[i3 + 1] = mixedColor.g;
+        colors[i3 + 2] = mixedColor.b;
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+      const mat = new THREE.PointsMaterial({
+        size: 0.48,
+        map: createGlowTexture('rgba(255,255,255,1)', 'rgba(255,235,190,0.45)', 'rgba(0,0,0,0)'),
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.92,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+
+      const galaxyPoints = new THREE.Points(geo, mat);
+      galaxyGroup.add(galaxyPoints);
+
+      // Inclinación cinematográfica de la galaxia
+      galaxyGroup.rotation.x = 0.36;
+      galaxyGroup.rotation.z = -0.14;
+    }
+
+    /* =========================================================================
+       CONSTRUCCIÓN DE LAS 4 CONSTELACIONES 3D Y SUS ETIQUETAS
+    ========================================================================= */
+    function buildConstellations() {
+      constellationsGroup = new THREE.Group();
+      scene.add(constellationsGroup);
+
+      const labelsLayer = document.getElementById('labels-layer');
+      const starTex = createGlowTexture('rgba(255,255,255,1)', 'rgba(255,222,140,0.65)', 'rgba(0,0,0,0)');
+
+      CONSTELLATIONS_DATA.forEach((data, idx) => {
+        const group = new THREE.Group();
+        group.position.copy(data.center);
+        group.userData = { index: idx };
+
+        // Líneas doradas luminosas que unen las estrellas
+        const linePositions = [];
+        data.edges.forEach(([a, b]) => {
+          const pA = data.points[a];
+          const pB = data.points[b];
+          linePositions.push(pA[0], pA[1], pA[2], pB[0], pB[1], pB[2]);
+        });
+        const lineGeo = new THREE.BufferGeometry();
+        lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3));
+        const lineMat = new THREE.LineBasicMaterial({
+          color: 0xf4d58d,
+          transparent: true,
+          opacity: 0.72,
+          blending: THREE.AdditiveBlending
+        });
+        group.add(new THREE.LineSegments(lineGeo, lineMat));
+
+        // Estrellas brillantes de la constelación
+        data.points.forEach((p, sIdx) => {
+          const starSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: starTex,
+            color: data.color,
+            transparent: true,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          }));
+          starSprite.position.set(p[0], p[1], p[2]);
+          const scale = sIdx === 3 || sIdx === 6 ? 1.55 : 1.05;
+          starSprite.scale.set(scale, scale, 1);
+          group.add(starSprite);
+        });
+
+        // Hitbox invisible para clic/toque fácil
+        const hitMesh = new THREE.Mesh(
+          new THREE.SphereGeometry(3.6, 12, 12),
+          new THREE.MeshBasicMaterial({ visible: false })
+        );
+        hitMesh.userData = { index: idx };
+        group.add(hitMesh);
+        clickableMeshes.push(hitMesh);
+
+        constellationsGroup.add(group);
+
+        // Etiqueta HTML flotante proyectada
+        const labelDiv = document.createElement('div');
+        labelDiv.className = 'constellation-label opacity-0 pointer-events-none';
+        labelDiv.innerHTML = `<div class="label-pill" id="pill-${idx}"><span class="label-dot"></span><span>${data.shortLabel}</span></div>`;
+        labelDiv.addEventListener('click', () => focusConstellation(idx));
+        labelsLayer.appendChild(labelDiv);
+
+        labelElements.push({
+          el: labelDiv,
+          anchor: new THREE.Vector3(data.center.x, data.center.y + 3.0, data.center.z)
+        });
+      });
+    }
+
+    /* =========================================================================
+       TRANSICIÓN: ESFERA ARMILAR -> GALAXIA ESPIRAL
+    ========================================================================= */
+    function openConstellations() {
+      if (currentSceneMode === 'galaxy') return;
+      currentSceneMode = 'galaxy';
+
+      document.getElementById('entry-ui').classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+      document.getElementById('btn-reset-camera').classList.remove('hidden');
+
+      const nav = document.getElementById('galaxy-nav');
+      nav.classList.remove('opacity-0', 'pointer-events-none');
+      const counter = document.getElementById('counter-badge');
+      counter.classList.remove('opacity-0');
+
+      // Mostrar galaxia y constelaciones
+      galaxyGroup.visible = true;
+      constellationsGroup.visible = true;
+
+      // Animación de la esfera disolviéndose/alejándose
+      gsap.to(armillaryGroup.scale, {
+        x: 0.01, y: 0.01, z: 0.01,
+        duration: 1.15,
+        ease: 'power3.inOut',
+        onComplete: () => { armillaryGroup.visible = false; }
+      });
+
+      // Expansión de galaxia
+      gsap.to(galaxyGroup.scale, {
+        x: 1, y: 1, z: 1,
+        duration: 1.9,
+        ease: 'power3.out'
+      });
+
+      gsap.to(constellationsGroup.scale, {
+        x: 1, y: 1, z: 1,
+        duration: 1.7,
+        delay: 0.2,
+        ease: 'power3.out'
+      });
+
+      // Movimiento cinematográfico de cámara hacia vista general
+      gsap.to(camera.position, {
+        x: 0, y: 11.5, z: 31,
+        duration: 2.0,
+        ease: 'power3.inOut'
+      });
+      gsap.to(controls.target, {
+        x: 0, y: 0, z: 0,
+        duration: 1.8,
+        ease: 'power3.inOut'
+      });
+      controls.autoRotateSpeed = 0.22;
+    }
+
+    function returnToArmillary() {
+      if (currentSceneMode === 'armillary') return;
+      currentSceneMode = 'armillary';
+      closeDetailCard();
+
+      document.getElementById('entry-ui').classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+      document.getElementById('btn-reset-camera').classList.add('hidden');
+      document.getElementById('galaxy-nav').classList.add('opacity-0', 'pointer-events-none');
+      document.getElementById('counter-badge').classList.add('opacity-0');
+
+      armillaryGroup.visible = true;
+      gsap.to(armillaryGroup.scale, { x: 1, y: 1, z: 1, duration: 1.2, ease: 'power3.out' });
+      gsap.to(galaxyGroup.scale, {
+        x: 0.05, y: 0.05, z: 0.05, duration: 1.0, ease: 'power3.in',
+        onComplete: () => { galaxyGroup.visible = false; }
+      });
+      gsap.to(constellationsGroup.scale, {
+        x: 0.05, y: 0.05, z: 0.05, duration: 0.9, ease: 'power3.in',
+        onComplete: () => { constellationsGroup.visible = false; }
+      });
+
+      gsap.to(camera.position, { x: 0, y: 3.2, z: 11.5, duration: 1.5, ease: 'power3.inOut' });
+      gsap.to(controls.target, { x: 0, y: 0, z: 0, duration: 1.4, ease: 'power3.inOut' });
+      controls.autoRotate = true;
+      controls.autoRotateSpeed = 0.35;
+    }
+
+    /* =========================================================================
+       ENFOQUE Y TARJETA DE CONSTELACIÓN
+    ========================================================================= */
+    function focusConstellation(index) {
+      if (currentSceneMode !== 'galaxy') openConstellations();
+      activeConstellationIndex = index;
+      const data = CONSTELLATIONS_DATA[index];
+
+      // Registrar visita
+      if (!visitedSet.has(index)) {
+        visitedSet.add(index);
+        const pill = document.getElementById(`pill-${index}`);
+        if (pill) pill.classList.add('visited');
+        updateCounterUI();
+      }
+
+      controls.autoRotate = false;
+
+      // Desplazar cámara suavemente hacia la constelación
+      const targetPos = data.center.clone();
+      const camPos = data.center.clone().add(data.cameraOffset);
+
+      gsap.to(controls.target, {
+        x: targetPos.x, y: targetPos.y, z: targetPos.z,
+        duration: 1.35, ease: 'power3.inOut'
+      });
+      gsap.to(camera.position, {
+        x: camPos.x, y: camPos.y, z: camPos.z,
+        duration: 1.5, ease: 'power3.inOut'
+      });
+
+      // Actualizar contenido de tarjeta
+      document.getElementById('card-badge').textContent = data.badge;
+      document.getElementById('card-title').textContent = data.title;
+      document.getElementById('card-message').textContent = data.message;
+      document.getElementById('card-verse').textContent = data.verse;
+      document.getElementById('card-ref').textContent = data.ref;
+
+      const card = document.getElementById('detail-card');
+      card.classList.remove('card-hidden');
+      card.classList.add('card-visible');
+
+      // Resaltar botón activo en nav
+      document.querySelectorAll('.nav-pill').forEach((btn, i) => {
+        if (i === index) {
+          btn.classList.add('bg-amber-300/25', 'text-amber-100', 'border', 'border-amber-300/50');
+        } else {
+          btn.classList.remove('bg-amber-300/25', 'text-amber-100', 'border', 'border-amber-300/50');
+        }
+      });
+    }
+
+    function closeDetailCard() {
+      activeConstellationIndex = -1;
+      const card = document.getElementById('detail-card');
+      card.classList.remove('card-visible');
+      card.classList.add('card-hidden');
+      document.querySelectorAll('.nav-pill').forEach(btn => {
+        btn.classList.remove('bg-amber-300/25', 'text-amber-100', 'border', 'border-amber-300/50');
+      });
+    }
+
+    function resetGalaxyView() {
+      closeDetailCard();
+      controls.autoRotate = true;
+      gsap.to(controls.target, { x: 0, y: 0, z: 0, duration: 1.3, ease: 'power3.inOut' });
+      gsap.to(camera.position, { x: 0, y: 11.5, z: 31, duration: 1.4, ease: 'power3.inOut' });
+    }
+
+    function updateCounterUI() {
+      const count = visitedSet.size;
+      const txt = `${count} / 4 descubiertas`;
+      document.getElementById('counter-text').textContent = txt;
+      document.getElementById('mobile-counter').textContent = txt;
+
+      if (count >= 4) {
+        const secretBtn = document.getElementById('btn-secret-letter');
+        secretBtn.classList.remove('hidden');
+      }
+    }
+
+    function openSecretModal() {
+      closeDetailCard();
+      const modal = document.getElementById('secret-modal');
+      modal.classList.remove('opacity-0', 'pointer-events-none');
+    }
+
+    function closeSecretModal() {
+      const modal = document.getElementById('secret-modal');
+      modal.classList.add('opacity-0', 'pointer-events-none');
+    }
+
+    /* =========================================================================
+       AUDIO AMBIENTAL CELESTIAL (Web Audio API — Sin MP3 externos)
+    ========================================================================= */
+    function toggleAmbientAudio() {
+      if (!audioPlaying) {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 0.0;
+          masterGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+        masterGain.gain.linearRampToValueAtTime(0.16, audioCtx.currentTime + 1.5);
+
+        playCelestialChord(0);
+        let step = 1;
+        audioInterval = setInterval(() => {
+          playCelestialChord(step % 4);
+          step++;
+        }, 4800);
+
+        audioPlaying = true;
+        document.getElementById('icon-audio-off').classList.add('hidden');
+        document.getElementById('icon-audio-on').classList.remove('hidden');
+      } else {
+        if (masterGain) {
+          masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+          masterGain.gain.linearRampToValueAtTime(0.0, audioCtx.currentTime + 1.0);
+        }
+        clearInterval(audioInterval);
+        audioPlaying = false;
+        document.getElementById('icon-audio-on').classList.add('hidden');
+        document.getElementById('icon-audio-off').classList.remove('hidden');
+      }
+    }
+
+    function playCelestialChord(index) {
+      if (!audioCtx || !masterGain) return;
+      const chords = [
+        [261.63, 329.63, 392.00, 493.88], // Cmaj7
+        [220.00, 261.63, 329.63, 392.00], // Am7
+        [174.61, 220.00, 261.63, 329.63], // Fmaj7
+        [196.00, 246.94, 293.66, 392.00]  // Gadd9
+      ];
+      const freqs = chords[index];
+      const now = audioCtx.currentTime;
+
+      freqs.forEach((f, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(f, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.12 / freqs.length, now + 1.4);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 4.9);
+
+        osc.connect(gain);
+        gain.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + 5.1);
+      });
+    }
+
+    /* =========================================================================
+       EVENTOS E INTERACCIÓN
+    ========================================================================= */
+    function setupEvents() {
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      document.getElementById('btn-open-constellations').addEventListener('click', openConstellations);
+      document.getElementById('btn-toggle-scene').addEventListener('click', () => {
+        if (currentSceneMode === 'armillary') openConstellations();
+        else returnToArmillary();
+      });
+      document.getElementById('btn-reset-camera').addEventListener('click', resetGalaxyView);
+      document.getElementById('btn-audio').addEventListener('click', toggleAmbientAudio);
+
+      document.getElementById('btn-close-card').addEventListener('click', closeDetailCard);
+      document.getElementById('btn-card-overview').addEventListener('click', resetGalaxyView);
+      document.getElementById('btn-card-next').addEventListener('click', () => {
+        const next = (activeConstellationIndex + 1) % CONSTELLATIONS_DATA.length;
+        focusConstellation(next);
+      });
+
+      document.querySelectorAll('.nav-pill').forEach(btn => {
+        btn.addEventListener('click', () => focusConstellation(parseInt(btn.dataset.index, 10)));
+      });
+
+      document.getElementById('btn-secret-letter').addEventListener('click', openSecretModal);
+      document.getElementById('btn-close-secret').addEventListener('click', closeSecretModal);
+      document.getElementById('btn-secret-return').addEventListener('click', closeSecretModal);
+
+      // Tecla 'E' para abrir constelaciones
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'e' || e.key === 'E') {
+          if (currentSceneMode === 'armillary') openConstellations();
+        } else if (e.key === 'Escape') {
+          closeDetailCard();
+          closeSecretModal();
+        }
+      });
+
+      // Clic / Toque en las constelaciones 3D
+      let pointerDownPos = { x: 0, y: 0 };
+      renderer.domElement.addEventListener('pointerdown', (e) => {
+        pointerDownPos.x = e.clientX;
+        pointerDownPos.y = e.clientY;
+      });
+      renderer.domElement.addEventListener('pointerup', (e) => {
+        if (currentSceneMode !== 'galaxy') return;
+        const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+        if (dist > 8) return; // Ignorar si fue arrastre
+
+        pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+        pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(clickableMeshes, false);
+        if (hits.length > 0) {
+          focusConstellation(hits[0].object.userData.index);
+        }
+      });
+    }
+
+    /* =========================================================================
+       LOOP DE ANIMACIÓN Y PROYECCIÓN DE ETIQUETAS
+    ========================================================================= */
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      // Rotación suave del fondo
+      if (bgStars) {
+        bgStars.rotation.y = t * 0.01;
+      }
+
+      // Animación Esfera Armilar
+      if (armillaryGroup && armillaryGroup.visible) {
+        armillaryGroup.position.y = Math.sin(t * 1.1) * 0.14;
+        const ring1 = armillaryGroup.getObjectByName('ring1');
+        const ring2 = armillaryGroup.getObjectByName('ring2');
+        const orbitPivot = armillaryGroup.getObjectByName('orbitPivot');
+        const mainGlobe = armillaryGroup.getObjectByName('mainGlobe');
+        if (ring1) ring1.rotation.z = t * 0.25;
+        if (ring2) ring2.rotation.x = Math.PI * 0.25 + t * 0.18;
+        if (orbitPivot) orbitPivot.rotation.y = t * 0.55;
+        if (mainGlobe) mainGlobe.rotation.y = -t * 0.12;
+      }
+
+      // Animación Galaxia Espiral
+      if (galaxyGroup && galaxyGroup.visible) {
+        galaxyGroup.rotation.y = t * 0.045;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+
+      // Proyectar etiquetas 3D a coordenadas 2D de pantalla
+      const widthHalf = window.innerWidth / 2;
+      const heightHalf = window.innerHeight / 2;
+
+      labelElements.forEach((item) => {
+        if (currentSceneMode !== 'galaxy') {
+          item.el.classList.add('opacity-0', 'pointer-events-none');
+          return;
+        }
+        const pos = item.anchor.clone().project(camera);
+        if (pos.z < 1 && pos.x >= -1.05 && pos.x <= 1.05 && pos.y >= -1.05 && pos.y <= 1.05) {
+          const x = (pos.x * widthHalf) + widthHalf;
+          const y = -(pos.y * heightHalf) + heightHalf;
+          item.el.style.left = `${x}px`;
+          item.el.style.top = `${y}px`;
+          item.el.classList.remove('opacity-0', 'pointer-events-none');
+        } else {
+          item.el.classList.add('opacity-0', 'pointer-events-none');
+        }
+      });
+    }
+
+    window.addEventListener('load', init);
+  </script>
+</body>
+</html>
