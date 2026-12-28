@@ -28,7 +28,11 @@
           <p class="eyebrow">Un lugar para volver</p>
           <h1>La casa de los recuerdos</h1>
           <p>Dayanna Aracely Ortiz Taday</p>
-          <button id="enterHouse" type="button">Entrar</button>
+          <form id="accessForm" class="access-form">
+            <input id="accessKey" type="password" placeholder="Clave de entrada" autocomplete="off" aria-label="Clave de entrada" />
+            <p id="accessError" class="access-error" hidden>Clave incorrecta</p>
+            <button id="enterHouse" type="submit">Entrar</button>
+          </form>
         </div>
       </div>
       <div id="hud" hidden>

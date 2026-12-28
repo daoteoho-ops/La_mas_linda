@@ -485,7 +485,21 @@ export class Experience {
       debugBtn.hidden = true;
     }
 
-    document.querySelector('#enterHouse')?.addEventListener('click', async () => {
+    const accessForm = document.querySelector('#accessForm');
+    const accessInput = document.querySelector('#accessKey');
+    const accessError = document.querySelector('#accessError');
+    const ACCESS_CODE = 'Diosteama';
+
+    accessForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const enteredCode = (accessInput?.value || '').trim();
+      if (enteredCode !== ACCESS_CODE) {
+        if (accessError) accessError.hidden = false;
+        accessInput?.focus();
+        accessInput?.select();
+        return;
+      }
+      if (accessError) accessError.hidden = true;
       this.entered = true;
       document.querySelector('#intro').classList.add('done');
       document.querySelector('#hud').hidden = false;
