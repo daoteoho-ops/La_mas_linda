@@ -1,0 +1,2006 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+    <title>Para Aracely</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Caveat:wght@500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --navy-deep: #1c1730;
+            --plum-wall: #332a4d;
+            --plum-wall-2: #4a3d63;
+            --gold-warm: #f2b769;
+            --gold-soft: #f8dba7;
+            --blush: #e8a2a0;
+            --blush-deep: #c97579;
+            --sage: #8fae86;
+            --sage-deep: #587154;
+            --cream: #faf1e1;
+            --cream-shadow: #e6d3ab;
+            --ink: #4a3a55;
+            --wood: #4d3728;
+            --wood-dark: #33241a;
+            --rose-core: #f2b769;
+            --rose-in: #8f2f2c;
+            --rose-mid: #c1443f;
+            --rose-out: #e8a2a0;
+            --sea-deep: #16232b;
+            --sea: #244a55;
+            --lib-wall: #3a2a1c;
+            --lib-wall-2: #5a3f27;
+            --font-display: 'Cormorant Garamond', Georgia, 'Iowan Old Style', serif;
+            --font-hand: 'Caveat', 'Segoe Script', cursive;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background: #0c0a13;
+            overflow: hidden;
+            font-family: var(--font-display);
+        }
+
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100dvh;
+            padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+        }
+
+        #frame {
+            position: relative;
+            width: min(480px, 94vw);
+            height: min(900px, 96dvh);
+            border-radius: 28px;
+            overflow: hidden;
+            background: #141022;
+            box-shadow: 0 30px 90px rgba(0, 0, 0, .65), 0 0 0 1px rgba(255, 255, 255, .06) inset;
+        }
+
+        .ambient-glow {
+            position: absolute;
+            inset: 0;
+            z-index: 20;
+            pointer-events: none;
+            background: radial-gradient(120% 90% at 50% 100%, rgba(242, 183, 105, var(--warmth, 0)), transparent 62%);
+            transition: background 1.8s ease;
+            mix-blend-mode: screen;
+        }
+
+        .vignette {
+            position: absolute;
+            inset: 0;
+            z-index: 21;
+            pointer-events: none;
+            background: radial-gradient(120% 95% at 50% 40%, transparent 55%, rgba(0, 0, 0, .45) 100%);
+        }
+
+        #rooms {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+        }
+
+        .room {
+            position: absolute;
+            inset: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .5s ease;
+            scrollbar-width: none;
+        }
+
+        .room::-webkit-scrollbar {
+            display: none;
+        }
+
+        .room.active {
+            opacity: 1;
+            pointer-events: auto;
+            z-index: 1;
+        }
+
+        .room-inner {
+            position: relative;
+            width: 100%;
+            padding-bottom: 50px;
+        }
+
+        #room-sala .room-inner {
+            background: linear-gradient(180deg, var(--navy-deep) 0%, var(--plum-wall) 42%, var(--plum-wall-2) 100%);
+        }
+
+        #room-biblio .room-inner {
+            display: flex;
+            flex-direction: column;
+            min-height: calc(100dvh - 60px);
+            background: linear-gradient(180deg, var(--lib-wall) 0%, var(--lib-wall-2) 55%, #3a2a1c 100%);
+        }
+
+        /* ---------- ambient hearts ---------- */
+        .hearts-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 6;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .mini-heart {
+            position: absolute;
+            bottom: -30px;
+            opacity: 0;
+            animation: floatHeart linear infinite;
+        }
+
+        .mini-heart svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        @keyframes floatHeart {
+            0% {
+                transform: translateY(0) scale(.5) rotate(-6deg);
+                opacity: 0;
+            }
+
+            8% {
+                opacity: .85;
+            }
+
+            88% {
+                opacity: .35;
+            }
+
+            100% {
+                transform: translateY(-680px) scale(1) rotate(8deg);
+                opacity: 0;
+            }
+        }
+
+        button.obj,
+        .obj {
+            all: unset;
+            position: relative;
+            cursor: pointer;
+            display: block;
+            box-sizing: border-box;
+        }
+
+        button.obj:focus-visible,
+        .obj:focus-visible {
+            outline: 2px solid var(--gold-soft);
+            outline-offset: 6px;
+            border-radius: 8px;
+        }
+
+        button.obj svg {
+            display: block;
+            width: 100%;
+            height: auto;
+            overflow: visible;
+        }
+
+        .armchair svg {
+            display: block;
+            width: 100%;
+            height: auto;
+            overflow: visible;
+        }
+
+        /* ================= SALA: composición de cuarto único ================= */
+        /* retícula: room-scene fija su relación de aspecto -> todo lo demás son
+     porcentajes de esa caja, así todo se alinea sobre la misma grid */
+        .room-scene {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            margin: 0 auto;
+            overflow: hidden;
+        }
+
+        /* --- capas de fondo: techo / pared / piso con degradado (background) --- */
+        .ceiling {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3.5%;
+            background: linear-gradient(180deg, #0e0b1a 0%, var(--navy-deep) 100%);
+            z-index: 0;
+        }
+
+        .wall-cool-glow {
+            position: absolute;
+            top: 0;
+            left: 20%;
+            width: 60%;
+            height: 55%;
+            background: radial-gradient(ellipse at 50% 10%, rgba(130, 175, 205, .16), transparent 62%);
+            z-index: 1;
+            pointer-events: none;
+            mix-blend-mode: screen;
+        }
+
+        .wall-warm-glow {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 0;
+            height: 80%;
+            background: radial-gradient(ellipse at 50% 55%, rgba(242, 183, 105, .14), transparent 55%);
+            z-index: 1;
+            pointer-events: none;
+            mix-blend-mode: screen;
+        }
+
+        .floor-plane {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 26%;
+            z-index: 1;
+            background:
+                repeating-linear-gradient(180deg, rgba(0, 0, 0, .08) 0px, rgba(0, 0, 0, .08) 1px, transparent 1px, transparent 26px),
+                linear-gradient(180deg, rgba(20, 15, 35, .15) 0%, rgba(18, 13, 30, .62) 45%, rgba(12, 9, 20, .9) 100%);
+        }
+
+        .floor-plane::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold-warm) 50%, transparent);
+            opacity: .4;
+        }
+
+        .floor-warm-pool {
+            position: absolute;
+            left: 50%;
+            bottom: 4%;
+            width: 50%;
+            height: 30%;
+            transform: translateX(-50%);
+            border-radius: 50%;
+            background: radial-gradient(ellipse at center, rgba(242, 183, 105, .22), transparent 70%);
+            z-index: 2;
+            pointer-events: none;
+            mix-blend-mode: screen;
+        }
+
+        /* --- muebles y objetos comparten profundidad con drop-shadow suave --- */
+        .window-wrap,
+        .lamp-wrap,
+        .heart-wrap,
+        .rose-wrap,
+        .plant-wrap,
+        .maceta-wrap,
+        .painting-wrap,
+        .door-btn {
+            filter: drop-shadow(0 6px 9px rgba(0, 0, 0, .4));
+        }
+
+        .obj-shadow {
+            position: absolute;
+            border-radius: 50%;
+            z-index: 2;
+            pointer-events: none;
+            background: radial-gradient(ellipse at center, rgba(0, 0, 0, .55) 0%, transparent 72%);
+        }
+
+        /* --- Eje maestro y contenedores --- */
+        .wall-composition {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 62%;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 6% 4% 0;
+            gap: 4%;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .wall-composition>* {
+            pointer-events: auto;
+        }
+
+        .center-col {
+            width: 34%;
+            flex-shrink: 0;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .side-col {
+            width: 20%;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18%;
+            margin-top: 6%;
+        }
+
+        /* --- ventana centrada + faro --- */
+        .window-wrap {
+            position: relative;
+            width: 100%;
+            z-index: 3;
+        }
+
+        .curtain {
+            transition: transform .9s ease;
+        }
+
+        .window-wrap.look .curtain-l {
+            transform: translateX(-6%) rotate(-2deg);
+        }
+
+        .window-wrap.look .curtain-r {
+            transform: translateX(6%) rotate(2deg);
+        }
+
+        .sky-glow {
+            transition: opacity 1s ease;
+        }
+
+        .window-wrap.look .sky-glow {
+            opacity: 1;
+        }
+
+        .moon {
+            animation: moonGlow 5s ease-in-out infinite;
+        }
+
+        @keyframes moonGlow {
+
+            0%,
+            100% {
+                opacity: .85;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        .lighthouse .beam {
+            animation: sweepBeam 4.2s ease-in-out infinite;
+        }
+
+        @keyframes sweepBeam {
+
+            0%,
+            100% {
+                transform: rotate(-16deg);
+            }
+
+            50% {
+                transform: rotate(16deg);
+            }
+        }
+
+        /* --- lámpara colgante centrada, sobre la ventana --- */
+        .lamp-wrap {
+            position: absolute;
+            top: -5%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 33%;
+            z-index: 4;
+        }
+
+        .lamp-glow {
+            transition: opacity 1.4s ease, transform 1.4s ease;
+        }
+
+        .lamp-wrap.lit .lamp-glow {
+            opacity: 1;
+            transform: scale(1.5);
+        }
+
+        .lamp-wrap.lit .bulb {
+            animation: bulbFlash 1.6s ease;
+        }
+
+        @keyframes bulbFlash {
+            0% {
+                filter: brightness(1);
+            }
+
+            30% {
+                filter: brightness(1.9);
+            }
+
+            100% {
+                filter: brightness(1);
+            }
+        }
+
+        .butterfly-fly {
+            position: absolute;
+            width: 8%;
+            z-index: 5;
+            will-change: transform;
+        }
+
+        .wing {
+            animation: flap .32s ease-in-out infinite alternate;
+            transform-origin: 0% 50%;
+        }
+
+        .wing.right {
+            transform-origin: 100% 50%;
+        }
+
+        @keyframes flap {
+            0% {
+                transform: scaleX(1);
+            }
+
+            100% {
+                transform: scaleX(.55);
+            }
+        }
+
+        .butterfly-fly.dart .wing {
+            animation-duration: .11s;
+        }
+
+        /* --- cuadritos y corazón a los lados de la ventana --- */
+        .painting-wrap {
+            position: relative;
+            width: 100%;
+            z-index: 3;
+        }
+
+
+
+        .heart-wrap {
+            position: relative;
+            width: 14%;
+            z-index: 3;
+            margin-top: 8%;
+        }
+
+        .heart-wrap.beat .heart-shape {
+            animation: heartBeat 1s ease;
+        }
+
+        @keyframes heartBeat {
+            0% {
+                transform: scale(1);
+            }
+
+            22% {
+                transform: scale(1.22);
+            }
+
+            38% {
+                transform: scale(1.02);
+            }
+
+            58% {
+                transform: scale(1.16);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .frame-shine {
+            opacity: 0;
+        }
+
+        .painting-wrap.shine .frame-shine {
+            animation: sweep 1.1s ease;
+        }
+
+        @keyframes sweep {
+            0% {
+                opacity: 0;
+                transform: translateX(-60%) skewX(-18deg);
+            }
+
+            35% {
+                opacity: .85;
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateX(140%) skewX(-18deg);
+            }
+        }
+
+        /* --- composición de mesa y objetos --- */
+        .furniture-composition {
+            position: absolute;
+            top: 62%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50%;
+            height: 38%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .furniture-composition>* {
+            pointer-events: auto;
+        }
+
+        .table-objects-row {
+            position: absolute;
+            bottom: 100%;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-evenly;
+            align-items: flex-end;
+            z-index: 4;
+        }
+
+        .item-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            /* Evita saltos bruscos si cambias valores */
+            transition: transform 0.2s ease;
+        }
+
+        .item-wrap.plant {
+            width: 28%;
+            transform: translate(-3%, 13%);
+            /* (Izquierda/Derecha, Arriba/Abajo) */
+        }
+
+        .item-wrap.rose {
+            width: 38%;
+            transform: translateY(px);
+            /* Ejemplo: Subirla un poco */
+        }
+
+        .item-wrap.maceta {
+            width: 26%;
+            transform: translateX(1px);
+            transform: translateY(3px)
+                /* Ejemplo: Moverla a la derecha */
+        }
+
+        .table-top {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4.7%;
+            z-index: 3;
+            background: linear-gradient(180deg, var(--gold-warm) 0%, var(--wood) 35%, var(--wood-dark) 100%);
+            border-radius: 3px;
+            box-shadow: 0 3px 5px rgba(0, 0, 0, .35);
+        }
+
+        .table-leg {
+            position: absolute;
+            top: 4.7%;
+            width: 6%;
+            height: 29%;
+            z-index: 2;
+            background: linear-gradient(180deg, var(--wood) 0%, var(--wood-dark) 100%);
+            border-radius: 0 0 2px 2px;
+        }
+
+        .table-leg.l {
+            left: 8%;
+        }
+
+        .table-leg.r {
+            right: 8%;
+            left: auto;
+        }
+
+        .shadow-table {
+            left: 50%;
+            transform: translateX(-50%);
+            top: 33.7%;
+            width: 92%;
+            height: 6%;
+        }
+
+        .obj-shadow.shadow-local {
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: -1;
+        }
+
+        .shadow-plant {
+            width: 110%;
+            height: 8px;
+        }
+
+        .shadow-rose {
+            width: 90%;
+            height: 8px;
+        }
+
+        .shadow-maceta {
+            width: 120%;
+            height: 8px;
+        }
+
+        /* --- objetos sobre la mesita: rosa al centro, macetas a los lados --- */
+        .rose-wrap {
+            position: relative;
+            width: 100%;
+            max-width: 110px;
+            z-index: 4;
+        }
+
+        .rose-wrap:not(.settled) {
+            animation: invite 2.6s ease-in-out infinite;
+        }
+
+        @keyframes invite {
+
+            0%,
+            100% {
+                filter: drop-shadow(0 6px 9px rgba(0, 0, 0, .4)) drop-shadow(0 0 0 rgba(248, 219, 167, 0));
+            }
+
+            50% {
+                filter: drop-shadow(0 6px 9px rgba(0, 0, 0, .4)) drop-shadow(0 0 14px rgba(248, 219, 167, .75));
+            }
+        }
+
+        .rose-shape.pulse {
+            animation: bloomPulse .95s ease;
+        }
+
+        @keyframes bloomPulse {
+            0% {
+                transform: scale(1) rotate(0);
+            }
+
+            30% {
+                transform: scale(1.14) rotate(-3deg);
+            }
+
+            62% {
+                transform: scale(1.04) rotate(2deg);
+            }
+
+            100% {
+                transform: scale(1) rotate(0);
+            }
+        }
+
+        .rose-layer2 {
+            opacity: 0;
+            transform: scale(.5);
+            transform-origin: 70px 55px;
+            transition: opacity .7s ease, transform .7s ease;
+        }
+
+        .rose-layer3 {
+            opacity: 0;
+            transform: scale(.5);
+            transform-origin: 70px 55px;
+            transition: opacity .7s ease, transform .7s ease;
+        }
+
+        .rose-wrap.bloom-1 .rose-layer2 {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .rose-wrap.bloom-2 .rose-layer2,
+        .rose-wrap.bloom-2 .rose-layer3 {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .petal-bit {
+            position: absolute;
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        .petal-bit.fly {
+            animation: petalFloat 1.6s ease forwards;
+        }
+
+        @keyframes petalFloat {
+            0% {
+                opacity: .9;
+                transform: translateY(0) scale(1);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(-50px) scale(.4) rotate(40deg);
+            }
+        }
+
+        .plant-wrap {
+            position: relative;
+            width: 100%;
+            z-index: 4;
+            transform-origin: 50% 100%;
+        }
+
+        .plant-wrap.sway .leaf {
+            animation: leafSway 1.3s ease;
+        }
+
+        @keyframes leafSway {
+            0% {
+                transform: rotate(0);
+            }
+
+            25% {
+                transform: rotate(-9deg);
+            }
+
+            55% {
+                transform: rotate(6deg);
+            }
+
+            80% {
+                transform: rotate(-3deg);
+            }
+
+            100% {
+                transform: rotate(0);
+            }
+        }
+
+        .maceta-wrap {
+            position: relative;
+            width: 100%;
+            z-index: 4;
+
+        }
+
+        .maceta-wrap.bounce .maceta-plant {
+            animation: potBounce .8s ease;
+        }
+
+        @keyframes potBounce {
+            0% {
+                transform: translateY(0);
+            }
+
+            30% {
+                transform: translateY(-9px);
+            }
+
+            55% {
+                transform: translateY(0);
+            }
+
+            75% {
+                transform: translateY(-3px);
+            }
+
+            100% {
+                transform: translateY(0);
+            }
+        }
+
+        /* --- alfombra bajo la mesita --- */
+        .rug {
+            position: absolute;
+            left: 50%;
+            top: 75%;
+            transform: translateX(-50%);
+            width: 52%;
+            height: 5%;
+            border-radius: 50%;
+            background: radial-gradient(ellipse at center, var(--blush-deep) 0%, transparent 72%);
+            opacity: .32;
+            filter: blur(2px);
+            z-index: 2;
+        }
+
+        /* --- timbre secreto a la biblioteca --- */
+        .door-btn {
+            position: absolute;
+            left: calc(10% + 15px);
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px !important;
+            height: 18px !important;
+            z-index: 4;
+            background: none;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            filter: drop-shadow(0 2px 5px rgba(0, 0, 0, .5)) drop-shadow(0 0 4px rgba(242, 183, 105, .1));
+            transition: transform .2s cubic-bezier(.34, 1.56, .64, 1),
+                filter .2s ease;
+            transform-origin: center center;
+        }
+
+        .door-btn:hover {
+            transform: scale(1.18);
+            filter: drop-shadow(0 3px 8px rgba(0, 0, 0, .55)) drop-shadow(0 0 10px rgba(242, 183, 105, .4));
+        }
+
+        .door-btn:active,
+        .door-btn.opening {
+            transform: scale(0.88);
+            filter: drop-shadow(0 1px 4px rgba(0, 0, 0, .45)) drop-shadow(0 0 16px rgba(242, 183, 105, .7));
+        }
+
+        .door-btn svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+            transition: none;
+        }
+
+        /* pulso suave de llamada - timbre */
+        @keyframes secretPulse {
+
+            0%,
+            100% {
+                filter: drop-shadow(0 2px 5px rgba(0, 0, 0, .5)) drop-shadow(0 0 3px rgba(242, 183, 105, .06));
+            }
+
+            50% {
+                filter: drop-shadow(0 2px 5px rgba(0, 0, 0, .5)) drop-shadow(0 0 10px rgba(242, 183, 105, .28));
+            }
+        }
+
+        .door-btn {
+            animation: secretPulse 3.5s ease-in-out infinite;
+        }
+
+        .door-btn:hover,
+        .door-btn:active,
+        .door-btn.opening {
+            animation: none;
+        }
+
+        .nook {
+            position: relative;
+            flex-shrink: 0;
+            min-height: 280px;
+            height: clamp(280px, 35vh, 380px);
+            padding-top: 22px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .biblio-window {
+            position: relative;
+            width: 38%;
+            z-index: 1;
+            margin-top: 20px;
+        }
+
+        .biblio-lamp {
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 22%;
+            z-index: 0;
+            /* behind shelves */
+        }
+
+        .biblio-lamp .lamp-glow {
+            transition: opacity 1.4s ease, transform 1.4s ease;
+        }
+
+        .biblio-lamp.lit .lamp-glow {
+            opacity: 1;
+            transform: scale(1.5);
+        }
+
+        .biblio-lamp.lit .bulb {
+            animation: bulbFlash 1.6s ease;
+        }
+
+        .side-vase {
+            position: relative;
+            width: 40px;
+            z-index: 2;
+        }
+
+        /* ================= AJUSTES QUIRÚRGICOS DE LIBROS Y REPISAS ================= */
+        .shelves-section {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            padding: 10px 6%;
+            z-index: 2;
+        }
+
+        .shelf-row {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            width: 100%;
+        }
+
+        .shelf-board {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 12px;
+            padding: 0 10px;
+            min-height: 85px;
+            width: 100%;
+        }
+
+        button.obj.book {
+            all: unset;
+            display: inline-block !important;
+            position: relative;
+            cursor: pointer;
+            width: 34px !important;
+            height: 72px !important;
+            border-radius: 4px 4px 1px 1px;
+            z-index: 10;
+            box-shadow: inset -3px 0 0 rgba(0, 0, 0, .3), inset 3px 0 0 rgba(255, 255, 255, .15), 0 4px 8px rgba(0, 0, 0, .5);
+            transition: transform .25s ease, filter .25s ease;
+        }
+
+        button.obj.book:hover {
+            transform: translateY(-6px) scale(1.05);
+            filter: brightness(1.15);
+        }
+
+        button.obj.book.pulled {
+            animation: bookPull .5s ease;
+        }
+
+        @keyframes bookPull {
+            0% {
+                transform: translateY(0) rotate(0);
+            }
+
+            40% {
+                transform: translateY(-18px) rotate(-5deg);
+            }
+
+            100% {
+                transform: translateY(0) rotate(0);
+            }
+        }
+
+        .shelf-ledge {
+            height: 12px;
+            background: linear-gradient(180deg, var(--wood) 0%, var(--wood-dark) 100%);
+            border-radius: 3px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, .6);
+            border-top: 1px solid rgba(242, 183, 105, 0.3);
+        }
+
+        .biblio-footer {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            width: 100%;
+            padding: 10px 4%;
+        }
+
+        .biblio-title {
+            font-family: var(--font-hand);
+            font-size: 1.8rem;
+            color: var(--blush);
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+            opacity: 0.9;
+        }
+
+        .biblio-footer .item-wrap.rose {
+            width: 38%;
+            transform: translateY(-8px);
+        }
+
+        .biblio-footer .rose-wrap svg {
+            overflow: visible;
+            display: block;
+        }
+
+        .door-zone {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0 80px;
+            width: 100%;
+        }
+
+        .door-zone .door-btn {
+            position: relative;
+            left: auto;
+            top: auto;
+            transform: none;
+            width: 32px !important;
+            height: 48px !important;
+        }
+
+        .door-zone .door-label {
+            font-family: var(--font-display);
+            font-size: 1rem;
+            color: var(--cream);
+            opacity: 0.8;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+        }
+
+        /* ---------- nav de pestañas ---------- */
+        .tabs {
+            position: absolute;
+            left: 50%;
+            bottom: max(10px, env(safe-area-inset-bottom));
+            transform: translateX(-50%);
+            z-index: 15;
+            display: flex;
+            gap: 6px;
+            background: rgba(18, 14, 30, .6);
+            backdrop-filter: blur(6px);
+            padding: 6px;
+            border-radius: 999px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+        }
+
+        .tab {
+            all: unset;
+            cursor: pointer;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-family: var(--font-display);
+            font-size: .95rem;
+            color: var(--cream);
+            opacity: .65;
+            transition: all .3s ease;
+            white-space: nowrap;
+        }
+
+        .tab.active {
+            opacity: 1;
+            background: linear-gradient(180deg, var(--gold-warm), var(--gold-soft));
+            color: var(--wood-dark);
+            font-weight: 600;
+        }
+
+        .tab:focus-visible {
+            outline: 2px solid var(--gold-soft);
+            outline-offset: 2px;
+        }
+
+        /* ---------- nota ---------- */
+        .note {
+            position: absolute;
+            left: 50%;
+            bottom: 64px;
+            width: 84%;
+            transform: translate(-50%, 16px);
+            background: linear-gradient(180deg, var(--cream) 0%, var(--cream-shadow) 100%);
+            color: var(--ink);
+            border-radius: 16px;
+            padding: 1.05rem 1.25rem;
+            text-align: center;
+            font-size: 1.2rem;
+            line-height: 1.35;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, .4);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .6s ease, transform .6s ease;
+            z-index: 30;
+        }
+
+        .note.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+            pointer-events: auto;
+        }
+
+        .note.special {
+            font-family: var(--font-hand);
+            font-size: 1.5rem;
+            border: 1px solid var(--gold-warm);
+            box-shadow: 0 0 34px rgba(242, 183, 105, .55), 0 14px 34px rgba(0, 0, 0, .4);
+        }
+
+        .note .dot {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            margin-bottom: .45rem;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .rose-wrap {
+                animation: none !important;
+            }
+
+            .wing {
+                animation: none;
+            }
+
+            .lighthouse .beam {
+                animation: none;
+                opacity: .35;
+            }
+
+            .mini-heart {
+                animation: none !important;
+                opacity: .3;
+            }
+
+            .moon {
+                animation: none;
+            }
+        }
+
+        @media (max-height: 700px) {
+            .nook {
+                min-height: 220px;
+                height: clamp(220px, 32vh, 320px);
+            }
+
+            .shelf-board {
+                height: 80px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="frame">
+        <div class="ambient-glow"></div>
+        <div class="vignette"></div>
+
+        <div id="rooms">
+
+            <!-- ================= SALA: un solo cuarto, composición fija ================= -->
+            <section class="room active" id="room-sala">
+                <div class="hearts-layer" data-hearts></div>
+                <div class="room-inner">
+                    <div class="room-scene">
+
+                        <!-- fondo: techo / pared / piso -->
+                        <div class="ceiling"></div>
+                        <div class="wall-cool-glow"></div>
+                        <div class="wall-warm-glow"></div>
+                        <div class="floor-plane"></div>
+                        <div class="floor-warm-pool"></div>
+
+
+                        <!-- GRUPO DE PARED (Wall Composition) -->
+                        <div class="wall-composition">
+                            <div class="side-col left-col">
+                                <button class="obj painting-wrap p1" data-cat="admiracion"
+                                    aria-label="cuadro con una frase">
+                                    <svg viewBox="0 0 160 96">
+                                        <rect x="2" y="2" width="156" height="92" rx="4" fill="var(--wood)"
+                                            stroke="var(--gold-warm)" stroke-width="2" />
+                                        <rect x="12" y="12" width="136" height="72" fill="#efe2c6" />
+                                        <path d="M20 70 Q45 30 70 58 Q95 20 140 66" fill="none"
+                                            stroke="var(--sage-deep)" stroke-width="3" stroke-linecap="round" />
+                                        <circle cx="50" cy="46" r="6" fill="var(--blush)" />
+                                        <circle cx="100" cy="40" r="5" fill="var(--blush-deep)" />
+                                        <circle cx="118" cy="55" r="4" fill="var(--gold-warm)" />
+                                        <g class="frame-shine">
+                                            <rect x="12" y="12" width="30" height="72" fill="#fff" opacity=".5" />
+                                        </g>
+                                    </svg>
+                                </button>
+                                <button class="obj painting-wrap p2" data-cat="elogio"
+                                    aria-label="cuadro con una frase">
+                                    <svg viewBox="0 0 160 96">
+                                        <rect x="2" y="2" width="156" height="92" rx="4" fill="var(--wood)"
+                                            stroke="var(--gold-warm)" stroke-width="2" />
+                                        <rect x="12" y="12" width="136" height="72" fill="#efe2c6" />
+                                        <path d="M40 70 Q40 30 80 30 Q120 30 120 70" fill="none"
+                                            stroke="var(--rose-mid)" stroke-width="3" />
+                                        <circle cx="80" cy="42" r="9" fill="var(--rose-mid)" />
+                                        <circle cx="60" cy="54" r="6" fill="var(--rose-out)" />
+                                        <circle cx="100" cy="54" r="6" fill="var(--rose-out)" />
+                                        <g class="frame-shine">
+                                            <rect x="12" y="12" width="30" height="72" fill="#fff" opacity=".5" />
+                                        </g>
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="center-col">
+                                <button class="obj lamp-wrap" id="obj-lamp" aria-label="lámpara colgante">
+                                    <svg viewBox="0 0 100 120">
+                                        <rect x="49" y="0" width="2" height="60" fill="var(--gold-soft)" />
+                                        <path d="M30 100 L70 100 L65 60 L35 60 Z" fill="var(--blush-deep)" />
+                                        <ellipse cx="50" cy="60" rx="15" ry="4" fill="var(--blush-dark)" />
+                                        <path d="M40 100 L60 100 L55 110 L45 110 Z" fill="var(--gold-soft)" />
+                                        <ellipse cx="50" cy="110" rx="5" ry="1.5" fill="var(--gold-warm)" />
+                                        <circle cx="50" cy="112" r="6" fill="#ffeeb0" class="bulb" />
+                                        <circle cx="50" cy="112" r="30" fill="#fff5d0" class="lamp-glow"
+                                            style="mix-blend-mode:overlay; opacity:0; pointer-events:none;" />
+                                    </svg>
+                                </button>
+                                <div style="position: relative; width: 100%;">
+                                    <button class="obj window-wrap" id="obj-window"
+                                        aria-label="mirar por la ventana, hacia el faro">
+                                        <svg viewBox="0 0 200 140">
+                                            <defs>
+                                                <radialGradient id="skyG" cx="50%" cy="30%" r="80%">
+                                                    <stop offset="0%" stop-color="#3a3160" />
+                                                    <stop offset="100%" stop-color="#221c38" />
+                                                </radialGradient>
+                                                <linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1">
+                                                    <stop offset="0%" stop-color="var(--sea)" />
+                                                    <stop offset="100%" stop-color="var(--sea-deep)" />
+                                                </linearGradient>
+                                                <linearGradient id="curtG" x1="0" y1="0" x2="1" y2="1">
+                                                    <stop offset="0%" stop-color="var(--blush)" />
+                                                    <stop offset="100%" stop-color="var(--blush-deep)" />
+                                                </linearGradient>
+                                                <linearGradient id="beamG" x1="0" y1="0" x2="1" y2="0">
+                                                    <stop offset="0%" stop-color="var(--gold-soft)"
+                                                        stop-opacity=".55" />
+                                                    <stop offset="100%" stop-color="var(--gold-soft)"
+                                                        stop-opacity="0" />
+                                                </linearGradient>
+                                            </defs>
+                                            <path d="M20 118 V40 Q20 6 60 6 H140 Q180 6 180 40 V118 Z" fill="#241d38"
+                                                stroke="#5b4a72" stroke-width="4" />
+                                            <path d="M28 112 V42 Q28 14 60 14 H140 Q172 14 172 42 V112 Z"
+                                                fill="url(#skyG)" />
+                                            <circle cx="122" cy="34" r="11" fill="#f7ecd0" class="moon" />
+                                            <circle cx="52" cy="30" r="1.4" fill="#fff" opacity=".7" />
+                                            <circle cx="150" cy="26" r="1.1" fill="#fff" opacity=".6" />
+                                            <circle cx="90" cy="24" r="1" fill="#fff" opacity=".5" />
+                                            <rect x="28" y="76" width="144" height="36" fill="url(#seaG)" />
+                                            <line x1="28" y1="76" x2="172" y2="76" stroke="#0d1a20" stroke-width="1"
+                                                opacity=".7" />
+                                            <g class="lighthouse" transform="translate(126,52)">
+                                                <path d="M-6 26 L-3 -2 L3 -2 L6 26 Z" fill="#e9dfc9"
+                                                    stroke="var(--wood-dark)" stroke-width="1" />
+                                                <rect x="-6" y="8" width="12" height="6" fill="var(--blush-deep)" />
+                                                <rect x="-4.5" y="-9" width="9" height="8" fill="#f7ecd0"
+                                                    stroke="var(--wood-dark)" stroke-width=".6" />
+                                                <path d="M-5.5 -9 L0 -15 L5.5 -9 Z" fill="var(--wood-dark)" />
+                                                <g class="beam" style="transform-origin: 0px -5px;">
+                                                    <path d="M0 -5 L58 -20 L58 10 Z" fill="url(#beamG)" />
+                                                </g>
+                                            </g>
+                                            <rect x="28" y="14" width="144" height="98" fill="var(--gold-warm)"
+                                                opacity="0" class="sky-glow" style="mix-blend-mode:overlay;" />
+                                            <path class="curtain curtain-l" d="M18 8 Q6 60 20 118 L34 118 Q22 60 32 8 Z"
+                                                fill="url(#curtG)" opacity=".92" />
+                                            <path class="curtain curtain-r"
+                                                d="M182 8 Q194 60 180 118 L166 118 Q178 60 168 8 Z" fill="url(#curtG)"
+                                                opacity=".92" />
+                                            <rect x="18" y="4" width="164" height="6" rx="3" fill="var(--wood-dark)" />
+                                        </svg>
+                                    </button>
+                                    <button class="obj door-btn" id="door-to-biblio" aria-label="pasar a la biblioteca">
+                                        <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+                                            <defs>
+                                                <radialGradient id="tb-plate" cx="45%" cy="40%" r="55%">
+                                                    <stop offset="0%" stop-color="#3a2810" />
+                                                    <stop offset="100%" stop-color="#1a0f06" />
+                                                </radialGradient>
+                                                <linearGradient id="tb-ring" x1="0" y1="0" x2="0" y2="1">
+                                                    <stop offset="0%" stop-color="#f8dba7" />
+                                                    <stop offset="40%" stop-color="#c8912a" />
+                                                    <stop offset="100%" stop-color="#7a560f" />
+                                                </linearGradient>
+                                                <radialGradient id="tb-face" cx="40%" cy="32%" r="58%">
+                                                    <stop offset="0%" stop-color="#fdf4e0" />
+                                                    <stop offset="55%" stop-color="#edd49a" />
+                                                    <stop offset="100%" stop-color="#b5872a" />
+                                                </radialGradient>
+                                                <radialGradient id="tb-glare" cx="38%" cy="26%" r="42%">
+                                                    <stop offset="0%" stop-color="rgba(255,252,240,.65)" />
+                                                    <stop offset="100%" stop-color="rgba(255,252,240,0)" />
+                                                </radialGradient>
+                                            </defs>
+                                            <!-- plato de pared empotrado -->
+                                            <circle cx="20" cy="20" r="18" fill="url(#tb-plate)" />
+                                            <circle cx="20" cy="20" r="18" fill="none" stroke="rgba(255,200,100,.1)"
+                                                stroke-width="1" />
+                                            <!-- aro metálico -->
+                                            <circle cx="20" cy="19.5" r="13.5" fill="url(#tb-ring)" />
+                                            <!-- reflejo lateral del aro -->
+                                            <path d="M8 14.5 Q7.2 20 9 25.5" fill="none" stroke="rgba(255,245,200,.3)"
+                                                stroke-width="1.2" stroke-linecap="round" />
+                                            <!-- disco central del timbre -->
+                                            <circle cx="20" cy="19" r="9.5" fill="url(#tb-face)" />
+                                            <circle cx="20" cy="19" r="9.5" fill="url(#tb-glare)" />
+                                            <!-- punto central — botón del timbre -->
+                                            <circle cx="20" cy="19" r="2.5" fill="#7a4e1d" opacity=".8" />
+                                            <circle cx="19.3" cy="18.2" r=".8" fill="rgba(255,240,200,.55)" />
+                                            <!-- tornillos decorativos -->
+                                            <circle cx="20" cy="5" r="1.1" fill="#a06c14" opacity=".75" />
+                                            <circle cx="20" cy="5" r=".45" fill="#f8dba7" opacity=".65" />
+                                            <circle cx="20" cy="34" r="1.1" fill="#a06c14" opacity=".75" />
+                                            <circle cx="20" cy="34" r=".45" fill="#f8dba7" opacity=".65" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="side-col right-col">
+                                <button class="obj painting-wrap p3" data-cat="especial"
+                                    aria-label="cuadro con una frase">
+                                    <svg viewBox="0 0 160 96">
+                                        <rect x="2" y="2" width="156" height="92" rx="4" fill="var(--wood)"
+                                            stroke="var(--gold-warm)" stroke-width="2" />
+                                        <rect x="12" y="12" width="136" height="72" fill="#f4e9d2" />
+                                        <circle cx="80" cy="48" r="18" fill="none" stroke="var(--gold-warm)"
+                                            stroke-width="2" />
+                                        <path
+                                            d="M80 34 C76 30 68 30 68 40 C68 48 80 58 80 58 C80 58 92 48 92 40 C92 30 84 30 80 34 Z"
+                                            fill="var(--blush-deep)" />
+                                        <g class="frame-shine">
+                                            <rect x="12" y="12" width="30" height="72" fill="#fff" opacity=".5" />
+                                        </g>
+                                    </svg>
+                                </button>
+                                <button class="obj heart-wrap" id="obj-heart" aria-label="pequeño corazón colgante">
+                                    <svg viewBox="10 5 40 45">
+                                        <line x1="30" y1="0" x2="30" y2="18" stroke="#8a7a63" stroke-width="1.4" />
+                                        <circle cx="30" cy="2" r="2" fill="#8a7a63" />
+                                        <path class="heart-shape" style="transform-origin:30px 30px"
+                                            d="M30 46 C10 32 6 16 18 10 C25 6 30 12 30 18 C30 12 35 6 42 10 C54 16 50 32 30 46 Z"
+                                            fill="var(--blush-deep)" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+
+
+                        <div class="butterfly-fly" id="butterfly-fly">
+                            <button class="obj" id="obj-butterfly" style="width:100%;" aria-label="mariposa">
+                                <svg viewBox="0 0 60 40">
+                                    <path class="wing left" d="M28 20 Q4 2 6 18 Q6 30 28 22 Z"
+                                        fill="var(--gold-warm)" />
+                                    <path class="wing right" d="M32 20 Q56 2 54 18 Q54 30 32 22 Z"
+                                        fill="var(--blush)" />
+                                    <ellipse cx="30" cy="20" rx="2.4" ry="8" fill="#5c4a3a" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="rug"></div>
+                        <div class="furniture-composition">
+                            <div class="table-objects-row">
+                                <div class="item-wrap plant">
+                                    <div class="obj-shadow shadow-local shadow-plant"></div>
+                                    <button class="obj plant-wrap" id="obj-plant" aria-label="planta">
+                                        <svg viewBox="0 0 100 140">
+                                            <path d="M30 120 L70 120 L64 96 L36 96 Z" fill="var(--wood)" />
+                                            <g class="leaf" style="transform-origin:50px 96px">
+                                                <path d="M50 96 Q20 80 26 40 Q56 56 50 96 Z" fill="var(--sage-deep)" />
+                                            </g>
+                                            <g class="leaf" style="transform-origin:50px 96px;animation-delay:.05s;">
+                                                <path d="M50 96 Q80 78 76 36 Q46 54 50 96 Z" fill="var(--sage)" />
+                                            </g>
+                                            <g class="leaf" style="transform-origin:50px 96px;animation-delay:.1s;">
+                                                <path d="M50 96 Q46 60 34 30 Q62 42 50 96 Z" fill="var(--sage-deep)"
+                                                    opacity=".9" />
+                                            </g>
+                                            <g class="leaf" style="transform-origin:50px 96px;animation-delay:.15s;">
+                                                <path d="M50 96 Q50 44 50 14 Q68 44 50 96 Z" fill="var(--sage)"
+                                                    opacity=".95" />
+                                            </g>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <div class="item-wrap rose">
+                                    <div class="obj-shadow shadow-local shadow-rose"></div>
+                                    <button class="obj rose-wrap" id="obj-rose"
+                                        aria-label="rosa en el centro de la sala">
+                                        <svg viewBox="0 0 140 178">
+                                            <path d="M40 156 L100 156 L92 174 Q70 180 48 174 Z" fill="var(--wood)" />
+                                            <line x1="70" y1="156" x2="70" y2="76" stroke="var(--sage-deep)"
+                                                stroke-width="4" />
+                                            <path d="M70 118 Q48 110 45 92" stroke="var(--sage-deep)" stroke-width="3"
+                                                fill="none" />
+                                            <path d="M70 100 Q92 92 95 74" stroke="var(--sage-deep)" stroke-width="3"
+                                                fill="none" />
+                                            <g class="rose-shape" style="transform-origin:70px 55px">
+                                                <g class="rose-layer3">
+                                                    <circle cx="102" cy="55" r="8" fill="var(--rose-out)" />
+                                                    <circle cx="94" cy="76" r="8" fill="var(--rose-out)" />
+                                                    <circle cx="75" cy="86" r="8" fill="var(--rose-out)" />
+                                                    <circle cx="46" cy="80" r="8" fill="var(--rose-out)" />
+                                                    <circle cx="40" cy="60" r="8" fill="var(--rose-out)" />
+                                                    <circle cx="45" cy="39" r="8" fill="var(--rose-out)" />
+                                                    <circle cx="58" cy="25" r="8" fill="var(--rose-out)" />
+                                                    <circle cx="82" cy="23" r="8" fill="var(--rose-out)" />
+                                                    <circle cx="98" cy="35" r="8" fill="var(--rose-out)" />
+                                                </g>
+                                                <g class="rose-layer2">
+                                                    <circle cx="90" cy="55" r="9" fill="var(--rose-mid)" />
+                                                    <circle cx="82" cy="71" r="9" fill="var(--rose-mid)" />
+                                                    <circle cx="66" cy="75" r="9" fill="var(--rose-mid)" />
+                                                    <circle cx="52" cy="64" r="9" fill="var(--rose-mid)" />
+                                                    <circle cx="53" cy="46" r="9" fill="var(--rose-mid)" />
+                                                    <circle cx="65" cy="36" r="9" fill="var(--rose-mid)" />
+                                                    <circle cx="83" cy="39" r="9" fill="var(--rose-mid)" />
+                                                </g>
+                                                <circle cx="70" cy="45" r="7" fill="var(--rose-in)" />
+                                                <circle cx="61" cy="50" r="7" fill="var(--rose-in)" />
+                                                <circle cx="64" cy="61" r="7" fill="var(--rose-in)" />
+                                                <circle cx="76" cy="61" r="7" fill="var(--rose-in)" />
+                                                <circle cx="79" cy="50" r="7" fill="var(--rose-in)" />
+                                                <circle cx="70" cy="55" r="7" fill="var(--rose-core)" />
+                                            </g>
+                                        </svg>
+                                        <div class="petal-bit" style="left:30%;top:14%;"><svg width="14" height="14">
+                                                <circle cx="7" cy="7" r="6" fill="var(--rose-out)" />
+                                            </svg></div>
+                                        <div class="petal-bit" style="left:62%;top:10%;"><svg width="11" height="11">
+                                                <circle cx="5.5" cy="5.5" r="4.5" fill="var(--gold-soft)" />
+                                            </svg></div>
+                                        <div class="petal-bit" style="left:48%;top:22%;"><svg width="9" height="9">
+                                                <circle cx="4.5" cy="4.5" r="3.5" fill="var(--rose-mid)" />
+                                            </svg></div>
+                                    </button>
+                                </div>
+                                <div class="item-wrap maceta">
+                                    <div class="obj-shadow shadow-local shadow-maceta"></div>
+                                    <button class="obj maceta-wrap" id="obj-maceta" aria-label="maceta pequeña">
+                                        <svg viewBox="0 0 70 70">
+                                            <g class="maceta-plant">
+                                                <path d="M18 46 L52 46 L47 64 Q35 70 23 64 Z" fill="var(--wood)" />
+                                                <circle cx="35" cy="34" r="13" fill="var(--sage)" />
+                                                <circle cx="24" cy="40" r="8" fill="var(--sage-deep)" />
+                                                <circle cx="46" cy="40" r="8" fill="var(--sage-deep)" />
+                                            </g>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="table-top"></div>
+                            <div class="table-leg l"></div>
+                            <div class="table-leg r"></div>
+                            <div class="obj-shadow shadow-table"></div>
+                        </div>
+
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= BIBLIOTECA ================= -->
+            <section class="room" id="room-biblio">
+                <div class="hearts-layer" data-hearts></div>
+                <div class="room-inner">
+
+
+
+                    <div class="nook">
+                        <button class="obj biblio-window" id="obj-biblio-window" aria-label="ventana de la biblioteca">
+                            <svg viewBox="0 0 140 120">
+                                <rect x="6" y="6" width="128" height="108" rx="8" fill="#241d38" stroke="#5b4a72"
+                                    stroke-width="3" />
+                                <rect x="16" y="16" width="108" height="88" fill="#2b2444" />
+                                <circle cx="92" cy="40" r="10" fill="#f7ecd0" class="moon" />
+                                <circle cx="40" cy="30" r="1.2" fill="#fff" opacity=".7" />
+                                <circle cx="60" cy="60" r="1" fill="#fff" opacity=".5" />
+                                <line x1="70" y1="16" x2="70" y2="104" stroke="var(--wood-dark)" stroke-width="4" />
+                            </svg>
+                        </button>
+
+                        <button class="obj biblio-lamp" id="obj-biblio-lamp" aria-label="lámpara de lectura">
+                            <svg viewBox="0 0 100 140">
+                                <line x1="50" y1="0" x2="50" y2="46" stroke="#7a6a52" stroke-width="2" />
+                                <path d="M28 46 L72 46 L60 74 L40 74 Z" fill="var(--wood)" stroke="var(--gold-warm)"
+                                    stroke-width="1.5" />
+                                <circle class="bulb" cx="50" cy="82" r="7" fill="var(--gold-soft)" />
+                                <circle class="lamp-glow" cx="50" cy="86" r="30" fill="var(--gold-warm)"
+                                    opacity="0.16" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="shelves-section">
+                        <!-- Repisa 1 -->
+                        <div class="shelf-row">
+                            <div class="shelf-board">
+                                <button class="obj book" data-cat="elogio"
+                                    style="background:#c97579; height:75px !important;"></button>
+                                <button class="obj book" data-cat="admiracion"
+                                    style="background:#587154; height:68px !important;"></button>
+                                <button class="obj book" data-cat="animo"
+                                    style="background:#f2b769; height:78px !important;"></button>
+                                <button class="obj book" data-cat="carino"
+                                    style="background:#c1443f; height:65px !important;"></button>
+                                <button class="obj book" data-cat="especial"
+                                    style="background:#4d3728; height:72px !important;"></button>
+                            </div>
+                            <div class="shelf-ledge"></div>
+                        </div>
+
+                        <!-- Repisa 2 -->
+                        <div class="shelf-row">
+                            <div class="shelf-board">
+                                <button class="obj book" data-cat="animo"
+                                    style="background:#8fae86; height:70px !important;"></button>
+                                <button class="obj book" data-cat="elogio"
+                                    style="background:#f8dba7; height:62px !important;"></button>
+                                <button class="obj book" data-cat="especial"
+                                    style="background:#e8a2a0; height:76px !important;"></button>
+                                <button class="obj book" data-cat="carino"
+                                    style="background:#4d3728; height:66px !important;"></button>
+                                <button class="obj book" data-cat="admiracion"
+                                    style="background:#c1443f; height:74px !important;"></button>
+                            </div>
+                            <div class="shelf-ledge"></div>
+                        </div>
+
+                        <!-- Repisa 3 -->
+                        <div class="shelf-row">
+                            <div class="shelf-board">
+                                <button class="obj book" data-cat="carino"
+                                    style="background:#f2b769; height:68px !important;"></button>
+                                <button class="obj book" data-cat="especial"
+                                    style="background:#587154; height:75px !important;"></button>
+                                <button class="obj book" data-cat="elogio"
+                                    style="background:#c97579; height:78px !important;"></button>
+                                <button class="obj book" data-cat="admiracion"
+                                    style="background:#4d3728; height:70px !important;"></button>
+                            </div>
+                            <div class="shelf-ledge"></div>
+                        </div>
+                    </div>
+
+                    <div class="biblio-footer">
+                        <div class="item-wrap rose">
+                            <div class="obj-shadow shadow-local shadow-rose"></div>
+                            <button class="obj rose-wrap" id="obj-side-vase" aria-label="tulipán en la biblioteca">
+                                <svg viewBox="0 0 320 500" width="100%" height="100%" id="tulip-svg">
+                                    <defs>
+                                        <linearGradient id="stemG" x1="0" y1="0" x2="1" y2="0">
+                                            <stop offset="0%" stop-color="#55825B" />
+                                            <stop offset="50%" stop-color="#79A87E" />
+                                            <stop offset="100%" stop-color="#416947" />
+                                        </linearGradient>
+                                        <linearGradient id="leafG" x1="0" y1="0" x2="1" y2="1">
+                                            <stop offset="0%" stop-color="#8BB990" />
+                                            <stop offset="100%" stop-color="#4C7552" />
+                                        </linearGradient>
+                                        <linearGradient id="petalG1" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#FFB3C6" />
+                                            <stop offset="50%" stop-color="#F38AA6" />
+                                            <stop offset="100%" stop-color="#C95473" />
+                                        </linearGradient>
+                                        <linearGradient id="petalG2" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#FFCCE1" />
+                                            <stop offset="100%" stop-color="#E57290" />
+                                        </linearGradient>
+                                        <linearGradient id="petalCore" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#FFE5EC" />
+                                            <stop offset="100%" stop-color="#F38AA6" />
+                                        </linearGradient>
+                                        <filter id="tulipShadow" x="-10%" y="-10%" width="120%" height="120%">
+                                            <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000"
+                                                flood-opacity="0.25" />
+                                        </filter>
+                                    </defs>
+                                    <!-- Maceta (Fondo / Tierra) -->
+                                    <ellipse cx="160" cy="445" rx="35" ry="10" fill="#4A3728" />
+
+                                    <!-- Tallo principal -->
+                                    <path d="M 160 220 Q 158 335 160 450" stroke="url(#stemG)" stroke-width="10"
+                                        stroke-linecap="round" fill="none" />
+
+                                    <!-- Hojas del tulipán -->
+                                    <path d="M 160 380 Q 90 320 70 220 Q 120 280 160 350" fill="url(#leafG)"
+                                        filter="url(#tulipShadow)" />
+                                    <path d="M 160 390 Q 230 330 250 210 Q 200 270 160 360" fill="url(#leafG)"
+                                        filter="url(#tulipShadow)" />
+
+                                    <!-- Maceta (Frente) -->
+                                    <path d="M 125 445 L 195 445 L 180 490 L 140 490 Z" fill="#D4A373"
+                                        filter="url(#tulipShadow)" />
+                                    <path d="M 125 445 Q 160 456 195 445" fill="none" stroke="#BC8A5F" stroke-width="5"
+                                        stroke-linecap="round" />
+                                    <!-- Capullo del Tulipán -->
+                                    <g class="rose-shape" style="transform-origin: 160px 180px;">
+                                        <path class="rose-layer3"
+                                            d="M 120 180 C 110 100, 150 70, 160 120 C 140 140, 125 160, 120 180 Z"
+                                            fill="url(#petalG2)" opacity="0.9" />
+                                        <path class="rose-layer3"
+                                            d="M 200 180 C 210 100, 170 70, 160 120 C 180 140, 195 160, 200 180 Z"
+                                            fill="url(#petalG2)" opacity="0.9" />
+                                        <path class="rose-layer2"
+                                            d="M 130 190 C 110 110, 155 60, 160 130 C 145 150, 135 170, 130 190 Z"
+                                            fill="url(#petalG1)" />
+                                        <path class="rose-layer2"
+                                            d="M 190 190 C 210 110, 165 60, 160 130 C 175 150, 185 170, 190 190 Z"
+                                            fill="url(#petalG1)" />
+                                        <path d="M 135 200 C 130 110, 190 110, 185 200 C 170 220, 150 220, 135 200 Z"
+                                            fill="url(#petalCore)" filter="url(#tulipShadow)" />
+                                    </g>
+                                </svg>
+                                <!-- Destellos flotantes -->
+                                <div class="petal-bit" style="left:35%;top:15%;"><svg width="14" height="14">
+                                        <circle cx="7" cy="7" r="6" fill="#FFCCE1" />
+                                    </svg></div>
+                                <div class="petal-bit" style="left:60%;top:10%;"><svg width="11" height="11">
+                                        <circle cx="5.5" cy="5.5" r="4.5" fill="#FFDFA3" />
+                                    </svg></div>
+                                <div class="petal-bit" style="left:48%;top:20%;"><svg width="9" height="9">
+                                        <circle cx="4.5" cy="4.5" r="3.5" fill="#F38AA6" />
+                                    </svg></div>
+                            </button>
+                        </div>
+                        <span class="biblio-title">Un detalle con mucho amor para ti Linda</span>
+                    </div>
+
+                    <div class="door-zone">
+                        <button class="obj door-btn" id="door-to-sala" aria-label="volver a la sala">
+                            <svg viewBox="0 0 100 160">
+                                <rect x="6" y="6" width="88" height="148" rx="4" fill="var(--wood)"
+                                    stroke="var(--gold-warm)" stroke-width="3" />
+                                <rect x="16" y="16" width="68" height="128" rx="2" fill="var(--wood-dark)"
+                                    opacity=".5" />
+                                <circle cx="24" cy="82" r="4" fill="var(--gold-soft)" />
+                            </svg>
+                        </button>
+                        <span class="door-label">Volver</span>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <nav class="tabs" aria-label="navegación">
+            <button class="tab active" data-room="sala">🌹 Sala</button>
+            <button class="tab" data-room="biblio">📚 Biblioteca</button>
+        </nav>
+
+        <div class="note" id="note" role="status" aria-live="polite">
+            <span class="dot" id="noteDot"></span><br>
+            <span id="noteText"></span>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const frame = document.getElementById('frame');
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            /* ---------------- messages ---------------- */
+            const MESSAGES = {
+                elogio: [
+                    "Eres hermosísima.", "Hoy estás muy linda.", "En serio me encantas.", "Siempre me gusta verte.",
+                    "Qué bonita eres.", "Siempre encuentro algo bonito cuando te miro.", "Tienes una sonrisa que me enamora.",
+                    "Cada día te veo más linda, no sé cómo le haces.", "Me encanta tu manera de ser, no solo cómo te ves.",
+                    "Eres bonita 24/7.", "Tus ojos dicen más de lo que crees.",
+                    "No hay día en que no piense en lo linda que eres.", "Podría verte todo el día y no me cansaría.",
+                    "Eres la persona que alegra mi corazon de solo verte.", "Me gusta cómo te ves cuando te ríes de verdad.",
+                    "Hoy te ves especialmente radiante.", "Eres preciosa, y no lo digo por decir.",
+                    "Tienes ese brillo que no se puede fingir.", "Me encanta absolutamente todo de ti.",
+                    "Eres un regalo para mis ojos.", "Hasta despeinada o cansada te ves hermosa.", "Tu mirada transmite tranquilidad a mi cabezota.",
+                    "Me encanta la luz que reflejas sin darte cuenta.", "Tienes la combinación perfecta entre ternura y gracia.",
+                    "Qué bonito es verte reír sin espacio a dudas.", "Verte bien me arregla el día por completo.",
+                    "No necesitas nada mas para ser linda, así tal cual eres hermosa.",
+                    "Tienes algo que te hace destacar sin esfuerzo.", "Es imposible no mirarte y sonreír un poco.",
+                    "Tu belleza no es solo por fuera, viene directo de adentro, la gracia que Dios te dio.", "Cada sonrisa tuya que me das es el detalle mas lindo.",
+                    "Tu sencilles me enamora.", "Eres de esas personas que quedan bonitas en cualquier recuerdo.",
+                    "Tienes un encanto que no se encuentra en cualquier parte, y nunca lo encontrare sino en ti.", "Verte es como una pausa bonita en medio del día.",
+                    "Qué linda te ves cuando hablas de lo que te gusta.", "No importa la hora, siempre te ves increíble.",
+                    "Tienes la sonrisa más bonita y sincera.", "Tu elegancia natural me sorprende siempre.",
+                    "Qué bonito color le das a todo con solo estar presente.", "Eres preciosa de pies a cabeza.",
+                    "Tu personalidad tierna te hace aún más linda.", "Me encanta cómo te ves hoy, y siempreee.",
+                    "Tienes un brillo en los ojos que me engancha.", "Eres belleza pura por dentro y por fuera.",
+                    "No me canso de admirar lo linda que eres.", "Me gustas muchooooooo.",
+                    "Qué linda te ves cuando te concentras en algo.", "Haces que todo a tu alrededor se vea mejor.",
+                    "Eres preciosa, nunca lo dudes ni un segundo.", "Tu sencillez te hace doblemente atractiva.",
+                    "Eres una obra de arte viviente.", "Qué privilegio es poder admirarte así."
+                ],
+                admiracion: [
+                    "Admiro mucho tu corazón.", "Me encanta tu forma de servir a Dios.", "Tu humildad siempre inspira.",
+                    "Dios hizo algo muy bonito contigo.", "Eres una bendición.", "Tu fortaleza me sorprende cada vez.",
+                    "Admiro cómo enfrentas los días difíciles con tanta entereza.", "Te amo y masss.",
+                    "Me inspira verte adorar con tanta humildad.", "Eres de las personas más ejemplares a mi vida.",
+                    "Tu fe se nota en cómo vives, no solo en lo que dices.", "Admiro tu paciencia, sobre todo conmigo.",
+                    "Eres ejemplo de constancia, aunque tú no te des cuenta.", "Me encanta lo enfocada y madura que puedes llegar a ser.", "Admiro la delicadeza y paciencia con la que escuchas a los demas.",
+                    "Eres de esas personas que son ejmplos con su vida.", "La paz que buscas reflejar en Dios inspira a cualquiera.",
+                    "Amo tu forma de adorar a Dios.", "Gracias por ser tu.",
+                    "Me impresiona lo firme que te mantienes en lo que crees.", "Eres una mujer verdaderamente sabia y enfocada.",
+                    "Admiro la pasión que le pones a las cosas importantes.",
+                    "En ti veo la gracia de Dios actuando a diario.",
+                    "Tienes un valor enorme por la forma en que te levantas de todo.", "Tu perseverancia me motiva a ser mejor.",
+                    "Admiro que siempre busques hacer lo correcto.", "Dios puso en ti un propósito hermoso y se nota.",
+                    "Qué valiosa es tu presencia en la vida de quienes te conocen."
+                ],
+                animo: [
+                    "Espero que hoy tengas un día muy bonito.", "Dios va contigo hoy.", "No olvides descansar un poquito.",
+                    "Todo irá bien, Dios siempre va a nuestro lado.", "Un paso a la vez, vas muy bien.", "Respira hondo, Dios tiene el control.",
+                    "Eres más fuerte de lo que este día te está haciendo sentir.", "Cuenta hasta diez si el día se pone pesado, y sigue adelante.",
+                    "Que nada hoy te quite la tranquilidad del alma que te da Dios.", "Confía, recuerda que no estás sola caminando, Dios es tu centro.",
+                    "Si te cansas, aprende a reposar y soltar tus cargas a Dios, pero no te rindas.", "Dios premia el esfuerzo que nadie más ve.",
+                    "Hoy es un buen día para ver las cosas con calma.",
+                    "Recuerda que las cosas buenas toman su tiempo.", "Haz una pausa, inhala paz y exhala preocupación, Dios esta ahí.",
+                    "Vas a lograr todo lo que te propongas con la ayuda de Dios.", "No te me desgastes por lo que no puedes controlar.",
+                    "Dios renueva tus fuerzas cada mañana.", "Acuérdate de regalarte un momento para ti.",
+                    "Incluso los días difíciles tienen un propósito bonito.", "Tus esfuerzos de hoy darán frutos hermosos mañana.",
+                    "Ánimo, la prueba es solo temporal.", "Sigue adelante con esa fe que te caracteriza.",
+                    "No dudes de tu capacidad para superar, Dios te guía.", "Mañana será un nuevo día y un nuevo comienzo.",
+                    "Dios está afinando detalles, ten paciencia.", "Tu constancia sera vista por Dios."
+                ],
+                carino: [
+                    "Me haces muy feliz.", "Gracias doy a Dios por tu vida.", "Me encanta poder coincidir contigo.",
+                    "Siempre es bonito saber de ti.", "Contigo hasta lo simple se siente bonito.",
+                    "Cada conversación contigo me alegra el día.", "Es lindo tener a alguien como tú a quien cuidar.",
+                    "Agradezco cada pequeño detalle que compartes conmigo.", "Haces que los días normales se sientan especiales.",
+                    "Qué bonito es saber que existes y estás cerca.",
+                    "Siempre le agradezco a Dios por cruzarte en mi camino.", "Tener tu compañía es de lo más valioso.",
+                    "Me hace mucho bien saber cómo estás.", "Un ratito hablando contigo me aclara el día.",
+                    "Dios es tan bueno agradezco compartir momentos contigo.", "Guardas un lugar muy especial e importante en mi corazón.",
+                    "Eres esa persona que yo quiere cuidar siempre.", "Gracias por traer tanta alegría a mi vida.",
+                    "Qué bonita huella dejas en todo lo que haces, sobre todo en mí."
+                ],
+                especial: [
+                    "Hoy solo quería recordarte cuánto me encantas.", "Gracias por dejarme admirarte.",
+                    "Eres una de las mayores bendiciones que Dios ha puesto en mi camino.",
+                    "Este rincón existe solo porque quería que supieras cuánto te aprecio.",
+                    "Si pudiera construirte un lugar así todos los días, lo haría.",
+                    "Detrás de cada detalle en este lugar hay un pensamiento dedicado a ti.",
+                    "Si de algo estoy seguro, es de lo agradecido con Dios que estoy de conocerte.",
+                    "Nunca olvides lo valiosa que eres para Dios y para quienes te rodeamos.",
+                    "Cuidar de tu sonrisa es algo que siempre valdrá la pena.",
+                    "Este pequeño espacio es una muestra solo un poco una pequeña parte de todo lo bonito que mereces.",
+                    "Dios no se equivocó al diseñarte tan especial.",
+                    "Que nunca te falte la certeza de saber lo importante que eres para Dios, para mi y para todos los que te amamos.",
+                    "Si el día se pone difícil, vuelve a este rincón para recordar que te estimo mucho.",
+                    "Eres una joya verdadera, cuidada por la mano de Dios.",
+                    "Nada de esto es casualidad, es solo una forma de alegrarte el corazón.",
+                    "Gracias por ser esa persona que inspira a escribir cosas bonitas.",
+                    "Pensar en ti siempre me saca una sonrisa sincera.",
+                    "Que Dios bendiga cada uno de tus pasos, hoy y siempre."
+                ]
+            };
+            const CATEGORY_COLOR = {
+                elogio: 'var(--blush-deep)', admiracion: 'var(--gold-warm)',
+                animo: 'var(--sage-deep)', carino: 'var(--blush)', especial: 'var(--gold-warm)'
+            };
+
+            function shuffle(arr) {
+                const a = arr.slice();
+                for (let i = a.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [a[i], a[j]] = [a[j], a[i]];
+                }
+                return a;
+            }
+            const queues = {};
+            Object.keys(MESSAGES).forEach(k => queues[k] = shuffle(MESSAGES[k]));
+            function draw(cat) {
+                if (!queues[cat] || queues[cat].length === 0) queues[cat] = shuffle(MESSAGES[cat]);
+                return queues[cat].pop();
+            }
+
+            /* ---------------- note card ---------------- */
+            const noteEl = document.getElementById('note');
+            const noteText = document.getElementById('noteText');
+            const noteDot = document.getElementById('noteDot');
+            let noteTimer = null;
+            function showNote(text, cat) {
+                clearTimeout(noteTimer);
+                noteText.textContent = text;
+                noteDot.style.background = CATEGORY_COLOR[cat] || 'var(--gold-warm)';
+                noteEl.className = 'note show' + (cat === 'especial' ? ' special' : '');
+                const dur = cat === 'especial' ? 6500 : 4600;
+                noteTimer = setTimeout(() => noteEl.classList.remove('show'), dur);
+            }
+            noteEl.addEventListener('click', () => { noteEl.classList.remove('show'); clearTimeout(noteTimer); });
+
+            /* ---------------- warmth glow ---------------- */
+            let warmth = 0;
+            function bumpWarmth() {
+                warmth = Math.min(0.5, warmth + 0.045);
+                frame.style.setProperty('--warmth', warmth);
+            }
+
+            /* ---------------- invite pulse on rose ---------------- */
+            const roseWrap = document.getElementById('obj-rose');
+            function stopInvite() { roseWrap.classList.add('settled'); }
+
+            /* ---------------- room switching ---------------- */
+            const rooms = document.querySelectorAll('.room');
+            const tabs = document.querySelectorAll('.tab');
+            function showRoom(name) {
+                rooms.forEach(r => r.classList.toggle('active', r.id === 'room-' + name));
+                tabs.forEach(t => t.classList.toggle('active', t.dataset.room === name));
+            }
+            tabs.forEach(t => t.addEventListener('click', () => showRoom(t.dataset.room)));
+
+            function wireDoor(id, target) {
+                const btn = document.getElementById(id);
+                if (!btn) return;
+                const alcove = btn.closest('.door-alcove') || btn.parentElement;
+                function go() {
+                    btn.classList.add('opening');
+                    if (alcove) alcove.classList.add('opening');
+                    setTimeout(() => {
+                        showRoom(target);
+                        btn.classList.remove('opening');
+                        if (alcove) alcove.classList.remove('opening');
+                    }, 480);
+                }
+                btn.addEventListener('click', go);
+                btn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+            }
+            wireDoor('door-to-biblio', 'biblio');
+            wireDoor('door-to-sala', 'sala');
+
+            /* ---------------- generic trigger binder ---------------- */
+            function bind(id, animClass, category, extra) {
+                const btn = document.getElementById(id);
+                if (!btn) return;
+                function fire() {
+                    stopInvite();
+                    btn.classList.remove(animClass);
+                    void btn.offsetWidth;
+                    btn.classList.add(animClass);
+                    if (extra) extra(btn);
+                    showNote(draw(category), category);
+                    bumpWarmth();
+                }
+                btn.addEventListener('click', fire);
+                btn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fire(); } });
+            }
+
+            bind('obj-window', 'look', 'animo');
+            bind('obj-lamp', 'lit', 'especial');
+            bind('obj-heart', 'beat', 'carino');
+            bind('obj-plant', 'sway', 'animo');
+            bind('obj-maceta', 'bounce', 'carino');
+            bind('obj-biblio-window', 'look', 'animo');
+            bind('obj-biblio-lamp', 'lit', 'especial');
+            bind('obj-side-vase', 'bloom', 'carino');
+
+            bind('obj-rose', 'pulse-fire', 'elogio', function (wrap) {
+                const level = Math.min(2, (parseInt(wrap.dataset.bloom || '0', 10)) + 1);
+                wrap.dataset.bloom = String(level);
+                wrap.classList.remove('bloom-1', 'bloom-2');
+                wrap.classList.add('bloom-' + level);
+                const shape = wrap.querySelector('.rose-shape');
+                shape.classList.remove('pulse'); void shape.offsetWidth; shape.classList.add('pulse');
+                wrap.querySelectorAll('.petal-bit').forEach(p => { p.classList.remove('fly'); void p.offsetWidth; p.classList.add('fly'); });
+            });
+
+            /* paintings (multiple, by data-cat) */
+            document.querySelectorAll('.painting-wrap').forEach(w => {
+                function fire() {
+                    stopInvite();
+                    w.classList.remove('shine'); void w.offsetWidth; w.classList.add('shine');
+                    const cat = w.dataset.cat;
+                    showNote(draw(cat), cat);
+                    bumpWarmth();
+                }
+                w.addEventListener('click', fire);
+                w.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fire(); } });
+            });
+
+            /* books */
+            document.querySelectorAll('.book').forEach(b => {
+                function fire() {
+                    stopInvite();
+                    b.classList.remove('pulled'); void b.offsetWidth; b.classList.add('pulled');
+                    const cat = b.dataset.cat;
+                    showNote(draw(cat), cat);
+                    bumpWarmth();
+                }
+                b.addEventListener('click', fire);
+                b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fire(); } });
+            });
+
+            /* ---------------- reveal on scroll ---------------- */
+            const io = new IntersectionObserver((entries) => {
+                entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('revealed'); });
+            }, { threshold: .28 });
+            document.querySelectorAll('.painting-wrap, .shelf-row').forEach(el => io.observe(el));
+
+            /* ---------------- butterfly flight ---------------- */
+            const fly = document.getElementById('butterfly-fly');
+            const flyBtn = document.getElementById('obj-butterfly');
+            const waypoints = [
+                { x: 16, y: 46 }, { x: 38, y: 30 }, { x: 62, y: 40 }, { x: 70, y: 62 },
+                { x: 46, y: 70 }, { x: 24, y: 58 }
+            ];
+            let wi = 0, cur = { ...waypoints[0] };
+            fly.style.left = cur.x + '%'; fly.style.top = cur.y + '%';
+
+            function stepButterfly() {
+                if (!reduceMotion) {
+                    const target = waypoints[(wi + 1) % waypoints.length];
+                    const dx = target.x - cur.x, dy = target.y - cur.y;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist < 0.6) {
+                        wi = (wi + 1) % waypoints.length;
+                    } else {
+                        const speed = 0.045;
+                        cur.x += dx * speed; cur.y += dy * speed;
+                        const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+                        fly.style.left = cur.x + '%'; fly.style.top = cur.y + '%';
+                        fly.style.transform = 'translate(-50%,-50%) rotate(' + (angle * 0.18) + 'deg)';
+                    }
+                }
+                requestAnimationFrame(stepButterfly);
+            }
+            requestAnimationFrame(stepButterfly);
+
+            function butterflyFire() {
+                stopInvite();
+                fly.classList.add('dart');
+                setTimeout(() => fly.classList.remove('dart'), 900);
+                showNote(draw('admiracion'), 'admiracion');
+                bumpWarmth();
+            }
+            flyBtn.addEventListener('click', butterflyFire);
+            flyBtn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); butterflyFire(); } });
+
+            /* ---------------- ambient floating hearts ---------------- */
+            function spawnHearts(container, count) {
+                for (let i = 0; i < count; i++) {
+                    const h = document.createElement('div');
+                    h.className = 'mini-heart';
+                    const size = 10 + Math.random() * 10;
+                    h.style.width = size + 'px'; h.style.height = size + 'px';
+                    h.style.left = (Math.random() * 90 + 2) + '%';
+                    const color = Math.random() > 0.5 ? 'var(--blush)' : 'var(--gold-soft)';
+                    h.innerHTML = '<svg viewBox="0 0 32 29"><path d="M16 29 C16 29 0 18 0 8.5 C0 3 4 0 8.5 0 C12 0 15 2 16 5 C17 2 20 0 23.5 0 C28 0 32 3 32 8.5 C32 18 16 29 16 29 Z" fill="' + color + '" opacity="0.8"/></svg>';
+                    if (reduceMotion) {
+                        h.style.bottom = (Math.random() * 80 + 5) + '%';
+                        h.style.opacity = '.3';
+                    } else {
+                        const dur = 10 + Math.random() * 9;
+                        h.style.animationDuration = dur + 's';
+                        h.style.animationDelay = (-Math.random() * dur) + 's';
+                    }
+                    container.appendChild(h);
+                }
+            }
+            document.querySelectorAll('[data-hearts]').forEach(layer => spawnHearts(layer, reduceMotion ? 6 : 14));
+        })();
+    </script>
+</body>
+
+</html>

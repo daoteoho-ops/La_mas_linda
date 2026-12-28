@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Constelación de Amor</title>
+
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #000;
+            font-family: sans-serif;
+        }
+
+        /* BOTÓN */
+
+        #btn {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 22px;
+            border: none;
+            border-radius: 30px;
+            background: linear-gradient(45deg, #ff4d6d, #ff8fab);
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(255, 70, 120, .6);
+            z-index: 10;
+        }
+
+        #btn:active {
+            transform: translateX(-50%) scale(0.95);
+        }
+    </style>
+</head>
+
+<body>
+
+    <button id="btn">Ver mensaje ✨</button>
+    <canvas id="c"></canvas>
+
+    <script>
+
+        const canvas = document.getElementById("c")
+        const ctx = canvas.getContext("2d")
+
+        let w, h
+        let isMobile = window.innerWidth < 600
+
+        function resize() {
+            w = canvas.width = window.innerWidth
+            h = canvas.height = window.innerHeight
+        }
+        resize()
+        window.onresize = resize
+
+        /* FRASES */
+
+        const messages = [
+            "Eres especial",
+            "Me encantas",
+            "Eres luz",
+            "Eres unica",
+            "Vales mucho",
+            "Eres hermosa"
+        ]
+
+        let index = 0
+
+        /* PARTÍCULAS */
+
+        let particles = []
+        const total = isMobile ? 700 : 1700
+
+        for (let i = 0; i < total; i++) {
+            particles.push({
+                x: Math.random() * w,
+                y: Math.random() * h,
+                tx: 0,
+                ty: 0
+            })
+        }
+
+        /* CORAZÓN */
+
+        function heart(t) {
+            let x = 16 * Math.pow(Math.sin(t), 3)
+            let y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)
+            return { x, y }
+        }
+
+        function setHeart() {
+
+            let scale = isMobile ? 10 : 15
+
+            for (let i = 0; i < particles.length; i++) {
+                let t = Math.random() * Math.PI * 2
+                let p = heart(t)
+
+                particles[i].tx = w / 2 + p.x * scale
+                particles[i].ty = h / 2 - p.y * scale
+            }
+
+        }
+
+        /* TEXTO MEJORADO */
+
+        function setText(text) {
+
+            let temp = document.createElement("canvas")
+            let tctx = temp.getContext("2d")
+
+            temp.width = w
+            temp.height = h
+
+            let fontSize = Math.min(w * 0.12, 60)
+
+            tctx.fillStyle = "white"
+            tctx.font = "bold " + fontSize + "px Arial"
+            tctx.textAlign = "center"
+            tctx.textBaseline = "middle"
+
+            /* dividir texto */
+            let words = text.split(" ")
+            let line1 = ""
+            let line2 = ""
+
+            if (text.length > 14) {
+                let mid = Math.ceil(words.length / 2)
+                line1 = words.slice(0, mid).join(" ")
+                line2 = words.slice(mid).join(" ")
+            } else {
+                line1 = text
+            }
+
+            tctx.fillText(line1, w / 2, h / 2 - fontSize / 2)
+
+            if (line2) {
+                tctx.fillText(line2, w / 2, h / 2 + fontSize / 2)
+            }
+
+            /* muestreo fino */
+            let data = tctx.getImageData(0, 0, w, h).data
+            let points = []
+            let gap = 4
+
+            for (let y = 0; y < h; y += gap) {
+                for (let x = 0; x < w; x += gap) {
+                    let i = (y * w + x) * 4
+                    if (data[i] > 200) {
+                        points.push({ x, y })
+                    }
+                }
+            }
+
+            /* asignación */
+            for (let i = 0; i < particles.length; i++) {
+                let p = points[i % points.length]
+                particles[i].tx = p.x
+                particles[i].ty = p.y
+            }
+
+        }
+
+        /* ANIMACIÓN */
+
+        function animate() {
+
+            ctx.fillStyle = "rgba(0,0,0,0.25)"
+            ctx.fillRect(0, 0, w, h)
+
+            for (let p of particles) {
+
+                let speed = isMobile ? 0.04 : 0.05
+
+                p.x += (p.tx - p.x) * speed
+                p.y += (p.ty - p.y) * speed
+
+                ctx.beginPath()
+                ctx.arc(p.x, p.y, isMobile ? 1 : 1.2, 0, Math.PI * 2)
+                ctx.fillStyle = "#ff8fab"
+                ctx.fill()
+
+            }
+
+            requestAnimationFrame(animate)
+        }
+
+        animate()
+        setHeart()
+
+        /* BOTÓN */
+
+        document.getElementById("btn").onclick = () => {
+
+            setText(messages[index])
+
+            index++
+            if (index >= messages.length) index = 0
+
+            setTimeout(() => {
+                setHeart()
+            }, 15000)
+
+        }
+
+    </script>
+
+</body>
+
+</html>

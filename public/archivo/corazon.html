@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Una Rosa en la Galaxia para Ti</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body,
+        html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #020206;
+            /* Oscuro cósmico */
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
+        }
+
+        #canvas-container {
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+        }
+
+        #canvas-container:active {
+            cursor: grabbing;
+        }
+
+        /* Letrero inicial romántico y delicado */
+        .interface-overlay {
+            position: absolute;
+            bottom: 40px;
+            width: 100%;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            pointer-events: none;
+            user-select: none;
+            z-index: 10;
+        }
+
+        .title {
+            font-size: 20px;
+            font-weight: 300;
+            letter-spacing: 4px;
+            text-shadow: 0 0 15px rgba(255, 50, 100, 0.6);
+            margin-bottom: 8px;
+            animation: pulse 3s infinite ease-in-out;
+        }
+
+        .hint {
+            font-size: 12px;
+            letter-spacing: 2px;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 0.6;
+                transform: scale(0.98);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="interface-overlay">
+        <div class="title">El universo es inmenso, pero tú eres mi flor más bella</div>
+        <div class="hint">Gira el espacio con tu dedo o mouse para descubrirlo</div>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <script>
+        // --- 1. CONFIGURACIÓN DEL ESPACIO ---
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x020206, 0.008);
+
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 10, 35);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.minDistance = 10;
+        controls.maxDistance = 80;
+
+        // --- Luces de ambiente y de fantasía ---
+        const ambientLight = new THREE.AmbientLight(0x111133, 1.5);
+        scene.add(ambientLight);
+
+        const rosaLight = new THREE.PointLight(0xff2255, 3, 30);
+        rosaLight.position.set(0, 2, 0);
+        scene.add(rosaLight);
+
+        // Textura suave para que las estrellas y puntos parezcan gas cósmico
+        const createStarTexture = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = 16;
+            canvas.height = 16;
+            const ctx = canvas.getContext('2d');
+            const grad = ctx.createRadialGradient(8, 8, 0, 8, 8, 8);
+            grad.addColorStop(0, 'rgba(255,255,255,1)');
+            grad.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 16, 16);
+            return new THREE.CanvasTexture(canvas);
+        };
+        const starTexture = createStarTexture();
+
+        // --- 2. LA GALAXIA ESPIRAL INTERACTIVA ---
+        const starCount = 30000;
+        const galaxyGeometry = new THREE.BufferGeometry();
+        const positions = new Float32Array(starCount * 3);
+        const colors = new Float32Array(starCount * 3);
+
+        const colorInside = new THREE.Color('#ff3377'); // Núcleo rosa/rojo
+        const colorOutside = new THREE.Color('#110033'); // Brazos azul oscuro galáctico
+
+        for (let i = 0; i < starCount; i++) {
+            const r = Math.pow(Math.random(), 2.5) * 45;
+            const arms = 3;
+            const armAngle = ((i % arms) * (2 * Math.PI)) / arms;
+            const mixAngle = r * 0.18;
+
+            const randomX = Math.pow(Math.random(), 3) * (Math.random() < 0.5 ? 1 : -1) * 1.5;
+            const randomY = Math.pow(Math.random(), 3) * (Math.random() < 0.5 ? 1 : -1) * 1.5;
+            const randomZ = Math.pow(Math.random(), 3) * (Math.random() < 0.5 ? 1 : -1) * 1.5;
+
+            positions[i * 3] = Math.cos(armAngle + mixAngle) * r + randomX;
+            positions[i * 3 + 1] = randomY - 1;
+            positions[i * 3 + 2] = Math.sin(armAngle + mixAngle) * r + randomZ;
+
+            const mixedColor = colorInside.clone().lerp(colorOutside, r / 45);
+            colors[i * 3] = mixedColor.r;
+            colors[i * 3 + 1] = mixedColor.g;
+            colors[i * 3 + 2] = mixedColor.b;
+        }
+
+        galaxyGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        galaxyGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+        const galaxyMaterial = new THREE.PointsMaterial({
+            size: 0.18,
+            map: starTexture,
+            vertexColors: true,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            transparent: true
+        });
+
+        const galaxy = new THREE.Points(galaxyGeometry, galaxyMaterial);
+        scene.add(galaxy);
+
+        // --- 3. CONSTRUCCIÓN DE LA ROSA MÍSTICA (3D Matemático) ---
+        const roseGroup = new THREE.Group();
+        const petalCount = 4000;
+        const roseGeometry = new THREE.BufferGeometry();
+        const rosePositions = new Float32Array(petalCount * 3);
+        const roseColors = new Float32Array(petalCount * 3);
+
+        const redColor = new THREE.Color('#ff0b45');
+        const goldColor = new THREE.Color('#ffaa44');
+
+        for (let i = 0; i < petalCount; i++) {
+            const phi = Math.random() * Math.PI * 8;
+            const theta = (Math.random() * Math.PI / 2) * 0.9;
+
+            const r = 6 * Math.sin(theta) * (1 + 0.2 * Math.sin(phi * 5)) * (1 - 0.5 * theta);
+
+            const x = r * Math.cos(phi) * Math.sin(theta * 2);
+            const z = r * Math.sin(phi) * Math.sin(theta * 2);
+            const y = (theta * 6) - (Math.pow(r, 2) * 0.15) + 2;
+
+            rosePositions[i * 3] = x;
+            rosePositions[i * 3 + 1] = y;
+            rosePositions[i * 3 + 2] = z;
+
+            const mixedColor = redColor.clone().lerp(goldColor, (r / 6));
+            roseColors[i * 3] = mixedColor.r;
+            roseColors[i * 3 + 1] = mixedColor.g;
+            roseColors[i * 3 + 2] = mixedColor.b;
+        }
+
+        roseGeometry.setAttribute('position', new THREE.BufferAttribute(rosePositions, 3));
+        roseGeometry.setAttribute('color', new THREE.BufferAttribute(roseColors, 3));
+
+        const roseMaterial = new THREE.PointsMaterial({
+            size: 0.28,
+            map: starTexture,
+            vertexColors: true,
+            blending: THREE.AdditiveBlending,
+            transparent: true,
+            opacity: 0.9
+        });
+
+        const roseParticles = new THREE.Points(roseGeometry, roseMaterial);
+        roseGroup.add(roseParticles);
+
+        // --- Tallo y Homas Místicas (Puntos Verdes Esmeralda) ---
+        const stemCount = 800;
+        const stemGeometry = new THREE.BufferGeometry();
+        const stemPositions = new Float32Array(stemCount * 3);
+        const stemColors = new Float32Array(stemCount * 3);
+        const greenColor = new THREE.Color('#00ffaa');
+
+        for (let i = 0; i < stemCount; i++) {
+            const h = - (Math.random() * 8);
+            const angle = Math.random() * Math.PI * 2;
+            const thickness = 0.2 * (1 + h * 0.02);
+
+            stemPositions[i * 3] = Math.cos(angle) * Math.random() * thickness;
+            stemPositions[i * 3 + 1] = h + 1.8;
+            stemPositions[i * 3 + 2] = Math.sin(angle) * Math.random() * thickness;
+
+            stemColors[i * 3] = greenColor.r;
+            stemColors[i * 3 + 1] = greenColor.g;
+            stemColors[i * 3 + 2] = greenColor.b;
+        }
+        stemGeometry.setAttribute('position', new THREE.BufferAttribute(stemPositions, 3));
+        stemGeometry.setAttribute('color', new THREE.BufferAttribute(stemColors, 3));
+
+        const stemMaterial = new THREE.PointsMaterial({ size: 0.18, vertexColors: true, blending: THREE.AdditiveBlending });
+        const stem = new THREE.Points(stemGeometry, stemMaterial);
+        roseGroup.add(stem);
+
+        scene.add(roseGroup);
+
+        // --- 4. POLVO DE ESTRELLAS FLOTANTE ---
+        const dustCount = 150;
+        const dustGeometry = new THREE.BufferGeometry();
+        const dustPositions = new Float32Array(dustCount * 3);
+        const dustSpeeds = [];
+
+        for (let i = 0; i < dustCount; i++) {
+            dustPositions[i * 3] = (Math.random() - 0.5) * 8;
+            dustPositions[i * 3 + 1] = Math.random() * 6;
+            dustPositions[i * 3 + 2] = (Math.random() - 0.5) * 8;
+
+            dustSpeeds.push({
+                x: (Math.random() - 0.5) * 0.02,
+                y: (Math.random() * 0.02) + 0.01,
+                z: (Math.random() - 0.5) * 0.02
+            });
+        }
+        dustGeometry.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
+        const dustMaterial = new THREE.PointsMaterial({
+            size: 0.35,
+            color: '#ff77aa',
+            map: starTexture,
+            blending: THREE.AdditiveBlending,
+            transparent: true,
+            opacity: 0.8
+        });
+        const magicDust = new THREE.Points(dustGeometry, dustMaterial);
+        scene.add(magicDust);
+
+        // --- IMPLEMENTACIÓN: TEXTO CON PARTICULAS ABREVIADO COMO TÍTULO ABAJO DE LA ROSA ---
+        const createTextParticleTexture = (textLines) => {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1024;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = 'rgba(0,0,0,0)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.font = 'bold 44px sans-serif';
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            // Efecto brillo neón para las partículas del texto
+            ctx.shadowColor = '#ff2255';
+            ctx.shadowBlur = 15;
+
+            ctx.fillText(textLines[0], canvas.width / 2, canvas.height / 3);
+            ctx.font = '32px sans-serif';
+            ctx.fillText(textLines[1], canvas.width / 2, (canvas.height / 3) * 2);
+
+            return new THREE.CanvasTexture(canvas);
+        };
+
+        const textLines = ["Dayanna Aracely Ortiz Taday", "0957512981"];
+        const textTexture = createTextParticleTexture(textLines);
+
+        const textMaterial = new THREE.PointsMaterial({
+            size: 1.5,
+            map: textTexture,
+            transparent: true,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            opacity: 0.95
+        });
+
+        // El texto se genera como un panel de puntos brillantes (Sprite) justo abajo del tallo
+        const textSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: textTexture,
+            transparent: true,
+            blending: THREE.AdditiveBlending,
+            opacity: 0.9
+        }));
+
+        textSprite.scale.set(24, 6, 1);
+        textSprite.position.set(0, -7.5, 0); // Posicionado abajo de la rosa/tallo
+        scene.add(textSprite);
+
+        // --- 5. BUCLE DE ANIMACIÓN COLECTIVA ---
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const time = clock.getElapsedTime();
+
+            // Rotación sutil de la galaxia en el fondo
+            galaxy.rotation.y = time * 0.03;
+
+            // La Rosa flota y respira mecánicamente
+            roseGroup.rotation.y = time * 0.15;
+            const breathe = 1 + Math.sin(time * 1.5) * 0.03;
+            roseGroup.scale.set(breathe, breathe, breathe);
+
+            // Suave balanceo flotante para el título de partículas abajo de la rosa
+            textSprite.position.y = -7.5 + Math.sin(time * 2) * 0.15;
+
+            // Animación del polvo de estrellas mágico flotando hacia arriba
+            const dustPos = magicDust.geometry.attributes.position.array;
+            for (let i = 0; i < dustCount; i++) {
+                dustPos[i * 3 + 1] += dustSpeeds[i].y;
+                const x = dustPos[i * 3];
+                const z = dustPos[i * 3 + 2];
+                dustPos[i * 3] = x * Math.cos(0.002) - z * Math.sin(0.002);
+                dustPos[i * 3 + 2] = x * Math.sin(0.002) + z * Math.cos(0.002);
+
+                if (dustPos[i * 3 + 1] > 18) {
+                    dustPos[i * 3] = (Math.random() - 0.5) * 6;
+                    dustPos[i * 3 + 1] = (Math.random() * 2);
+                    dustPos[i * 3 + 2] = (Math.random() - 0.5) * 6;
+                }
+            }
+            magicDust.geometry.attributes.position.needsUpdate = true;
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        // --- 6. ADAPTABILIDAD AL TAMAÑO DE PANTALLA ---
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+
+</html>

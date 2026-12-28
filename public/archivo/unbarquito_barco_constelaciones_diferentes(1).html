@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Un pequeño viaje</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            margin: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #050914
+        }
+
+        body {
+            font-family: Georgia, "Times New Roman", serif;
+            color: #fff7fb
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+            cursor: default
+        }
+
+        .ui {
+            position: fixed;
+            inset: 0;
+            pointer-events: none
+        }
+
+        button {
+            pointer-events: auto;
+            border: 1px solid rgba(255, 255, 255, .20);
+            color: #fff;
+            background: rgba(12, 13, 28, .38);
+            backdrop-filter: blur(12px);
+            border-radius: 999px;
+            padding: 10px 16px;
+            font: inherit;
+            font-size: 13px;
+            letter-spacing: .04em;
+            cursor: pointer;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, .16);
+            transition: transform .25s ease, background .25s ease, opacity .5s ease, border-color .25s ease
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            background: rgba(35, 27, 55, .58);
+            border-color: rgba(255, 255, 255, .32)
+        }
+
+        button:active {
+            transform: translateY(0)
+        }
+
+        .sceneButton {
+            position: absolute;
+            top: 22px;
+            opacity: 0;
+            transform: translateY(-8px);
+            visibility: hidden;
+            transition: opacity .5s ease, transform .5s ease, visibility .5s ease
+        }
+
+        .sceneButton.show {
+            opacity: 1;
+            transform: translateY(0);
+            visibility: visible
+        }
+
+        #fishBtn {
+            left: 24px;
+            top: auto;
+            bottom: 22px
+        }
+
+        #starsBtn {
+            right: 24px
+        }
+
+        #backBtn {
+            left: 24px
+        }
+
+        #fishBtn.show {
+            opacity: 1;
+            transform: translateY(0);
+            visibility: visible
+        }
+
+        #discoverHint {
+            position: absolute;
+            left: 50%;
+            top: 66%;
+            transform: translate(-50%, 8px);
+            opacity: 0;
+            color: rgba(255, 245, 252, .72);
+            font-size: 11px;
+            letter-spacing: .25em;
+            text-transform: uppercase;
+            text-shadow: 0 2px 18px #000;
+            pointer-events: none;
+            transition: opacity .35s ease, transform .35s ease
+        }
+
+        #discoverHint.show {
+            opacity: 1;
+            transform: translate(-50%, 0)
+        }
+
+        #hint {
+            position: absolute;
+            left: 50%;
+            bottom: 6%;
+            transform: translateX(-50%);
+            padding: 10px 18px;
+            border: 1px solid rgba(255, 255, 255, .13);
+            border-radius: 999px;
+            background: rgba(10, 12, 24, .20);
+            backdrop-filter: blur(8px);
+            font-size: 13px;
+            letter-spacing: .08em;
+            color: rgba(255, 247, 251, .75);
+            text-align: center;
+            pointer-events: none;
+            transition: opacity .7s ease, transform .7s ease
+        }
+
+        #hint.hide {
+            opacity: 0;
+            pointer-events: none;
+            transform: translate(-50%, 8px)
+        }
+
+        #memoryCard {
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            width: min(480px, 90vw);
+            padding: 28px 30px;
+            text-align: center;
+            border: 1px solid rgba(255, 225, 235, .22);
+            border-radius: 24px;
+            background: rgba(17, 12, 27, .52);
+            backdrop-filter: blur(18px);
+            box-shadow: 0 20px 70px rgba(0, 0, 0, .28);
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(.96);
+            transition: opacity .9s ease, transform .9s ease;
+            pointer-events: none;
+            z-index: 20
+        }
+
+        #memoryCard.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1)
+        }
+
+        #memoryCard .eyebrow {
+            font-size: 10px;
+            letter-spacing: .28em;
+            text-transform: uppercase;
+            color: rgba(255, 235, 245, .50);
+            margin-bottom: 14px
+        }
+
+        #memoryCard .memoryText {
+            font-size: clamp(18px, 3.2vw, 30px);
+            line-height: 1.35;
+            overflow-wrap: break-word;
+            word-break: normal
+        }
+
+        #memoryCard .memorySub {
+            margin-top: 14px;
+            font-size: 12px;
+            letter-spacing: .06em;
+            color: rgba(255, 245, 250, .50)
+        }
+
+        #loading {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #050914;
+            z-index: 40;
+            transition: opacity 1s ease
+        }
+
+        #loading.hide {
+            opacity: 0;
+            pointer-events: none
+        }
+
+        .loader {
+            text-align: center;
+            color: rgba(255, 255, 255, .72)
+        }
+
+        .loader .dot {
+            font-size: 28px;
+            animation: pulse 1.3s infinite
+        }
+
+        .loader p {
+            margin-top: 12px;
+            font-size: 12px;
+            letter-spacing: .18em;
+            text-transform: uppercase
+        }
+
+        #accessiblePhrase {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap
+        }
+
+        @keyframes pulse {
+            50% {
+                opacity: .25;
+                transform: scale(.85)
+            }
+        }
+
+
+        #starPortraitLock {
+            position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center;
+            flex-direction: column; text-align: center; padding: 28px;
+            background: radial-gradient(circle at 50% 42%, rgba(40,36,82,.62), rgba(2,3,10,.97) 72%);
+            color: rgba(255,248,252,.92); backdrop-filter: blur(10px);
+            pointer-events: auto;
+        }
+        #starPortraitLock.show { display: flex; }
+        #starPortraitLock .rotateIcon { font-size: 42px; line-height: 1; margin-bottom: 18px; animation: rotatePhone 2.4s ease-in-out infinite; }
+        #starPortraitLock .rotateTitle { font: 600 19px Georgia, serif; letter-spacing: .08em; }
+        #starPortraitLock .rotateSub { max-width: 320px; margin-top: 10px; font-size: 12px; line-height: 1.6; color: rgba(255,240,250,.62); }
+        @keyframes rotatePhone { 0%,100% { transform: rotate(0deg); opacity:.75 } 45%,60% { transform: rotate(90deg); opacity:1 } }
+        @media (max-width: 700px) and (orientation: portrait) {
+            body.star-scene-portrait #starPortraitLock.show { display:flex; }
+        }
+        @media (max-width: 700px) and (orientation: landscape) {
+            body.star-scene-landscape #starPortraitLock { display:none; }
+        }
+        @media(max-width:600px) {
+            .sceneButton {
+                top: 12px;
+                padding: 9px 12px;
+                font-size: 11px;
+                letter-spacing: .025em;
+                max-width: calc(100vw - 24px);
+                white-space: nowrap;
+            }
+
+            .sceneButton#starsBtn {
+                right: 12px
+            }
+
+            .sceneButton#backBtn {
+                left: 12px
+            }
+
+            #fishBtn {
+                left: 12px;
+                bottom: 16px;
+            }
+
+            #starsBtn {
+                right: 12px;
+            }
+
+            #backBtn {
+                left: 12px;
+            }
+
+            #hint {
+                bottom: 5%;
+                width: 90%;
+                font-size: 12px
+            }
+
+            #memoryCard {
+                padding: 20px 18px;
+                width: min(92vw, 430px);
+                border-radius: 20px;
+            }
+
+            #memoryCard .memoryText {
+                font-size: clamp(17px, 5.2vw, 25px);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="scene"></canvas>
+    <div id="loading">
+        <div class="loader">
+            <div class="dot">✦</div>
+            <p>preparando el viaje</p>
+        </div>
+    </div>
+    <div id="starPortraitLock" aria-hidden="true">
+        <div class="rotateIcon">↻</div>
+        <div class="rotateTitle">Gira tu teléfono</div>
+        <div class="rotateSub">La experiencia de las constelaciones está pensada para verse en horizontal.</div>
+    </div>
+    <div class="ui" id="ui">
+        <button id="fishBtn" class="sceneButton">⌁ Pescar</button>
+        <button id="starsBtn" class="sceneButton">✦ Ver las estrellas</button>
+        <button id="backBtn" class="sceneButton">← Volver al barco</button>
+        <div id="hint">Quédate un momento. El cielo irá cambiando.</div>
+        <div id="discoverHint">descubrir</div>
+        <div id="memoryCard">
+            <div class="eyebrow">un pequeño recuerdo</div>
+            <div class="memoryText" id="memoryText">Hay momentos que vale la pena guardar.</div>
+            <div class="memorySub">El viaje continúa…</div>
+        </div>
+        <div id="accessiblePhrase" aria-live="polite"></div>
+    </div>
+    <script>
+        (() => {
+            "use strict";
+
+            const SCENE_BOAT = "boat";
+            const SCENE_STARS = "stars";
+            const SCENE_CONSTELLATION = "constellation";
+
+            const FISH_IDLE = "idle";
+            const FISH_CASTING = "casting";
+            const FISH_WAITING = "waiting";
+            const FISH_BITE = "bite";
+            const FISH_PULLING = "pulling";
+            const FISH_CAUGHT = "caught";
+            const FISH_MEMORY = "memory";
+
+            const canvas = document.getElementById("scene");
+            const ctx = canvas.getContext("2d");
+            const fishBtn = document.getElementById("fishBtn");
+            const starsBtn = document.getElementById("starsBtn");
+            const backBtn = document.getElementById("backBtn");
+            const hint = document.getElementById("hint");
+            const discoverHint = document.getElementById("discoverHint");
+            const memoryCard = document.getElementById("memoryCard");
+            const memoryTextEl = document.getElementById("memoryText");
+            const accessiblePhrase = document.getElementById("accessiblePhrase");
+            const loading = document.getElementById("loading");
+            const starPortraitLock = document.getElementById("starPortraitLock");
+
+            let W = innerWidth;
+            let H = innerHeight;
+            let DPR = Math.min(devicePixelRatio || 1, 2);
+            let time = 0;
+            let last = performance.now();
+            const DAY_CYCLE_DURATION = 96;
+            let dayClock = 0.18;
+            let scene = SCENE_BOAT;
+            let pointer = { x: W * .5, y: H * .5, down: false, active: false, starHoverGlow: 0 };
+            let heartParticles = [];
+            let waterParticles = [];
+            let ripples = [];
+            let skyStars = [];
+            let clouds = [];
+            let galaxyDust = [];
+            let heroStars = [];
+            let tinyStars = [];
+            let mediumStars = [];
+            let brightStars = [];
+            let shootingStars = [];
+            let phraseStars = [];
+            let starsBuiltForW = 0;
+            let starsBuiltForH = 0;
+
+            const TAU = Math.PI * 2;
+            const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+            const lerp = (a, b, n) => a + (b - a) * n;
+            const rand = (a, b) => a + Math.random() * (b - a);
+            const smoothstep = (a, b, x) => { const n = clamp((x - a) / (b - a), 0, 1); return n * n * (3 - 2 * n); };
+            const easeOutCubic = x => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
+            const easeInOutCubic = x => { x = clamp(x, 0, 1); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+            const expLerp = (a, b, s, dt) => lerp(a, b, 1 - Math.exp(-s * dt));
+
+            function hexToRgb(h) { return h.replace("#", "").match(/.{2}/g).map(v => parseInt(v, 16)); }
+            function lerpColor(a, b, p) {
+                const A = hexToRgb(a), B = hexToRgb(b);
+                const r = Math.round(lerp(A[0], B[0], p)), g = Math.round(lerp(A[1], B[1], p)), bl = Math.round(lerp(A[2], B[2], p));
+                return "#" + [r, g, bl].map(v => v.toString(16).padStart(2, "0")).join("");
+            }
+            function rgba(hex, alpha) {
+                const m = hexToRgb(hex);
+                return `rgba(${m[0]},${m[1]},${m[2]},${clamp(alpha, 0, 1)})`;
+            }
+            function lerpRgba(a, b, p) {
+                const pa = a.match(/rgba?\(([^)]+)\)/i)?.[1]?.split(',').map(Number) || [255,255,255,1];
+                const pb = b.match(/rgba?\(([^)]+)\)/i)?.[1]?.split(',').map(Number) || [255,255,255,1];
+                const r = Math.round(lerp(pa[0], pb[0], p));
+                const g = Math.round(lerp(pa[1], pb[1], p));
+                const bl = Math.round(lerp(pa[2], pb[2], p));
+                const al = lerp(pa[3] ?? 1, pb[3] ?? 1, p);
+                return `rgba(${r},${g},${bl},${clamp(al,0,1)})`;
+            }
+            function boatRgba(info, day, night) { return lerpRgba(day, night, info.night); }
+
+            /* ── RECUERDOS ── */
+            const memoryTexts = [
+                "Eres el pensamiento que me llega sin avisar.",
+                "Contigo, los momentos ordinarios se vuelven especiales.",
+                "Hay una versión mía que solo existe cuando estás cerca.",
+                "Tu nombre suena diferente en mi cabeza.",
+                "Quiero compartir contigo todos los silencios que valgan la pena.",
+                "A veces te pienso tanto que casi siento que estás aquí.",
+                "Eres ese tipo de persona que cambia algo dentro de mí."
+            ];
+            let lastMemoryIndex = -1;
+            let memoryVisible = false;
+            let memoryHideTimer = null;
+
+            function getNextMemory() {
+                let idx;
+                do { idx = Math.floor(Math.random() * memoryTexts.length); } while (idx === lastMemoryIndex && memoryTexts.length > 1);
+                lastMemoryIndex = idx;
+                return memoryTexts[idx];
+            }
+            function showMemoryCard(text) {
+                if (memoryVisible) return;
+                memoryVisible = true;
+                memoryTextEl.textContent = text;
+                memoryCard.classList.add("show");
+            }
+            function hideMemoryCard() {
+                if (!memoryVisible) return;
+                memoryVisible = false;
+                memoryCard.classList.remove("show");
+                if (memoryHideTimer) { clearTimeout(memoryHideTimer); memoryHideTimer = null; }
+            }
+
+            /* ── BARCO ── */
+            const boatState = { x: 0, y: 0, width: 0, height: 0, bob: 0, pitch: 0, roll: 0, scale: 1, waterY: 0 };
+            const fisherman = { lean: 0, targetLean: 0, bob: 0, tilt: 0 };
+
+            function getBoatGeometry() {
+                const width = Math.min(W * .72, 700);
+                const height = clamp(width * .29, Math.min(H * .19, 145), Math.min(H * .25, 180));
+                return { width, height };
+            }
+            function updateBoatGeometry() {
+                const g = getBoatGeometry();
+                boatState.width = g.width; boatState.height = g.height;
+                boatState.x = W * .50; boatState.y = H * .68;
+                boatState.waterY = H * clamp(.72 - Math.min(.025, W / H * .01), .70, .74);
+            }
+            function transformPoint(lx, ly) {
+                const c = Math.cos(boatState.roll), s = Math.sin(boatState.roll);
+                return { x: boatState.x + lx * c - ly * s, y: boatState.y + boatState.bob + lx * s + ly * c };
+            }
+            function getWaterY(x) {
+                const base = boatState.waterY;
+                return base + Math.sin(x * .009 + time * 1.25) * 4.5 + Math.sin(x * .021 - time * 1.65 + 1.4) * 2.2 + Math.sin(x * .004 + time * .55) * 5.5;
+            }
+
+            /* ── PESCA ── */
+            const fishing = {
+                state: FISH_IDLE, timer: 0, duration: 0, progress: 0, waitDuration: 3,
+                rodAngle: -.65, targetRodAngle: -.65, rodBend: 0,
+                buoy: { x: 0, y: 0, visible: false, phase: 0 },
+                lineEnd: { x: 0, y: 0 }, tension: 0,
+                castStart: { x: 0, y: 0 }, castTarget: { x: 0, y: 0 },
+                catchFlash: 0, memoryTimer: 0, castFlash: 0
+            };
+
+            /* ── TRANSICIÓN ── */
+            const sceneTransition = { active: false, from: null, to: null, progress: 0, duration: 1.4, direction: 1 };
+
+            /* ── CONSTELACIONES ── */
+            const constellationMessages = ["ME ENCANTAS", "TE AMO"];
+            const constellations = [
+                {
+                    name: "Constelación I",
+                    points: [[.22, .39], [.28, .27], [.37, .22], [.44, .30], [.40, .40], [.47, .48], [.36, .46], [.28, .52], [.22, .39]],
+                    style: { pointColor: "255,246,255", lineColor: "255,194,226", glowColor: "255,170,220", pointSize: 1.0, lineWidth: 1.0 }
+                },
+                {
+                    name: "Constelación II",
+                    points: [[.68, .22], [.76, .30], [.84, .26], [.80, .37], [.88, .45], [.76, .47], [.69, .57], [.66, .45], [.57, .48], [.62, .37], [.58, .29], [.68, .22]],
+                    style: { pointColor: "244,249,255", lineColor: "190,218,255", glowColor: "130,190,255", pointSize: 1.08, lineWidth: 1.08 }
+                }
+            ];
+            const constellationState = {
+                selected: -1, zoomProgress: 0, zoomDuration: 1.2,
+                formationProgress: 0, phraseProgress: 0,
+                phase: "idle", elapsed: 0,
+                returnProgress: 0, returnDuration: 1.5,
+                phraseTriggered: false, heartsTriggered: false,
+                originalPositions: [],
+                returnFade: 0, returnFading: false
+            };
+
+            /* ── RESIZE / ESTRELLAS ── */
+            function resize() {
+                W = innerWidth; H = innerHeight; DPR = Math.min(devicePixelRatio || 1, 2);
+                canvas.width = Math.floor(W * DPR); canvas.height = Math.floor(H * DPR);
+                canvas.style.width = W + "px"; canvas.style.height = H + "px";
+                ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+                updateBoatGeometry();
+                buildBoatClouds();
+                buildStarScene();
+                if (scene === SCENE_CONSTELLATION && constellationState.selected >= 0) rebuildPhraseTargets();
+            }
+            addEventListener("resize", () => { resize(); updateStarOrientationUI(); });
+            addEventListener("orientationchange", updateStarOrientationUI);
+
+            function galaxyBandAt(x) {
+                const nx = x / W;
+                return (.60 - .35 * nx + .025 * Math.sin(nx * TAU * 1.35)) * H;
+            }
+            function galaxyDensity(x, y) {
+                const bw = H * .13, d = Math.abs(y - galaxyBandAt(x));
+                return Math.exp(-(d * d) / (2 * bw * bw));
+            }
+            function starColor() {
+                const r = Math.random();
+                if (r < .75) return Math.random() < .5 ? "#f5f7ff" : "#fffaff";
+                if (r < .90) return "#dbe9ff";
+                if (r < .98) return "#fff1cf";
+                return "#ffd8b8";
+            }
+            function makeStar(kind) {
+                let x, y, density;
+                for (let a = 0; a < 40; a++) {
+                    x = Math.random() * W; y = Math.random() * H * .92;
+                    density = galaxyDensity(x, y);
+                    if (Math.random() < .24 + density * .76) break;
+                }
+                const radius = kind === "tiny" ? rand(.25, .65) : kind === "medium" ? rand(.55, 1.05) : kind === "bright" ? rand(1, 1.65) : rand(1.5, 2.3);
+                return {
+                    x, y, originalX: x, originalY: y, radius,
+                    alpha: kind === "tiny" ? rand(.20, .55) : kind === "medium" ? rand(.35, .78) : rand(.55, .95),
+                    phase: rand(0, TAU), twinkleSpeed: rand(.18, 1.05), temperature: starColor(),
+                    brightness: kind === "hero" ? rand(1.0, 1.4) : rand(.55, 1),
+                    milkyWayDensity: density, kind, flare: kind === "bright" || kind === "hero",
+                    drift: rand(-.012, .012),
+                    flicker: Math.random() < (kind === "tiny" ? .045 : kind === "medium" ? .08 : .13),
+                    flickerSpeed: rand(.7, 2.2),
+                    flickerPhase: rand(0, TAU),
+                    _phrase: false, _phraseFade: 1, _phraseAlpha: 1
+                };
+            }
+            function buildStarScene() {
+                tinyStars = []; mediumStars = []; brightStars = []; heroStars = []; skyStars = []; galaxyDust = [];
+                shootingStars = [];
+                const area = W * H, mobile = W < 700;
+                const total = Math.floor(clamp(area / 430, mobile ? 700 : 1800, mobile ? 1200 : 2800));
+                const tN = Math.floor(total * .72), mN = Math.floor(total * .20), bN = Math.floor(total * .07), hN = Math.max(5, Math.floor(total * .01));
+                for (let i = 0; i < tN; i++) tinyStars.push(makeStar("tiny"));
+                for (let i = 0; i < mN; i++) mediumStars.push(makeStar("medium"));
+                for (let i = 0; i < bN; i++) brightStars.push(makeStar("bright"));
+                for (let i = 0; i < hN; i++) heroStars.push(makeStar("hero"));
+                skyStars = [...tinyStars, ...mediumStars, ...brightStars, ...heroStars];
+
+                // Pocos cometas, separados entre sí para que sean un detalle ocasional
+                // y no distraigan de las constelaciones.
+                const cometCount = mobile ? 2 : 4;
+                for (let i = 0; i < cometCount; i++) {
+                    shootingStars.push({
+                        x: rand(-.10, .95) * W,
+                        y: rand(.10, .58) * H,
+                        vx: rand(260, 430),
+                        vy: rand(150, 260),
+                        life: rand(2.8, 5.5),
+                        delay: rand(0, 6),
+                        length: rand(45, 95),
+                        width: rand(.7, 1.4),
+                        alpha: rand(.35, .72),
+                        phase: rand(0, TAU)
+                    });
+                }
+                const dc = mobile ? 18 : 34;
+                for (let i = 0; i < dc; i++) galaxyDust.push({ x: rand(-.05, 1.05), y: rand(.25, .68), rx: rand(.05, .18), ry: rand(.025, .09), rot: rand(-.7, .7), alpha: rand(.025, .065), phase: rand(0, TAU) });
+                starsBuiltForW = W; starsBuiltForH = H;
+            }
+            function buildBoatClouds() {
+                clouds = [];
+                for (let i = 0; i < 8; i++) clouds.push({ x: rand(-.25, 1.05), y: rand(.16, .49), scale: rand(.55, 1.25), speed: rand(.0025, .009), alpha: rand(.07, .19), fadeDelay: rand(0, .6), fadeSpeed: rand(.18, .32) });
+            }
+
+            /* ── DÍA/NOCHE ── */
+            function updateDayNight(dt) { dayClock = (dayClock + dt / DAY_CYCLE_DURATION) % 1; }
+
+            function getDayNight() {
+                const c = dayClock;
+                const sunProgress = (c + .08) % 1;
+                const daylight = clamp(Math.sin(sunProgress * Math.PI), 0, 1);
+                const sunset = clamp(smoothstep(.45, .74, c) + (1 - smoothstep(0, .16, c)), 0, 1);
+                const nightProgress = 0;
+                const night = clamp(Math.max(smoothstep(.64, .78, c), c < .08 ? 1 - smoothstep(.02, .10, c) : 0), 0, 1);
+                const dawn = smoothstep(.00, .18, c);
+                const sunVisible = smoothstep(.04, .12, sunProgress) * (1 - smoothstep(.88, .96, sunProgress));
+
+                // La luna comparte el mismo reloj que el sol. Su progreso cruza
+                // correctamente el final del ciclo para evitar apariciones súbitas.
+                const moonProgress = c >= .64 ? (c - .64) / .41 : (c + .36) / .41;
+                const moonAlpha = smoothstep(0.02, .12, moonProgress) * (1 - smoothstep(.82, 1, moonProgress));
+                return { c, daylight, sunset, night, nightProgress: night, sunProgress, sunVisible, dawn, moonAlpha, moonProgress: clamp(moonProgress, 0, 1) };
+            }
+
+            function skyPalette(info) {
+                const stops = [
+                    { p: 0, top: "#101a38", mid: "#263b62", bottom: "#c27778" },
+                    { p: .18, top: "#9ebbe8", mid: "#ffd0aa", bottom: "#ffe0b0" },
+                    { p: .45, top: "#78a4d4", mid: "#9fc6e6", bottom: "#e9c5aa" },
+                    { p: .64, top: "#5f6fa9", mid: "#d78b87", bottom: "#f1a77f" },
+                    { p: .76, top: "#2d2852", mid: "#7b4869", bottom: "#bd6a69" },
+                    { p: .88, top: "#090e25", mid: "#101630", bottom: "#1d1831" },
+                    { p: 1, top: "#02030a", mid: "#070b1a", bottom: "#15102a" }
+                ];
+                const c = info.c;
+                let a = stops[0], b = stops[stops.length - 1];
+                for (let i = 0; i < stops.length - 1; i++) if (c >= stops[i].p && c <= stops[i + 1].p) { a = stops[i]; b = stops[i + 1]; break; }
+                const p = smoothstep(a.p, b.p, c);
+                return { top: lerpColor(a.top, b.top, p), mid: lerpColor(a.mid, b.mid, p), bottom: lerpColor(a.bottom, b.bottom, p) };
+            }
+
+            function boatColor(info, day, night) { return lerpColor(day, night, info.night); }
+
+            function updateClouds(dt) {
+                for (const cloud of clouds) { cloud.x += cloud.speed * dt; if (cloud.x > 1.25) cloud.x = -.25; }
+            }
+
+            /* ── UI CENTRALIZADA ── */
+            function clearSceneUI() {
+                discoverHint.classList.remove("show");
+                hint.classList.remove("hide");
+                accessiblePhrase.textContent = "";
+            }
+
+            function updateSceneButtons() {
+                if (sceneTransition.active) {
+                    fishBtn.classList.remove("show"); starsBtn.classList.remove("show"); backBtn.classList.remove("show");
+                    hint.classList.add("hide"); return;
+                }
+                const dn = getDayNight();
+                const isBoat = scene === SCENE_BOAT, isStars = scene === SCENE_STARS, isCons = scene === SCENE_CONSTELLATION;
+                const fishingActive = fishing.state !== FISH_IDLE && fishing.state !== FISH_MEMORY;
+                fishBtn.classList.toggle("show", isBoat && !fishingActive && !sceneTransition.active);
+                starsBtn.classList.toggle("show", isBoat && dn.nightProgress > .78);
+                backBtn.classList.toggle("show", (isStars || isCons) && !constellationState.returnFading);
+                backBtn.textContent = isCons ? "← Volver al cielo" : "← Volver al barco";
+                if (isBoat) hint.classList.remove("hide"); else hint.classList.add("hide");
+            }
+
+            /* ── BARCO UPDATE ── */
+            function updateBoat(dt) {
+                const g = getBoatGeometry();
+                boatState.width = g.width; boatState.height = g.height;
+                boatState.x = W * .50; boatState.y = H * .68;
+                boatState.waterY = H * clamp(.72 - Math.min(.025, W / H * .01), .70, .74);
+                boatState.bob = Math.sin(time * 1.25) * 4 + Math.sin(time * .57) * 2;
+                boatState.pitch = Math.sin(time * .91) * .025;
+                boatState.roll = Math.sin(time * .73 + 1.2) * .018;
+                if (fishing.state === FISH_PULLING) boatState.bob -= Math.sin(fishing.progress * Math.PI) * 3;
+                fisherman.bob = boatState.bob * .65; fisherman.tilt = boatState.roll * .75;
+            }
+            function updateFisherman(dt) {
+                let target = 0;
+                if (fishing.state === FISH_BITE) target = -.025;
+                else if (fishing.state === FISH_PULLING) target = -.06;
+                else if (fishing.state === FISH_CAUGHT) target = -.035;
+                fisherman.targetLean = target;
+                fisherman.lean = expLerp(fisherman.lean, target, 6, dt);
+            }
+
+            /* ── PESCA: ESTADOS ── */
+            function setFishingState(next) {
+                fishing.state = next; fishing.timer = 0; fishing.progress = 0;
+                if (next === FISH_CASTING) { fishing.duration = 1.0; fishing.castFlash = 1; fishing.buoy.visible = true; fishing.castStart = getRodTipWorld(); fishing.castTarget = { x: boatState.x + boatState.width * .56, y: getWaterY(boatState.x + boatState.width * .56) }; }
+                if (next === FISH_WAITING) { fishing.duration = rand(2, 4); fishing.waitDuration = fishing.duration; }
+                if (next === FISH_BITE) { fishing.duration = .7; fishing.tension = 0; }
+                if (next === FISH_PULLING) { fishing.duration = 1; fishing.tension = 0; }
+                if (next === FISH_CAUGHT) { fishing.duration = .4; fishing.catchFlash = 1; spawnSplash(fishing.buoy.x, fishing.buoy.y); }
+                if (next === FISH_MEMORY) { fishing.duration = 4.0; fishing.memoryTimer = 0; showMemoryCard(getNextMemory()); }
+                if (next === FISH_IDLE) {
+                    fishing.duration = rand(1.4, 2.8); fishing.buoy.visible = false; fishing.tension = 0;
+                    if (memoryVisible) { memoryHideTimer = setTimeout(hideMemoryCard, 200); }
+                }
+            }
+            function beginFishing() {
+                if (scene !== SCENE_BOAT || fishing.state !== FISH_IDLE) return;
+                hideMemoryCard(); setFishingState(FISH_CASTING);
+            }
+            function updateFishing(dt) {
+                fishing.timer += dt;
+                fishing.progress = clamp(fishing.timer / Math.max(fishing.duration, .001), 0, 1);
+                if (fishing.castFlash > 0) fishing.castFlash = Math.max(0, fishing.castFlash - dt);
+                if (fishing.state === FISH_IDLE) {
+                    fishing.targetRodAngle = -.65 + Math.sin(time * .65) * .012;
+                    // En reposo NO se inicia la pesca automáticamente. Solo comienza
+                    // cuando el usuario pulsa el botón "Pescar".
+
+                } else if (fishing.state === FISH_CASTING) {
+                    const p = easeInOutCubic(fishing.progress);
+                    fishing.targetRodAngle = lerp(-.65, -.42, p);
+                    const q = fishing.castStart, r = fishing.castTarget;
+                    fishing.buoy.x = lerp(q.x, r.x, p); fishing.buoy.y = lerp(q.y, r.y, p) - Math.sin(p * Math.PI) * 35;
+                    if (fishing.progress >= 1) setFishingState(FISH_WAITING);
+                } else if (fishing.state === FISH_WAITING) {
+                    fishing.targetRodAngle = -.65 + Math.sin(time * .9) * .018;
+                    const x = boatState.x + boatState.width * .56;
+                    fishing.buoy.x = x; fishing.buoy.y = getWaterY(x) - 3 + Math.sin(time * 2.2 + fishing.buoy.phase) * 1.6;
+                    if (fishing.timer >= fishing.duration) setFishingState(FISH_BITE);
+                } else if (fishing.state === FISH_BITE) {
+                    const p = fishing.progress;
+                    const bob = Math.sin(p * Math.PI * 2) * 7 + Math.sin(p * Math.PI * 4) * 3;
+                    const x = boatState.x + boatState.width * .56 - lerp(0, 8, p);
+                    fishing.buoy.x = x; fishing.buoy.y = getWaterY(x) - 3 - bob;
+                    fishing.targetRodAngle = -.53; fishing.tension = .25 + .75 * Math.sin(p * Math.PI);
+                    if (Math.random() < dt * 8) spawnRipple(fishing.buoy.x, fishing.buoy.y + 5, rand(3, 8));
+                    if (fishing.progress >= 1) setFishingState(FISH_PULLING);
+                } else if (fishing.state === FISH_PULLING) {
+                    const p = easeInOutCubic(fishing.progress);
+                    const sx = boatState.x + boatState.width * .56, tx = boatState.x + boatState.width * .10;
+                    const x = lerp(sx, tx, p);
+                    fishing.buoy.x = x; fishing.buoy.y = getWaterY(x) - 4 - Math.sin(p * Math.PI) * 16;
+                    fishing.targetRodAngle = -.36; fishing.tension = .92;
+                    if (Math.random() < dt * 10) spawnWaterParticle(fishing.buoy.x, fishing.buoy.y);
+                    if (fishing.progress >= 1) setFishingState(FISH_CAUGHT);
+                } else if (fishing.state === FISH_CAUGHT) {
+                    fishing.buoy.visible = false; fishing.targetRodAngle = -.50;
+                    fishing.catchFlash = Math.max(0, fishing.catchFlash - dt * 2.5);
+                    if (fishing.timer >= fishing.duration) setFishingState(FISH_MEMORY);
+                } else if (fishing.state === FISH_MEMORY) {
+                    fishing.targetRodAngle = -.65; fishing.memoryTimer += dt;
+                    if (fishing.timer >= fishing.duration) setFishingState(FISH_IDLE);
+                }
+                const rs = fishing.state === FISH_PULLING ? 9 : 6;
+                fishing.rodAngle = expLerp(fishing.rodAngle, fishing.targetRodAngle, rs, dt);
+                fishing.rodBend = expLerp(fishing.rodBend, (fishing.state === FISH_BITE ? 1 : fishing.state === FISH_PULLING ? .8 : 0), 7, dt);
+            }
+            function updateBoatParticles(dt) {
+                for (let i = ripples.length - 1; i >= 0; i--) { const r = ripples[i]; r.life -= dt; r.radius += dt * 14; if (r.life <= 0) ripples.splice(i, 1); }
+                for (let i = waterParticles.length - 1; i >= 0; i--) { const p = waterParticles[i]; p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 30 * dt; if (p.life <= 0) waterParticles.splice(i, 1); }
+            }
+            function spawnRipple(x, y, radius = 5) { ripples.push({ x, y, radius, life: .8, max: .8 }); if (ripples.length > 40) ripples.shift(); }
+            function spawnWaterParticle(x, y) { waterParticles.push({ x, y, vx: rand(-20, 20), vy: rand(-55, -18), life: rand(.35, .7), max: .7, size: rand(1, 3) }); }
+            function spawnSplash(x, y) { for (let i = 0; i < 30; i++) spawnWaterParticle(x, y); for (let i = 0; i < 3; i++) spawnRipple(x + rand(-10, 10), y + rand(-2, 4), rand(3, 8)); }
+
+            /* ── GEOMETRÍA PESCADOR ── */
+            function getFishermanGeometry() {
+                const bw = boatState.width, bh = boatState.height;
+                // Sentado dentro del casco, ligeramente a estribor. La cintura queda oculta por el borde frontal.
+                const x = bw * .20, y = -bh * .055 + fisherman.bob * .42;
+                const torsoW = bw * .034, torsoH = bh * .43;
+                const shoulder = { x: x + fisherman.lean * bw * .48, y: y + torsoH * .18 };
+                const rodBase = { x: shoulder.x + bw * .018, y: shoulder.y + torsoH * .27 };
+                const rodLength = bw * .245, angle = fishing.rodAngle;
+                const rodTip = { x: rodBase.x + Math.cos(angle) * rodLength, y: rodBase.y + Math.sin(angle) * rodLength };
+                const elbow1 = { x: shoulder.x + bw * .045 + fisherman.lean * bw * .08, y: shoulder.y + torsoH * .34 };
+                const hand1 = { x: rodBase.x - bw * .020, y: rodBase.y - bh * .010 };
+                const elbow2 = { x: shoulder.x + bw * .012 + fisherman.lean * bw * .06, y: shoulder.y + torsoH * .46 };
+                const hand2 = { x: rodBase.x + bw * .005, y: rodBase.y + bh * .002 };
+                return { x, y, torsoW, torsoH, shoulder, rodBase, rodTip, elbow1, hand1, elbow2, hand2, rodLength };
+            }
+            function getRodTipWorld() { const g = getFishermanGeometry(); return transformPoint(g.rodTip.x, g.rodTip.y); }
+            function drawSegment(a, b, width, color) {
+                ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = "round";
+                ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+            }
+
+            /* ── RENDER BARCO ESCENA ── */
+            function renderBoatScene() {
+                const info = getDayNight();
+                renderBoatSky(info); renderOcean(info); renderBoatWorld(info);
+                renderBoatParticles(); renderGeneralVignette(info.night);
+                if (fishing.catchFlash > 0) renderCatchFlash(fishing.catchFlash);
+                if (fishing.castFlash > 0) renderCastFeedback(fishing.castFlash);
+            }
+
+            function renderBoatSky(info) {
+                const colors = skyPalette(info);
+                const g = ctx.createLinearGradient(0, 0, 0, H * .78);
+                g.addColorStop(0, colors.top); g.addColorStop(.52, colors.mid); g.addColorStop(1, colors.bottom);
+                ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+                if (info.night < .95) {
+                    const glow = ctx.createRadialGradient(W * .52, H * .58, 5, W * .52, H * .58, H * .48);
+                    glow.addColorStop(0, `rgba(255,205,157,${.22 * (1 - info.night)})`);
+                    glow.addColorStop(.45, `rgba(255,125,120,${.10 * (1 - info.night)})`);
+                    glow.addColorStop(1, "rgba(255,120,120,0)");
+                    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+                }
+                renderBoatSunAndMoon(info); renderBoatStars(info); renderBoatClouds(info);
+            }
+
+            function renderBoatSunAndMoon(info) {
+                const horizon = boatState.waterY;
+                const sp = info.sunProgress;
+
+                // SOL: arco semicircular de izq a der
+                const sunX = W * (.08 + .84 * sp);
+                const sunArcH = (horizon - H * .06);
+                const sunY = horizon - sunArcH * Math.max(0, Math.sin(sp * Math.PI));
+                const sunAlpha = info.sunVisible;
+
+                if (sunAlpha > 0.01) {
+                    const r = Math.min(W, H) * .043;
+                    const sg = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, r * 3.2);
+                    sg.addColorStop(0, `rgba(255,247,201,${.92 * sunAlpha})`);
+                    sg.addColorStop(.28, `rgba(255,210,140,${.26 * sunAlpha})`);
+                    sg.addColorStop(1, "rgba(255,170,120,0)");
+                    ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sunX, sunY, r * 3.2, 0, TAU); ctx.fill();
+                    ctx.fillStyle = `rgba(255,239,194,${sunAlpha})`; ctx.beginPath(); ctx.arc(sunX, sunY, r, 0, TAU); ctx.fill();
+                    // Reflejo solar difuso
+                    if (sunY < horizon + 60) {
+                        const ra = sunAlpha * smoothstep(horizon + 60, horizon - 20, sunY);
+                        if (ra > 0.01) {
+                            const rg = ctx.createLinearGradient(sunX - 40, horizon, sunX + 40, horizon + 80);
+                            rg.addColorStop(0, `rgba(255,220,150,${.18 * ra})`); rg.addColorStop(1, "rgba(255,200,120,0)");
+                            ctx.fillStyle = rg; ctx.beginPath(); ctx.ellipse(sunX, horizon + 20, 30, 60, 0, 0, TAU); ctx.fill();
+                        }
+                    }
+                }
+
+                // LUNA: misma continuidad temporal que el sol. Entra por un lado,
+                // cruza el cielo durante la noche y se desvanece antes del amanecer.
+                const moonAlpha = info.moonAlpha;
+                if (moonAlpha > 0.01) {
+                    const moonPhase = info.moonProgress;
+                    const moonX = W * (.88 - .76 * moonPhase);
+                    const moonArcH = horizon - H * .10;
+                    const moonY = clamp(horizon - moonArcH * Math.sin(moonPhase * Math.PI), H * .055, horizon - 28);
+                    const r = Math.min(W, H) * .029;
+                    ctx.save(); ctx.globalAlpha = moonAlpha;
+                    const mg = ctx.createRadialGradient(moonX, moonY, 0, moonX, moonY, r * 3.0);
+                    mg.addColorStop(0, "rgba(220,230,255,.22)"); mg.addColorStop(.5, "rgba(200,215,255,.06)"); mg.addColorStop(1, "rgba(200,215,255,0)");
+                    ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(moonX, moonY, r * 3.0, 0, TAU); ctx.fill();
+                    ctx.fillStyle = "#eef0ff"; ctx.beginPath(); ctx.arc(moonX, moonY, r, 0, TAU); ctx.fill();
+                    ctx.globalAlpha = moonAlpha * .55; ctx.fillStyle = "#9ca8c9";
+                    ctx.beginPath(); ctx.arc(moonX - r * .28, moonY - r * .18, r * .12, 0, TAU); ctx.fill();
+                    ctx.beginPath(); ctx.arc(moonX + r * .24, moonY + r * .20, r * .09, 0, TAU); ctx.fill();
+                    if (moonY < horizon - r * 2) {
+                        ctx.globalAlpha = moonAlpha * .18;
+                        const mrg = ctx.createLinearGradient(moonX - 18, horizon, moonX + 18, horizon + 55);
+                        mrg.addColorStop(0, "rgba(200,220,255,.5)"); mrg.addColorStop(1, "rgba(180,210,255,0)");
+                        ctx.fillStyle = mrg; ctx.beginPath(); ctx.ellipse(moonX, horizon + 15, 14, 45, 0, 0, TAU); ctx.fill();
+                    }
+                    ctx.restore();
+                }
+            }
+
+            function renderBoatStars(info) {
+                const a = info.night; if (a <= .01) return;
+                ctx.save();
+                for (const s of skyStars.slice(0, Math.min(700, skyStars.length))) {
+                    const tw = .82 + .18 * Math.sin(time * s.twinkleSpeed + s.phase);
+                    ctx.globalAlpha = s.alpha * tw * a * (.45 + .55 * s.milkyWayDensity);
+                    ctx.fillStyle = s.temperature; ctx.beginPath(); ctx.arc(s.x, s.y, s.radius, 0, TAU); ctx.fill();
+                }
+                ctx.restore();
+            }
+
+            function renderBoatClouds(info) {
+                const night = info.night; ctx.save();
+                for (const cloud of clouds) {
+                    const fadeT = clamp((night - cloud.fadeDelay * .20) * cloud.fadeSpeed * 3.5, 0, 1);
+                    const alpha = cloud.alpha * (1 - fadeT) * (.28 + .72 * (1 - night));
+                    if (alpha <= .005) continue;
+                    const x = cloud.x * W, y = cloud.y * H, s = cloud.scale * Math.min(W, H) / 520;
+                    ctx.globalAlpha = alpha; ctx.fillStyle = "#fff";
+                    for (let j = 0; j < 4; j++) { ctx.beginPath(); ctx.ellipse(x + j * 42 * s, y + (j % 2) * 4 * s, 55 * s, 15 * s, 0, 0, TAU); ctx.fill(); }
+                }
+                ctx.restore();
+            }
+
+            function renderOcean(info) {
+                const top = boatState.waterY, n = info.night;
+                const g = ctx.createLinearGradient(0, top, 0, H);
+                g.addColorStop(0, lerpColor(lerpColor("#916e7b", "#1a3b6e", info.sunset), "#0a1830", n));
+                g.addColorStop(1, lerpColor("#1c3749", "#020a18", n));
+                ctx.fillStyle = g; ctx.fillRect(0, top, W, H - top);
+                ctx.save();
+                for (let layer = 0; layer < 7; layer++) {
+                    const depth = layer / 6, y0 = top + depth * (H - top) * .74;
+                    ctx.lineWidth = 1 + depth * 1.25;
+                    ctx.strokeStyle = `rgba(235,245,255,${(.10 + .08 * depth) * (1 - .42 * n)})`;
+                    ctx.beginPath();
+                    for (let x = -30; x < W + 30; x += 10) {
+                        const yy = y0 + Math.sin(x * .009 + time * (1.0 + layer * .20) + layer) * 5 * (1 - depth * .35) + Math.sin(x * .024 - time * (1.1 + layer * .14)) * 2.2;
+                        if (x === -30) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+                    }
+                    ctx.stroke();
+                }
+                for (let i = 0; i < 34; i++) {
+                    const phase = (i * 97.3) % (W + 220);
+                    const x = ((phase - time * (18 + i % 5 * 8)) % (W + 220)) - 110;
+                    const y = top + 18 + (i % 10) * (H - top) / 12 + Math.sin(time * .55 + i) * 6;
+                    const len = 30 + (i % 5) * 24;
+                    ctx.strokeStyle = `rgba(255,255,255,${(.08 + .055 * (i % 3)) * (1 - .35 * n)})`;
+                    ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + len * .5, y - 3, x + len, y); ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            /* Orden: sombra → trasero → mástil → vela → pescador+caña → casco frontal */
+            function renderBoatWorld(info) {
+                ctx.save();
+                ctx.translate(boatState.x, boatState.y + boatState.bob);
+                ctx.rotate(boatState.roll);
+                drawBoatShadow();
+                drawBackBoatDetails(info);
+                drawMast(info);
+                drawSail(info);
+                drawRigging(info);
+                drawFisherman(info);
+                drawFrontBoatHull(info);
+                ctx.restore();
+                drawFishingLineWorld(info);
+                if (fishing.buoy.visible) drawBuoy(info);
+            }
+
+            function drawBoatShadow() {
+                const w = boatState.width, h = boatState.height;
+                ctx.save();
+                const shadow = ctx.createRadialGradient(0, h * .73, 4, 0, h * .73, w * .50);
+                shadow.addColorStop(0, "rgba(5,10,24,.30)");
+                shadow.addColorStop(.55, "rgba(5,10,24,.15)");
+                shadow.addColorStop(1, "rgba(5,10,24,0)");
+                ctx.fillStyle = shadow;
+                ctx.beginPath(); ctx.ellipse(0, h * .72, w * .48, h * .12, 0, 0, TAU); ctx.fill();
+                ctx.restore();
+            }
+            function drawBackBoatDetails(info) {
+                const w = boatState.width, h = boatState.height;
+                const hullBack = boatColor(info, "#633f4b", "#111827");
+                const interior = boatColor(info, "#704653", "#1b2233");
+                const rim = boatColor(info, "#b06b78", "#4a5067");
+                const wood = boatColor(info, "#8f5964", "#30384b");
+
+                // Interior del bote: evita que parezca un rectángulo pegado detrás.
+                ctx.fillStyle = hullBack;
+                ctx.beginPath();
+                ctx.moveTo(-w * .49, 0);
+                ctx.lineTo(w * .49, 0);
+                ctx.lineTo(w * .36, h * .50);
+                ctx.quadraticCurveTo(0, h * .72, -w * .36, h * .50);
+                ctx.closePath();
+                ctx.fill();
+
+                // Hueco interior.
+                ctx.fillStyle = interior;
+                ctx.beginPath();
+                ctx.moveTo(-w * .405, h * .015);
+                ctx.quadraticCurveTo(0, h * .075, w * .405, h * .015);
+                ctx.lineTo(w * .30, h * .23);
+                ctx.quadraticCurveTo(0, h * .38, -w * .30, h * .23);
+                ctx.closePath();
+                ctx.fill();
+
+                // Bancada donde está sentado el pescador.
+                ctx.fillStyle = wood;
+                ctx.beginPath();
+                ctx.roundRect(-w * .01, h * .07, w * .26, h * .055, Math.max(2, h * .015));
+                ctx.fill();
+
+                // Pequeñas tablas interiores para dar profundidad sin sobrecargar el dibujo.
+                ctx.strokeStyle = boatRgba(info, "rgba(231,177,164,.18)", "rgba(210,220,240,.12)");
+                ctx.lineWidth = Math.max(1, w * .002);
+                for (let i = -2; i <= 2; i++) {
+                    const xx = i * w * .075;
+                    ctx.beginPath();
+                    ctx.moveTo(xx - w * .025, h * .11);
+                    ctx.lineTo(xx - w * .015, h * .27);
+                    ctx.stroke();
+                }
+
+                // Borde superior del casco, con un pequeño labio para dar profundidad.
+                ctx.strokeStyle = rim;
+                ctx.lineWidth = Math.max(3, w * .008);
+                ctx.lineCap = "round";
+                ctx.beginPath();
+                ctx.moveTo(-w * .455, h * .015);
+                ctx.quadraticCurveTo(0, h * .09, w * .455, h * .015);
+                ctx.stroke();
+            }
+
+            function drawMast(info) {
+                const w = boatState.width, h = boatState.height;
+                const mastBaseX = -w * .18;
+                const mastBaseY = h * .105;
+                const mastTopY = -h * 1.48;
+                const mastLight = boatColor(info, "#6c4943", "#9aa4b8");
+                const mastDark = boatColor(info, "#3c2a2a", "#5c6377");
+
+                ctx.save();
+                ctx.lineCap = "round";
+                ctx.strokeStyle = mastDark;
+                ctx.lineWidth = Math.max(4.5, w * .0065);
+                ctx.beginPath(); ctx.moveTo(mastBaseX, mastBaseY + 8); ctx.lineTo(mastBaseX, mastTopY); ctx.stroke();
+                ctx.strokeStyle = mastLight;
+                ctx.lineWidth = Math.max(1.4, w * .0022);
+                ctx.beginPath(); ctx.moveTo(mastBaseX + 1.5, mastBaseY + 5); ctx.lineTo(mastBaseX + 1.5, mastTopY + 2); ctx.stroke();
+
+                // Encaje visible dentro del casco.
+                ctx.fillStyle = boatColor(info, "#4c3334", "#2a3040");
+                ctx.beginPath(); ctx.ellipse(mastBaseX, mastBaseY + 3, w * .027, h * .038, 0, 0, TAU); ctx.fill();
+                ctx.fillStyle = boatColor(info, "#a16a68", "#727c94");
+                ctx.beginPath(); ctx.ellipse(mastBaseX, mastBaseY - 1, w * .014, h * .018, 0, 0, TAU); ctx.fill();
+
+                // Pequeña cruceta para que el aparejo tenga una estructura creíble.
+                ctx.strokeStyle = boatRgba(info, "rgba(82,57,55,.65)", "rgba(190,198,214,.42)");
+                ctx.lineWidth = Math.max(1.4, w * .0024);
+                ctx.beginPath(); ctx.moveTo(mastBaseX - w * .06, -h * .55); ctx.lineTo(mastBaseX + w * .08, -h * .55); ctx.stroke();
+                ctx.restore();
+            }
+
+            function drawSail(info) {
+                const w = boatState.width, h = boatState.height;
+                const mastX = -w * .18;
+                const mastTopY = -h * 1.48;
+                const bottomY = h * .075;
+                const topY = mastTopY + 18;
+                const wave = Math.sin(time * 1.05) * 2.2;
+                const gust = Math.sin(time * .62 + 1.4) * 1.4;
+                const sail = boatColor(info, "#f4e4d4", "#c9cfdf");
+                const sailShade = boatRgba(info, "rgba(142,99,88,.14)", "rgba(255,255,255,.09)");
+
+                ctx.save();
+                ctx.fillStyle = sail;
+                ctx.beginPath();
+                ctx.moveTo(mastX + 5, topY);
+                ctx.quadraticCurveTo(mastX + w * .055, topY + h * .018, mastX + w * .125 + wave, topY + h * .075);
+                ctx.quadraticCurveTo(mastX + w * .16 + gust, h * -.32, mastX + w * .185 + wave, bottomY - h * .025);
+                ctx.quadraticCurveTo(mastX + w * .10 + gust, bottomY + h * .015, mastX + 5, bottomY);
+                ctx.closePath(); ctx.fill();
+
+                // Sombra interna que hace que la vela tenga volumen.
+                ctx.fillStyle = sailShade;
+                ctx.beginPath();
+                ctx.moveTo(mastX + 7, topY + 10);
+                ctx.quadraticCurveTo(mastX + w * .075, topY + h * .05, mastX + w * .145 + wave, topY + h * .11);
+                ctx.lineTo(mastX + w * .16, bottomY - h * .05);
+                ctx.quadraticCurveTo(mastX + w * .09, bottomY - h * .01, mastX + 7, bottomY - h * .02);
+                ctx.closePath(); ctx.fill();
+
+                ctx.strokeStyle = boatRgba(info, "rgba(116,78,76,.34)", "rgba(255,255,255,.28)");
+                ctx.lineWidth = Math.max(1, w * .0018);
+                ctx.beginPath();
+                ctx.moveTo(mastX + 5, topY);
+                ctx.quadraticCurveTo(mastX + w * .055, topY + h * .018, mastX + w * .125 + wave, topY + h * .075);
+                ctx.quadraticCurveTo(mastX + w * .16 + gust, h * -.32, mastX + w * .185 + wave, bottomY - h * .025);
+                ctx.quadraticCurveTo(mastX + w * .10 + gust, bottomY + h * .015, mastX + 5, bottomY);
+                ctx.stroke();
+
+                // Costuras sutiles y puntos de unión al mástil.
+                ctx.strokeStyle = boatRgba(info, "rgba(100,70,70,.14)", "rgba(255,255,255,.12)");
+                ctx.lineWidth = 1;
+                for (let i = 1; i <= 3; i++) {
+                    const yy = lerp(topY + 10, bottomY - 7, i / 4);
+                    ctx.beginPath(); ctx.moveTo(mastX + 8, yy); ctx.quadraticCurveTo(mastX + w * .08, yy + Math.sin(i) * 2, mastX + w * .16, yy + 3); ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            function drawRigging(info) {
+                const w = boatState.width, h = boatState.height;
+                const mastX = -w * .18, topY = -h * 1.46;
+                ctx.save();
+                ctx.strokeStyle = boatRgba(info, "rgba(74,55,55,.30)", "rgba(210,220,240,.24)");
+                ctx.lineWidth = Math.max(1, w * .0017);
+                ctx.beginPath(); ctx.moveTo(mastX, topY); ctx.lineTo(w * .43, h * .015); ctx.stroke();
+                ctx.restore();
+            }
+
+            function drawFisherman(info) {
+                const g = getFishermanGeometry();
+                const skin = boatColor(info, "#d99a84", "#d4a7a0");
+                const shirt = boatColor(info, "#42586c", "#3f4b65");
+                const shirtDark = boatColor(info, "#2f4050", "#2b3448");
+                const pants = boatColor(info, "#263447", "#20283a");
+                const hair = boatColor(info, "#241b20", "#11131d");
+
+                ctx.save();
+                ctx.translate(g.x, g.y);
+                ctx.rotate(fisherman.lean);
+
+                // Parte inferior oculta por el casco para reforzar la sensación de estar sentado.
+                ctx.fillStyle = pants;
+                ctx.beginPath(); ctx.roundRect(-g.torsoW * .95, g.torsoH * .42, g.torsoW * 1.9, g.torsoH * .50, 5); ctx.fill();
+
+                // Torso con una ligera sombra lateral.
+                ctx.fillStyle = shirt;
+                ctx.beginPath(); ctx.roundRect(-g.torsoW, 0, g.torsoW * 2, g.torsoH * .73, 7); ctx.fill();
+                ctx.fillStyle = shirtDark;
+                ctx.beginPath(); ctx.roundRect(g.torsoW * .30, g.torsoH * .05, g.torsoW * .55, g.torsoH * .60, 5); ctx.fill();
+
+                // Cuello y cabeza.
+                ctx.fillStyle = skin;
+                ctx.beginPath(); ctx.roundRect(-g.torsoW * .30, -g.torsoH * .11, g.torsoW * .60, g.torsoH * .19, 3); ctx.fill();
+                ctx.beginPath(); ctx.arc(0, -g.torsoH * .27, g.torsoW * 1.05, 0, TAU); ctx.fill();
+
+                // Cabello con pequeña silueta irregular.
+                ctx.fillStyle = hair;
+                ctx.beginPath();
+                ctx.arc(0, -g.torsoH * .33, g.torsoW * 1.08, Math.PI, TAU);
+                ctx.quadraticCurveTo(g.torsoW * .75, -g.torsoH * .28, 0, -g.torsoH * .23);
+                ctx.closePath(); ctx.fill();
+
+                // Nariz/perfil muy discreto.
+                ctx.fillStyle = skin;
+                ctx.beginPath(); ctx.moveTo(g.torsoW * .93, -g.torsoH * .27); ctx.lineTo(g.torsoW * 1.15, -g.torsoH * .23); ctx.lineTo(g.torsoW * .90, -g.torsoH * .18); ctx.closePath(); ctx.fill();
+                ctx.restore();
+
+                // Brazos delante del torso, con reacción adicional durante la tensión.
+                const ws = n => boatState.width * n;
+                const pull = fishing.state === FISH_PULLING ? Math.sin(fishing.progress * Math.PI) : 0;
+                const s1 = g.shoulder, e1 = { x: g.elbow1.x - pull * ws(.018), y: g.elbow1.y - pull * ws(.010) }, h1 = { x: g.hand1.x - pull * ws(.010), y: g.hand1.y - pull * ws(.006) };
+                const s2 = { x: g.shoulder.x + 2, y: g.shoulder.y + 3 }, e2 = { x: g.elbow2.x - pull * ws(.014), y: g.elbow2.y - pull * ws(.006) }, h2 = { x: g.hand2.x - pull * ws(.006), y: g.hand2.y - pull * ws(.004) };
+                drawSegment(s1, e1, Math.max(4.4, ws(.0105)), shirt);
+                drawSegment(e1, h1, Math.max(3.3, ws(.0085)), skin);
+                drawSegment(s2, e2, Math.max(4.4, ws(.0105)), shirt);
+                drawSegment(e2, h2, Math.max(3.3, ws(.0085)), skin);
+                ctx.fillStyle = skin;
+                ctx.beginPath(); ctx.arc(h1.x, h1.y, Math.max(3, ws(.009)), 0, TAU); ctx.fill();
+                ctx.beginPath(); ctx.arc(h2.x, h2.y, Math.max(3, ws(.009)), 0, TAU); ctx.fill();
+
+                drawFishingRod(info);
+            }
+
+            function drawFishingRod(info) {
+                const g = getFishermanGeometry();
+                const base = g.rodBase, tip = g.rodTip, bend = fishing.rodBend;
+                const dx = tip.x - base.x, dy = tip.y - base.y, len = Math.hypot(dx, dy) || 1;
+                const nx = -dy / len, ny = dx / len;
+                const ctrl = { x: (base.x + tip.x) / 2 + nx * (5 + bend * 18), y: (base.y + tip.y) / 2 + ny * (5 + bend * 18) };
+                ctx.strokeStyle = boatColor(info, "#493a39", "#d0c8c9");
+                ctx.lineWidth = Math.max(2, boatState.width * .0038);
+                ctx.lineCap = "round";
+                ctx.beginPath();
+                ctx.moveTo(base.x, base.y);
+                ctx.quadraticCurveTo(ctrl.x, ctrl.y, tip.x, tip.y);
+                ctx.stroke();
+            }
+
+            function drawFrontBoatHull(info) {
+                const w = boatState.width, h = boatState.height;
+                const hull = boatColor(info, "#87515e", "#22283a");
+                const hullLight = boatColor(info, "#b46b76", "#3f4a60");
+                const hullDark = boatColor(info, "#553744", "#111827");
+                const accent = boatRgba(info, "rgba(244,188,176,.35)", "rgba(214,224,242,.20)");
+
+                // Quilla oscura: separa visualmente el casco del agua.
+                ctx.fillStyle = hullDark;
+                ctx.beginPath();
+                ctx.moveTo(-w * .49, h * .012);
+                ctx.quadraticCurveTo(-w * .26, h * .075, 0, h * .055);
+                ctx.quadraticCurveTo(w * .26, h * .075, w * .49, h * .012);
+                ctx.lineTo(w * .39, h * .43);
+                ctx.quadraticCurveTo(w * .28, h * .60, 0, h * .67);
+                ctx.quadraticCurveTo(-w * .28, h * .60, -w * .39, h * .43);
+                ctx.closePath(); ctx.fill();
+
+                // Panel principal del casco.
+                ctx.fillStyle = hull;
+                ctx.beginPath();
+                ctx.moveTo(-w * .475, h * .005);
+                ctx.quadraticCurveTo(-w * .22, h * .065, 0, h * .045);
+                ctx.quadraticCurveTo(w * .22, h * .065, w * .475, h * .005);
+                ctx.lineTo(w * .36, h * .395);
+                ctx.quadraticCurveTo(w * .25, h * .54, 0, h * .61);
+                ctx.quadraticCurveTo(-w * .25, h * .54, -w * .36, h * .395);
+                ctx.closePath(); ctx.fill();
+
+                // Gradiente sutil para evitar el aspecto plano.
+                const shade = ctx.createLinearGradient(0, 0, 0, h * .62);
+                shade.addColorStop(0, "rgba(255,255,255,.09)");
+                shade.addColorStop(.42, "rgba(255,255,255,.015)");
+                shade.addColorStop(1, "rgba(0,0,0,.16)");
+                ctx.fillStyle = shade;
+                ctx.beginPath();
+                ctx.moveTo(-w * .47, h * .01); ctx.lineTo(w * .47, h * .01); ctx.lineTo(w * .36, h * .395);
+                ctx.quadraticCurveTo(w * .25, h * .54, 0, h * .61); ctx.quadraticCurveTo(-w * .25, h * .54, -w * .36, h * .395); ctx.closePath(); ctx.fill();
+
+                // Borde superior grueso y elegante.
+                ctx.strokeStyle = hullDark;
+                ctx.lineWidth = Math.max(3, w * .0085);
+                ctx.lineCap = "round";
+                ctx.beginPath();
+                ctx.moveTo(-w * .48, h * .01);
+                ctx.quadraticCurveTo(0, h * .085, w * .48, h * .01);
+                ctx.stroke();
+                ctx.strokeStyle = hullLight;
+                ctx.lineWidth = Math.max(1.2, w * .003);
+                ctx.beginPath();
+                ctx.moveTo(-w * .46, h * .015);
+                ctx.quadraticCurveTo(0, h * .075, w * .46, h * .015);
+                ctx.stroke();
+
+                // Tablones muy sutiles.
+                ctx.strokeStyle = boatRgba(info, "rgba(255,216,205,.09)", "rgba(220,230,245,.08)");
+                ctx.lineWidth = Math.max(1, w * .0015);
+                for (let i = -2; i <= 2; i++) {
+                    const yy = h * (.18 + (i + 2) * .07);
+                    ctx.beginPath();
+                    ctx.moveTo(-w * (.34 - Math.abs(i) * .015), yy);
+                    ctx.quadraticCurveTo(0, yy + h * .025, w * (.34 - Math.abs(i) * .015), yy);
+                    ctx.stroke();
+                }
+
+                // Quilla y pequeña línea de unión.
+                ctx.strokeStyle = hullDark;
+                ctx.lineWidth = Math.max(2, w * .0045);
+                ctx.beginPath();
+                ctx.moveTo(-w * .35, h * .395);
+                ctx.quadraticCurveTo(0, h * .61, w * .36, h * .395);
+                ctx.stroke();
+
+                // Pequeño detalle cálido en la proa.
+                ctx.strokeStyle = accent;
+                ctx.lineWidth = 1.2;
+                ctx.beginPath(); ctx.moveTo(w * .475, h * .012); ctx.lineTo(w * .395, h * .20); ctx.stroke();
+            }
+
+            function drawFishingLineWorld(info) {
+                if (!fishing.buoy.visible) return;
+                const fishermanGeom = getFishermanGeometry();
+                const rodTip = transformPoint(fishermanGeom.rodTip.x, fishermanGeom.rodTip.y);
+                const buoy = fishing.buoy;
+                const tension = clamp(fishing.tension, 0, 1);
+                const waterEntryX = buoy.x;
+                const waterEntryY = getWaterY(waterEntryX) + 1;
+                const dx = waterEntryX - rodTip.x, dy = waterEntryY - rodTip.y;
+                const len = Math.hypot(dx, dy) || 1;
+                const nx = -dy / len, ny = dx / len;
+                const sag = lerp(20, 3, tension);
+                const cx = (rodTip.x + waterEntryX) * .5 + nx * sag;
+                const cy = (rodTip.y + waterEntryY) * .5 + ny * sag;
+
+                ctx.save();
+                ctx.strokeStyle = boatRgba(info, "rgba(42,34,38,.48)", "rgba(224,230,244,.72)");
+                ctx.lineWidth = Math.max(1, boatState.width * .00135);
+                ctx.lineCap = "round";
+                ctx.beginPath();
+                ctx.moveTo(rodTip.x, rodTip.y);
+                ctx.quadraticCurveTo(cx, cy, waterEntryX, waterEntryY);
+                ctx.stroke();
+
+                // Pequeño tramo dentro del agua. Se mueve con las ondas y con la tensión.
+                const subDepth = lerp(18, 30, tension) + Math.sin(time * 2.4) * 2;
+                ctx.globalAlpha = .48 + tension * .22;
+                ctx.beginPath();
+                ctx.moveTo(waterEntryX, waterEntryY);
+                ctx.quadraticCurveTo(
+                    waterEntryX + Math.sin(time * 1.7 + buoy.phase) * 3,
+                    waterEntryY + subDepth * .45,
+                    waterEntryX + Math.sin(time * 1.15 + 1.2) * 4,
+                    waterEntryY + subDepth
+                );
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function drawBuoy(info) {
+                const b = fishing.buoy;
+                ctx.save();
+                const bitePulse = fishing.state === FISH_BITE ? 1 + Math.sin(fishing.progress * Math.PI * 4) * .18 : 1;
+                ctx.strokeStyle = boatRgba(info, "rgba(255,240,240,.18)", "rgba(220,232,255,.18)");
+                ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.ellipse(b.x, getWaterY(b.x) + 2, 10 * bitePulse, 3.5 * bitePulse, 0, 0, TAU); ctx.stroke();
+                ctx.shadowBlur = 12; ctx.shadowColor = boatRgba(info, "rgba(255,125,110,.42)", "rgba(255,190,220,.62)");
+                ctx.fillStyle = boatColor(info, "#e98770", "#ffb7c9");
+                ctx.beginPath(); ctx.ellipse(b.x, b.y - 1.5, 4.5 * bitePulse, 5.5 * bitePulse, 0, 0, TAU); ctx.fill();
+                ctx.fillStyle = "rgba(255,255,255,.85)";
+                ctx.beginPath(); ctx.arc(b.x - 1.2, b.y - 2.5, 1.15, 0, TAU); ctx.fill();
+                ctx.restore();
+            }
+            function renderBoatParticles() {
+                for (const r of ripples) { const a = r.life / r.max; ctx.strokeStyle = `rgba(240,248,255,${a * .34})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(r.x, r.y, r.radius, r.radius * .35, 0, 0, TAU); ctx.stroke(); }
+                for (const p of waterParticles) { const a = p.life / p.max; ctx.fillStyle = `rgba(240,250,255,${a * .7})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.size * a, 0, TAU); ctx.fill(); }
+            }
+            function renderCatchFlash(alpha) {
+                const g = ctx.createRadialGradient(boatState.x + boatState.width * .1, boatState.waterY, 0, boatState.x + boatState.width * .1, boatState.waterY, boatState.width * .18);
+                g.addColorStop(0, `rgba(255,240,220,${alpha * .38})`); g.addColorStop(1, "rgba(255,210,190,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+            }
+            function renderCastFeedback(alpha) {
+                // Feedback muy breve (1 s): confirma visualmente que la acción fue
+                // iniciada por el botón, sin convertirlo en una animación permanente.
+                const g = getFishermanGeometry();
+                const p = transformPoint(g.rodBase.x, g.rodBase.y);
+                const a = clamp(alpha, 0, 1);
+                ctx.save();
+                ctx.globalAlpha = a * .45;
+                ctx.strokeStyle = "rgba(255,244,228,.85)";
+                ctx.lineWidth = 1.2;
+                ctx.beginPath(); ctx.arc(p.x, p.y, 8 + (1 - a) * 14, 0, TAU); ctx.stroke();
+                ctx.restore();
+            }
+
+            /* ── ESCENA ESTRELLAS ── */
+            function renderStarScene() {
+                renderStarSky(); renderGalaxy(); renderStars(false); renderShootingStars();
+                renderConstellationDiscovery(); renderHearts(); renderGeneralVignette(.85);
+            }
+            function renderStarSky() {
+                const g = ctx.createLinearGradient(0, 0, 0, H);
+                g.addColorStop(0, "#02030A"); g.addColorStop(.35, "#05091A"); g.addColorStop(.70, "#0B1028"); g.addColorStop(1, "#16112B");
+                ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+                const halo = ctx.createRadialGradient(W * .50, H * .38, 20, W * .50, H * .38, Math.max(W, H) * .75);
+                halo.addColorStop(0, "rgba(50,45,105,.12)"); halo.addColorStop(.55, "rgba(18,22,62,.04)"); halo.addColorStop(1, "rgba(0,0,0,0)");
+                ctx.fillStyle = halo; ctx.fillRect(0, 0, W, H);
+            }
+            function renderGalaxy() {
+                ctx.save(); ctx.translate(W * .50, H * .43); ctx.rotate(-.28);
+                const bandW = H * .18;
+                const grad = ctx.createLinearGradient(-W * .65, 0, W * .65, 0);
+                grad.addColorStop(0, "rgba(160,140,180,0)"); grad.addColorStop(.18, "rgba(185,165,195,.025)"); grad.addColorStop(.50, "rgba(225,210,220,.09)"); grad.addColorStop(.78, "rgba(180,170,200,.035)"); grad.addColorStop(1, "rgba(150,140,180,0)");
+                ctx.fillStyle = grad; ctx.filter = `blur(${Math.max(14, H * .025)}px)`; ctx.fillRect(-W * .72, -bandW, W * 1.44, bandW * 2); ctx.filter = "none";
+                for (let i = 0; i < 7; i++) {
+                    const y = (i - 3) * bandW * .18;
+                    ctx.strokeStyle = `rgba(215,205,220,${.015 + i * .002})`; ctx.lineWidth = bandW * .10;
+                    ctx.beginPath(); ctx.moveTo(-W * .75, y + Math.sin(i) * 15); ctx.bezierCurveTo(-W * .25, y - 20, W * .15, y + 35, W * .72, y - 10); ctx.stroke();
+                }
+                ctx.restore(); ctx.save();
+                for (const d of galaxyDust) {
+                    const x = d.x * W, y = galaxyBandAt(d.x * W) + Math.sin(d.phase + time * .03) * H * .015;
+                    ctx.save(); ctx.translate(x, y); ctx.rotate(d.rot);
+                    const rg = ctx.createRadialGradient(0, 0, 0, 0, 0, Math.max(W, H) * d.rx);
+                    rg.addColorStop(0, `rgba(0,0,0,${d.alpha})`); rg.addColorStop(1, "rgba(0,0,0,0)");
+                    ctx.fillStyle = rg; ctx.beginPath(); ctx.ellipse(0, 0, Math.max(W, H) * d.rx, Math.max(W, H) * d.ry, 0, 0, TAU); ctx.fill(); ctx.restore();
+                }
+                ctx.restore();
+            }
+            function updateShootingStars(dt) {
+                for (const c of shootingStars) {
+                    c.delay -= dt;
+                    if (c.delay > 0) continue;
+                    c.x += c.vx * dt;
+                    c.y += c.vy * dt;
+                    if (c.x > W + 140 || c.y > H + 100) {
+                        c.x = rand(-.20, .35) * W;
+                        c.y = rand(.06, .42) * H;
+                        c.vx = rand(260, 430);
+                        c.vy = rand(150, 260);
+                        c.length = rand(45, 95);
+                        c.alpha = rand(.35, .72);
+                        c.delay = rand(3.5, 8);
+                    }
+                }
+            }
+
+            function renderShootingStars() {
+                ctx.save();
+                ctx.lineCap = "round";
+                for (const c of shootingStars) {
+                    if (c.delay > 0) continue;
+                    const angle = Math.atan2(c.vy, c.vx);
+                    const speed = Math.hypot(c.vx, c.vy);
+                    const headX = c.x, headY = c.y;
+                    const tailX = headX - Math.cos(angle) * c.length;
+                    const tailY = headY - Math.sin(angle) * c.length;
+                    const pulse = .72 + .28 * Math.sin(time * 2.2 + c.phase);
+                    const g = ctx.createLinearGradient(tailX, tailY, headX, headY);
+                    g.addColorStop(0, "rgba(255,255,255,0)");
+                    g.addColorStop(.72, `rgba(235,241,255,${c.alpha * .28 * pulse})`);
+                    g.addColorStop(1, `rgba(255,255,255,${c.alpha * pulse})`);
+                    ctx.strokeStyle = g;
+                    ctx.lineWidth = c.width;
+                    ctx.beginPath(); ctx.moveTo(tailX, tailY); ctx.lineTo(headX, headY); ctx.stroke();
+                    ctx.fillStyle = `rgba(255,255,255,${c.alpha * pulse})`;
+                    ctx.beginPath(); ctx.arc(headX, headY, c.width * 1.35, 0, TAU); ctx.fill();
+                }
+                ctx.restore();
+            }
+
+            function renderStars(dimOthers) {
+                ctx.save();
+                const all = [...tinyStars, ...mediumStars, ...brightStars, ...heroStars];
+                for (const s of all) {
+                    // Cuando una estrella pasa a formar parte de una frase, su posición
+                    // la controla exclusivamente renderPhraseStars(). Así evitamos que
+                    // el renderer normal intente leer currentX/currentY inexistentes.
+                    if (s._phrase) continue;
+                    let x = s.x, y = s.y, a = s.alpha;
+                    const tw = .86 + .14 * Math.sin(time * s.twinkleSpeed + s.phase);
+                    const flicker = s.flicker
+                        ? (.12 + .88 * (0.5 + 0.5 * Math.sin(time * s.flickerSpeed + s.flickerPhase)))
+                        : 1;
+                    a *= tw * flicker * s.brightness;
+                    if (dimOthers) a *= .45;
+                    if (s._phrase) a *= s._phraseFade || 1;
+                    ctx.globalAlpha = clamp(a, 0, 1); ctx.fillStyle = s.temperature;
+                    ctx.beginPath(); ctx.arc(x, y, s.radius * (s.kind === "hero" ? 1.15 : 1), 0, TAU); ctx.fill();
+                    if (s.flare && a > .25) {
+                        const flarePulse = .72 + .28 * Math.sin(time * (1.2 + s.flickerSpeed * .18) + s.flickerPhase);
+                        const halo = s.radius * (s.kind === "hero" ? 7 : 4.5) * flarePulse;
+                        const rg = ctx.createRadialGradient(x, y, 0, x, y, halo);
+                        rg.addColorStop(0, rgba(s.temperature, .16 * a)); rg.addColorStop(1, rgba(s.temperature, 0));
+                        ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(x, y, halo, 0, TAU); ctx.fill();
+                        ctx.strokeStyle = rgba(s.temperature, .20 * a); ctx.lineWidth = .65;
+                        ctx.beginPath(); ctx.moveTo(x - halo * .65, y); ctx.lineTo(x + halo * .65, y); ctx.moveTo(x, y - halo * .65); ctx.lineTo(x, y + halo * .65); ctx.stroke();
+                    }
+                }
+                ctx.restore();
+            }
+            function renderConstellationDiscovery() {
+                if (scene !== SCENE_STARS) return;
+                let closest = null;
+                for (let ci = 0; ci < constellations.length; ci++) {
+                    const c = constellations[ci];
+                    for (let pi = 0; pi < c.points.length; pi++) {
+                        const p = constellationPoint(c.points[pi]);
+                        const d = Math.hypot(pointer.x - p.x, pointer.y - p.y);
+                        const hitRadius = W < 700 ? 48 : 36;
+                        if (d < hitRadius && (!closest || d < closest.d)) closest = { ci, pi, d, x: p.x, y: p.y, hitRadius };
+                    }
+                }
+                if (closest) {
+                    const alpha = 1 - closest.d / (closest.hitRadius || 36);
+                    ctx.save(); ctx.globalAlpha = .30 + .45 * alpha; ctx.shadowBlur = 16; ctx.shadowColor = "rgba(255,220,245,.85)";
+                    ctx.fillStyle = "#fff6fb"; ctx.beginPath(); ctx.arc(closest.x, closest.y, 4.5 + alpha * 2, 0, TAU); ctx.fill(); ctx.restore();
+                    discoverHint.classList.add("show");
+                } else discoverHint.classList.remove("show");
+            }
+            function constellationPoint(p) { return { x: p[0] * W, y: p[1] * H }; }
+
+            /* ── CONSTELACIÓN ── */
+            function selectConstellation(id) {
+                if (scene !== SCENE_STARS || id < 0) return;
+                constellationState.selected = id; constellationState.zoomProgress = 0;
+                constellationState.formationProgress = 0; constellationState.phraseProgress = 0;
+                constellationState.elapsed = 0; constellationState.phase = "zoom";
+                constellationState.phraseTriggered = false; constellationState.heartsTriggered = false;
+                constellationState.originalPositions = []; constellationState.returnFade = 0; constellationState.returnFading = false;
+                const c = constellations[id];
+                for (const p of c.points) { const q = constellationPoint(p); constellationState.originalPositions.push({ x: q.x, y: q.y }); }
+                scene = SCENE_CONSTELLATION; clearSceneUI(); updateSceneButtons();
+            }
+            function constellationCenter(id) {
+                const c = constellations[id]; let sx = 0, sy = 0;
+                for (const p of c.points) { const q = constellationPoint(p); sx += q.x; sy += q.y; }
+                return { x: sx / c.points.length, y: sy / c.points.length };
+            }
+            function updateConstellationZoom(dt) {
+                if (constellationState.phase !== "zoom") return;
+                constellationState.zoomProgress = clamp(constellationState.zoomProgress + dt / constellationState.zoomDuration, 0, 1);
+                if (constellationState.zoomProgress >= 1) { constellationState.phase = "form"; constellationState.elapsed = 0; }
+            }
+            function updateConstellationFormation(dt) {
+                if (constellationState.phase !== "form") return;
+                constellationState.elapsed += dt; constellationState.formationProgress = clamp(constellationState.elapsed / 3.2, 0, 1);
+                if (constellationState.formationProgress >= 1) { constellationState.phase = "phrase"; constellationState.elapsed = 0; buildPhraseStars(); }
+            }
+            function updatePhraseFormation(dt) {
+                if (constellationState.phase === "phrase") {
+                    constellationState.elapsed += dt; constellationState.phraseProgress = clamp(constellationState.elapsed / 2.5, 0, 1);
+                    updatePhraseStarPositions();
+                    if (constellationState.phraseProgress >= 1) {
+                        constellationState.phase = "silence"; constellationState.elapsed = 0;
+                        if (!constellationState.heartsTriggered) { constellationState.heartsTriggered = true; spawnHeartBurst(W * .5, H * .50, 58); }
+                    }
+                } else if (constellationState.phase === "silence") {
+                    constellationState.elapsed += dt;
+                }
+            }
+            function buildPhraseStars() {
+                const id = constellationState.selected;
+                const text = constellationMessages[id] || constellationMessages[0];
+                const off = document.createElement("canvas");
+                const octx = off.getContext("2d");
+                const mobile = W < 700;
+                const targetCount = mobile ? Math.floor(rand(125, 190)) : Math.floor(rand(210, 340));
+
+                // La frase ocupa una zona segura en el CENTRO de la constelación.
+                // Se calcula a partir del bounding box de cada figura y se mantiene
+                // deliberadamente más pequeña para que no choque con sus estrellas.
+                const c = constellations[id];
+                const xs = c.points.map(p => p[0]);
+                const ys = c.points.map(p => p[1]);
+                const cMinX = Math.min(...xs), cMaxX = Math.max(...xs);
+                const cMinY = Math.min(...ys), cMaxY = Math.max(...ys);
+                const cWidth = (cMaxX - cMinX) * W;
+                const cHeight = (cMaxY - cMinY) * H;
+
+                // La constelación se presenta con zoom 1.75.
+                // Reservamos aproximadamente el 40% del ancho y 34% del alto
+                // para la frase, dejando margen suficiente alrededor de los puntos.
+                const zoomedWidth = cWidth * 1.75;
+                const zoomedHeight = cHeight * 1.75;
+                const phraseWidth = zoomedWidth * (mobile ? .40 : .43);
+                const phraseHeight = zoomedHeight * (mobile ? .34 : .38);
+                const fontByWidth = phraseWidth / Math.max(text.length * .64, 1);
+                const fontByHeight = phraseHeight * .68;
+                const fontSize = Math.max(16, Math.min(fontByWidth, fontByHeight, mobile ? 27 : 38));
+
+                off.width = Math.max(180, Math.floor(phraseWidth * 1.18));
+                off.height = Math.max(64, Math.floor(phraseHeight * 1.15));
+
+                octx.clearRect(0, 0, off.width, off.height);
+                octx.fillStyle = "#fff";
+                octx.textAlign = "center";
+                octx.textBaseline = "middle";
+                octx.font = `700 ${fontSize}px Georgia, serif`;
+                octx.fillText(text, off.width / 2, off.height / 2);
+
+                const data = octx.getImageData(0, 0, off.width, off.height).data;
+                const candidates = [];
+                const step = Math.max(2, Math.floor(Math.sqrt((off.width * off.height) / (targetCount * 6))));
+
+                for (let y = 0; y < off.height; y += step) {
+                    for (let x = 0; x < off.width; x += step) {
+                        if (data[(y * off.width + x) * 4 + 3] > 135) {
+                            candidates.push({ x, y });
+                        }
+                    }
+                }
+
+                for (let i = candidates.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+                }
+
+                const chosen = candidates.slice(0, targetCount);
+                phraseStars = [];
+
+                for (const s of skyStars) {
+                    s._phrase = false;
+                    s._phraseFade = 1;
+                    s._phraseAlpha = 1;
+                }
+
+                // La frase se dibuja fuera de la transformación de zoom.
+                // Por eso su centro visual es exactamente el centro de la pantalla
+                // donde termina la constelación ampliada.
+                const visualCenter = { x: W * .5, y: H * .42 };
+
+                for (let i = 0; i < chosen.length; i++) {
+                    const q = chosen[i];
+                    const targetX = visualCenter.x - off.width * .5 + q.x;
+                    const targetY = visualCenter.y - off.height * .5 + q.y;
+                    const source = skyStars[(i * 13 + id * 97) % skyStars.length] || skyStars[i % skyStars.length];
+
+                    phraseStars.push({
+                        source,
+                        startX: source.originalX,
+                        startY: source.originalY,
+                        targetX,
+                        targetY,
+                        currentX: source.originalX,
+                        currentY: source.originalY,
+                        progress: 0,
+                        arcOffset: rand(-12, 12),
+                        arcPhase: rand(0, TAU),
+                        size: rand(1.05, 2.05),
+                        delay: (i / Math.max(1, chosen.length)) * .48 + rand(0, .22),
+                        alpha: 1
+                    });
+
+                    source._phrase = true;
+                    source._phraseFade = 1;
+                    source._phraseAlpha = .95;
+                }
+
+                accessiblePhrase.textContent = text;
+            }
+
+            function updatePhraseStarPositions() {
+                const p = constellationState.phraseProgress;
+                for (const s of phraseStars) {
+                    const local = clamp((p - s.delay * .55) / (1 - s.delay * .55 + .001), 0, 1);
+                    const e = easeInOutCubic(local);
+                    const dx = s.targetX - s.startX, dy = s.targetY - s.startY;
+                    const arc = Math.sin(local * Math.PI) * s.arcOffset;
+                    const len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
+                    s.currentX = lerp(s.startX, s.targetX, e) + nx * arc;
+                    s.currentY = lerp(s.startY, s.targetY, e) + ny * arc;
+                    s.progress = local; s.alpha = local;
+                    s.source._phraseFade = 1; s.source._phraseAlpha = .95;
+                }
+            }
+            function rebuildPhraseTargets() {
+                if (constellationState.phase === "phrase" || constellationState.phase === "silence") buildPhraseStars();
+            }
+
+            function renderConstellationScene() {
+                renderStarSky(); renderGalaxy();
+
+                // Fade de retorno: cubre la transición constelación → cielo
+                if (constellationState.returnFading) {
+                    const fadeA = easeInOutCubic(constellationState.returnFade);
+                    ctx.fillStyle = `rgba(1,2,10,${fadeA * .95})`; ctx.fillRect(0, 0, W, H);
+                    if (constellationState.returnFade >= 1) {
+                        for (const s of phraseStars) { s.source._phrase = false; s.source._phraseAlpha = 1; s.source._phraseFade = 1; }
+                        phraseStars = []; accessiblePhrase.textContent = "";
+                        constellationState.phase = "idle"; constellationState.selected = -1;
+                        constellationState.returnFading = false; constellationState.returnFade = 0;
+                        heartParticles = []; scene = SCENE_STARS; updateSceneButtons();
+                    }
+                    return;
+                }
+
+                const selected = constellationState.selected;
+                const center = constellationCenter(selected);
+                const zoom = easeInOutCubic(constellationState.zoomProgress);
+                const scale = lerp(1, 1.75, zoom);
+                ctx.save(); ctx.translate(W * .5, H * .42); ctx.scale(scale, scale); ctx.translate(-center.x, -center.y);
+                renderStars(constellationState.phase !== "idle"); drawSelectedConstellation(selected);
+                ctx.restore();
+                if (constellationState.phase !== "phrase" && constellationState.phase !== "silence" && constellationState.phase !== "returning") renderShootingStars();
+                if (constellationState.phase === "phrase" || constellationState.phase === "silence") renderPhraseStars();
+                renderHearts(); renderGeneralVignette(.92);
+            }
+
+            function drawSelectedConstellation(id) {
+                if (id < 0) return;
+                const c = constellations[id];
+                const progress = constellationState.formationProgress;
+                const totalSegments = c.points.length - 1;
+                const style = c.style || {};
+                const pulse = .5 + .5 * Math.sin(time * 2.0 + id * 1.7);
+
+                // Cuando empieza a formarse la frase, la constelación baja ligeramente
+                // su intensidad para que ninguna estrella o línea compita visualmente
+                // con las letras.
+                const phrasePhase = constellationState.phase === "phrase" || constellationState.phase === "silence";
+                const constellationAlpha = phrasePhase ? .34 : 1;
+
+                ctx.save();
+
+                for (let i = 0; i < c.points.length; i++) {
+                    const p = constellationPoint(c.points[i]);
+                    const visible = smoothstep((i * .12), Math.min(1, .25 + i * .12), progress);
+                    const sel = i === c.points.length - 1 ? 1 : visible;
+                    const baseSize = 2.4 * (style.pointSize || 1);
+
+                    ctx.globalAlpha = constellationAlpha * (.72 + .28 * sel);
+                    ctx.shadowBlur = (10 + sel * 9 + pulse * 3) * (phrasePhase ? .55 : 1);
+                    ctx.shadowColor = `rgba(${style.glowColor || "255,220,245"},${.55 + .35 * sel})`;
+                    ctx.fillStyle = `rgba(${style.pointColor || "255,248,255"},1)`;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, baseSize + sel * 1.8, 0, TAU);
+                    ctx.fill();
+                }
+
+                ctx.shadowBlur = 0;
+
+                for (let i = 0; i < totalSegments; i++) {
+                    const ss = i / totalSegments;
+                    const se = (i + 1) / totalSegments;
+                    const sp = clamp((progress - ss) / (se - ss), 0, 1);
+                    if (sp <= 0) continue;
+
+                    const a = constellationPoint(c.points[i]);
+                    const b = constellationPoint(c.points[i + 1]);
+                    const e = easeOutCubic(sp);
+                    const bx = lerp(a.x, b.x, e);
+                    const by = lerp(a.y, b.y, e);
+
+                    ctx.globalAlpha = constellationAlpha;
+                    ctx.strokeStyle = `rgba(${style.lineColor || "255,198,228"},${.22 + .48 * e})`;
+                    ctx.lineWidth = (1.2 + e * .35) * (style.lineWidth || 1);
+                    ctx.beginPath();
+                    ctx.moveTo(a.x, a.y);
+                    ctx.lineTo(bx, by);
+                    ctx.stroke();
+                }
+
+                ctx.restore();
+            }
+
+            function renderPhraseStars() {
+                if (!phraseStars.length) return;
+
+                ctx.save();
+                const glow = smoothstep(.15, .95, constellationState.phraseProgress);
+                const pulse = .5 + .5 * Math.sin(time * 2.4);
+
+                for (const s of phraseStars) {
+                    const a = (.72 + .28 * s.progress) * (s.alpha || 1);
+                    const twinkle = .88 + .12 * Math.sin(time * 3.0 + s.arcPhase);
+                    const size = s.size * (1 + glow * .12 + pulse * .04);
+
+                    // Núcleo definido + halo suave: hace que cada punto de las letras
+                    // se lea como una estrella y no como un píxel perdido.
+                    ctx.globalAlpha = a * twinkle;
+                    ctx.fillStyle = "#fffafd";
+                    ctx.shadowBlur = 3 + glow * 7;
+                    ctx.shadowColor = "rgba(255,220,245,.95)";
+                    ctx.beginPath();
+                    ctx.arc(s.currentX, s.currentY, size, 0, TAU);
+                    ctx.fill();
+
+                    if (glow > .35) {
+                        ctx.globalAlpha = a * .22;
+                        ctx.beginPath();
+                        ctx.arc(s.currentX, s.currentY, size * 2.4, 0, TAU);
+                        ctx.fill();
+                    }
+                }
+
+                ctx.restore();
+
+                if (constellationState.phase === "silence") {
+                    const p = clamp(constellationState.elapsed / 1.0, 0, 1);
+                    const alpha = 1 - p;
+                    const g = ctx.createRadialGradient(
+                        W * .5, H * .50, 0,
+                        W * .5, H * .50, Math.min(W, H) * .25
+                    );
+                    g.addColorStop(0, `rgba(255,238,248,${.10 * alpha})`);
+                    g.addColorStop(1, "rgba(255,238,248,0)");
+                    ctx.fillStyle = g;
+                    ctx.fillRect(0, 0, W, H);
+                }
+            }
+
+            /* ── CORAZONES ── */
+            function spawnHeartBurst(x, y, amount = 60) {
+                amount = clamp(Math.round(amount), 1, 80);
+                for (let i = 0; i < amount; i++) {
+                    const a = Math.random() * TAU, speed = rand(12, 52);
+                    heartParticles.push({ x: x + rand(-8, 8), y: y + rand(-6, 6), previousX: x, previousY: y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed - rand(8, 35), life: rand(1.1, 2.8), max: 0, size: rand(2.5, 6), rotation: rand(-.5, .5), rotationSpeed: rand(-.8, .8), alpha: rand(.55, 1), comet: Math.random() < .25 });
+                }
+                for (const p of heartParticles) if (!p.max) p.max = p.life;
+                if (heartParticles.length > 180) heartParticles.splice(0, heartParticles.length - 180);
+            }
+            function updateHeartParticles(dt) {
+                for (let i = heartParticles.length - 1; i >= 0; i--) {
+                    const p = heartParticles[i];
+                    p.previousX = p.x; p.previousY = p.y; p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 8 * dt; p.rotation += p.rotationSpeed * dt; p.vx *= Math.pow(.985, dt * 60);
+                    if (p.life <= 0) heartParticles.splice(i, 1);
+                }
+            }
+            function drawHeart(x, y, size, rotation, alpha) {
+                ctx.save(); ctx.translate(x, y); ctx.rotate(rotation); ctx.globalAlpha = alpha; ctx.fillStyle = "#ff9fc5";
+                ctx.beginPath(); ctx.moveTo(0, size * .85); ctx.bezierCurveTo(-size * 1.15, size * .05, -size * .85, -size * .75, 0, -size * .32); ctx.bezierCurveTo(size * .85, -size * .75, size * 1.15, size * .05, 0, size * .85); ctx.fill(); ctx.restore();
+            }
+            function renderHearts() {
+                for (const p of heartParticles) {
+                    const a = clamp(p.life / p.max, 0, 1) * p.alpha;
+                    if (p.comet) { drawHeart(p.previousX, p.previousY, p.size * .75, p.rotation, a * .25); drawHeart(p.previousX - p.vx * .025, p.previousY - p.vy * .025, p.size * .55, p.rotation, a * .12); }
+                    drawHeart(p.x, p.y, p.size, p.rotation, a);
+                }
+            }
+
+            /* ── TRANSICIÓN DE ESCENA ── */
+            function beginSceneTransition(to) {
+                if (sceneTransition.active) return;
+                hideMemoryCard();
+                sceneTransition.active = true; sceneTransition.from = scene; sceneTransition.to = to; sceneTransition.progress = 0; sceneTransition.direction = 1;
+                updateSceneButtons();
+            }
+            function updateSceneTransition(dt) {
+                if (!sceneTransition.active) return;
+                sceneTransition.progress += dt / sceneTransition.duration;
+                if (sceneTransition.progress >= 1) {
+                    sceneTransition.active = false; scene = sceneTransition.to;
+                    clearSceneUI(); updateSceneButtons();
+                }
+            }
+            function renderSceneTransition() {
+                if (!sceneTransition.active) return;
+                const p = sceneTransition.progress;
+                const alpha = p < .5 ? easeInOutCubic(p * 2) : easeInOutCubic((1 - p) * 2);
+                ctx.fillStyle = `rgba(1,2,10,${alpha * .92})`; ctx.fillRect(0, 0, W, H);
+            }
+            function renderGeneralVignette(amount) {
+                const g = ctx.createRadialGradient(W * .5, H * .42, Math.min(W, H) * .22, W * .5, H * .5, Math.max(W, H) * .82);
+                g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, `rgba(0,0,8,${amount * .52})`);
+                ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+            }
+
+            /* ── RETORNO DE CONSTELACIÓN ── */
+            function beginConstellationReturn() {
+                if (constellationState.returnFading || constellationState.phase === "returning") return;
+                constellationState.phase = "returning"; constellationState.returnProgress = 0; constellationState.elapsed = 0;
+                for (const s of phraseStars) { s.startX = s.currentX; s.startY = s.currentY; }
+                updateSceneButtons();
+            }
+            function updateReturn(dt) {
+                if (constellationState.phase !== "returning") return;
+                constellationState.returnProgress = clamp(constellationState.returnProgress + dt / constellationState.returnDuration, 0, 1);
+                const e = easeInOutCubic(constellationState.returnProgress);
+                for (const s of phraseStars) { s.currentX = lerp(s.startX, s.source.originalX, e); s.currentY = lerp(s.startY, s.source.originalY, e); s.source._phraseAlpha = 1 - e; }
+                if (constellationState.returnProgress >= 1) { constellationState.returnFading = true; constellationState.returnFade = 0; constellationState.phase = "fadingOut"; updateSceneButtons(); }
+            }
+            function updateReturnFade(dt) {
+                if (!constellationState.returnFading) return;
+                constellationState.returnFade = clamp(constellationState.returnFade + dt / .7, 0, 1);
+            }
+
+            /* ── UPDATE / RENDER ── */
+
+            function updateStarOrientationUI() {
+                const mobile = Math.min(innerWidth, innerHeight) <= 700;
+                const portrait = innerHeight > innerWidth;
+                const inStarExperience = scene === SCENE_STARS || scene === SCENE_CONSTELLATION;
+                document.body.classList.toggle("star-scene-portrait", mobile && portrait && inStarExperience);
+                document.body.classList.toggle("star-scene-landscape", mobile && !portrait && inStarExperience);
+                if (starPortraitLock) {
+                    const show = mobile && portrait && inStarExperience;
+                    starPortraitLock.classList.toggle("show", show);
+                    starPortraitLock.setAttribute("aria-hidden", show ? "false" : "true");
+                }
+            }
+            async function requestLandscapeOrientation() {
+                try {
+                    if (screen.orientation && screen.orientation.lock && Math.min(innerWidth, innerHeight) <= 700) {
+                        await screen.orientation.lock("landscape");
+                    }
+                } catch (_) { /* Algunos navegadores no permiten bloquear orientación desde una web. */ }
+                updateStarOrientationUI();
+            }
+
+            function update(dt) {
+                time += dt;
+                updateStarOrientationUI();
+                updateDayNight(dt);
+                if (scene === SCENE_BOAT) { updateBoat(dt); updateFisherman(dt); updateFishing(dt); updateBoatParticles(dt); }
+                if (scene === SCENE_STARS) { if (starsBuiltForW !== W || starsBuiltForH !== H) buildStarScene(); updateConstellationInteraction(dt); updateShootingStars(dt); }
+                if (scene === SCENE_CONSTELLATION) { updateConstellationZoom(dt); updateConstellationFormation(dt); updatePhraseFormation(dt); updateReturn(dt); updateReturnFade(dt); updateShootingStars(dt); }
+                updateHeartParticles(dt); updateSceneTransition(dt); updateClouds(dt); updateSceneButtons();
+            }
+            function render() {
+                ctx.clearRect(0, 0, W, H);
+                if (scene === SCENE_BOAT) renderBoatScene();
+                else if (scene === SCENE_STARS) renderStarScene();
+                else if (scene === SCENE_CONSTELLATION) renderConstellationScene();
+                renderSceneTransition();
+            }
+            function loop(now) {
+                const dt = Math.min((now - last) / 1000, .04); last = now;
+                update(dt); render(); requestAnimationFrame(loop);
+            }
+
+            /* ── INTERACCIÓN CONSTELACIONES ── */
+            function updateConstellationInteraction(dt) {
+                if (scene !== SCENE_STARS) return;
+                let closest = Infinity;
+                for (const c of constellations) for (const p of c.points) { const q = constellationPoint(p); closest = Math.min(closest, Math.hypot(pointer.x - q.x, pointer.y - q.y)); }
+                pointer.starHoverGlow = expLerp(pointer.starHoverGlow || 0, closest < 42 ? 1 : 0, 8, dt);
+            }
+            function hitConstellation(x, y) {
+                let best = -1, bestD = Infinity;
+                const hitRadius = W < 700 ? 48 : 34;
+                for (let ci = 0; ci < constellations.length; ci++) for (const p of constellations[ci].points) { const q = constellationPoint(p); const d = Math.hypot(x - q.x, y - q.y); if (d < hitRadius && d < bestD) { best = ci; bestD = d; } }
+                return best;
+            }
+
+            /* ── LISTENERS (registrados una sola vez) ── */
+            fishBtn.addEventListener("click", () => {
+                if (scene === SCENE_BOAT && !sceneTransition.active && fishing.state === FISH_IDLE) beginFishing();
+            });
+            starsBtn.addEventListener("click", () => { if (scene === SCENE_BOAT && !sceneTransition.active) { beginSceneTransition(SCENE_STARS); requestLandscapeOrientation(); } });
+            backBtn.addEventListener("click", () => {
+                if (scene === SCENE_CONSTELLATION) beginConstellationReturn();
+                else if (scene === SCENE_STARS && !sceneTransition.active) beginSceneTransition(SCENE_BOAT);
+            });
+            canvas.addEventListener("pointermove", e => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = true; });
+            canvas.addEventListener("pointerdown", e => {
+                pointer.down = true; pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = true;
+                if (scene === SCENE_BOAT && !sceneTransition.active) {
+                    // En barco, tocar el lienzo no inicia la pesca: la acción está
+                    // reservada exclusivamente al botón "Pescar".
+                } else if (scene === SCENE_STARS && !sceneTransition.active) {
+                    const hit = hitConstellation(pointer.x, pointer.y);
+                    if (hit >= 0) selectConstellation(hit);
+                }
+            });
+            addEventListener("pointerup", () => pointer.down = false);
+            addEventListener("pointercancel", () => pointer.down = false);
+            addEventListener("keydown", e => {
+                if (e.key !== "Escape") return;
+                if (scene === SCENE_CONSTELLATION) beginConstellationReturn();
+                else if (scene === SCENE_STARS && !sceneTransition.active) beginSceneTransition(SCENE_BOAT);
+            });
+
+            /* ── INICIO ── */
+            resize();
+            setFishingState(FISH_IDLE);
+            setTimeout(() => loading.classList.add("hide"), 700);
+            requestAnimationFrame(loop);
+
+        })();
+    </script>
+</body>
+
+</html>

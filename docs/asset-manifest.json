@@ -1,0 +1,607 @@
+{
+  "pack": "Dayanna 3D Starter Models",
+  "version": "1.0.0",
+  "model_count": 30,
+  "models": [
+    {
+      "file": "books_stack.glb",
+      "name": "Books Stack",
+      "format": "glTF Binary (.glb)",
+      "unit": "meters (approximate)",
+      "axis": "Y-up",
+      "bounds_m": [
+        [
+          -0.235,
+          0.002,
+          -0.145
+        ],
+        [
+          0.192,
+          0.278,
+          0.145
+        ]
+      ],
+      "geometry_count": 6
+    },
+    {
+      "file": "bookshelf.glb",
+      "name": "Bookshelf",
+      "format": "glTF Binary (.glb)",
+      "unit": "meters (approximate)",
+      "axis": "Y-up",
+      "bounds_m": [
+        [
+          -0.69,
+          0.0,
+          -0.23
+        ],
+        [
+          0.69,
+          1.65,
+          0.23
+        ]
+      ],
+      "geometry_count": 27
+    },
+    {
+      "file": "celestial_globe.glb",
+      "name": "Celestial Globe",
+      "format": "glTF Binary (.glb)",
+      "unit": "meters (approximate)",
+      "axis": "Y-up",
+      "bounds_m": [
+        [
+          -0.43,
+          -0.0,
+          -0.43
+        ],
+        [
+          0.43,
+          0.97,
+          0.43
+        ]
+      ],
+      "geometry_count": 5
+    },
+    {
+      "file": "decorative_doorway.glb",
+      "name": "Decorative Doorway",
+      "format": "glTF Binary (.glb)",
+      "unit": "meters (approximate)",
+      "axis": "Y-up",
+      "bounds_m": [
+        [
+          -0.81,
+          -0.005,
+          -0.16
+        ],
+        [
+          0.81,
+          2.645,
+          0.11
+        ]
+      ],
+      "geometry_count": 5
+    },
+    {
+      "file": "double_bed.glb",
+      "name": "Double Bed",
+      "format": "glTF Binary (.glb)",
+      "unit": "meters (approximate)",
+      "axis": "Y-up",
+      "bounds_m": [
+        [
+          -1.075,
+          0.0,
+          -1.35
+        ],
+        [
+          1.075,
+          1.345,
+          1.275
+        ]
+      ],
+      "geometry_count": 10
+    },
+    {
+      "file": "garden_bench.glb",
+      "name": "Garden Bench",
+      "format": "glTF Binary (.glb)",
+      "unit": "meters (approximate)",
+      "axis": "Y-up",
+      "bounds_m": [
+        [
+          -0.775,
+          -0.01,
+          -0.27
+        ],
+        [
+          0.775,
+          1.02,
+          0.21
+        ]
+      ],
+      "geometry_count": 8
+    },
+    {
+      "file": "garden_tree.glb",
+      "name": "Garden Tree",
+      "format": "glTF Binary (.glb)",
+      "unit": "meters (approximate)",
+      "axis": "Y-up",
+      "bounds_m": [
+        [
+          -1.03,
+          -0.005,
+          -0.78
+        ],
+        [
+          1.01,
+          3.11,
+          0.78
+        ]
+      ],
+      "geometry_count": 5
+    },
+    {
+      "file": "memory_boat.glb",
+      "name": "Memory Boat",
+      "format": "glTF Binary (.glb)",
+      "unit": "meters (approximate)",
+      "axis": "Y-up",
+      "bounds_m": [
+        [
+          -0.58,
+          0.045,
+          -0.25
+        ],
+        [
+          0.58,
+          1.445,
+          0.62
+        ]
+      ],
+      "geometry_count": 5
+    },
+    {
+      "file": "memory_chest.glb",
+      "name": "Memory Chest",
+      "format": "glTF Binary (.glb)",
+      "unit": "meters (approximate)",
+      "axis": "Y-up",
+      "bounds_m": [
+        [
+          -0.5,
+          0.02,
+          -0.325
+        ],
+        [
+          0.5,
+          0.777,
+          0.347
+        ]
+      ],
+      "geometry_count": 4
+    },
+    {
+      "file": "memory_key.glb",
+      "name": "Memory Key",
+      "format": "glTF Binary (.glb)",
+      "unit": "meters (approximate)",
+      "axis": "Y-up",
+      "bounds_m": [
+        [
+          -0.13,
+          -0.51,
+          -0.12
+        ],
+        [
+          0.15,
+          0.045,
+          0.12
+        ]
+      ],
+      "geometry_count": 4
+    },
+    {
+      "file": "open_book.glb",
+      "name": "Open Book",
+      "format": "glTF Binary (.glb)",
+      "unit": "meters (approximate)",
+      "axis": "Y-up",
+      "bounds_m": [
+        [
+          -0.56,
+          0.013,
+          -0.21
+        ],
+        [
+          0.56,
+          0.068,
+          0.21
+        ]
+      ],
+      "geometry_count": 5
+    },
+    {
+      "file": "photo_album.glb",
+      "name": "Photo Album",
+      "format": "glTF Binary (.glb)",
+      "unit": "meters (approximate)",
+      "axis": "Y-up",
+      "bounds_m": [
+        [
+          -0.36,
+          0.0,
+          -0.47
+        ],
+        [
+          0.37,
+          0.18,
+          0.47
+        ]
+      ],
+      "geometry_count": 4
+    },
+    {
+      "file": "photo_frame.glb",
+      "name": "Photo Frame",
+      "format": "glTF Binary (.glb)",
+      "unit": "meters (approximate)",
+      "axis": "Y-up",
+      "bounds_m": [
+        [
+          -0.465,
+          -0.02,
+          -0.027
+        ],
+        [
+          0.465,
+          0.765,
+          0.13
+        ]
+      ],
+      "geometry_count": 7
+    },
+    {
+      "file": "potted_plant.glb",
+      "name": "Potted Plant",
+      "format": "glTF Binary (.glb)",
+      "unit": "meters (approximate)",
+      "axis": "Y-up",
+      "bounds_m": [
+        [
+          -0.4,
+          -0.0,
+          -0.287
+        ],
+        [
+          0.418,
+          1.23,
+          0.287
+        ]
+      ],
+      "geometry_count": 11
+    },
+    {
+      "file": "reading_chair.glb",
+      "name": "Reading Chair",
+      "format": "glTF Binary (.glb)",
+      "unit": "meters (approximate)",
+      "axis": "Y-up",
+      "bounds_m": [
+        [
+          -0.31,
+          0.0,
+          -0.29
+        ],
+        [
+          0.31,
+          1.27,
+          0.29
+        ]
+      ],
+      "geometry_count": 6
+    },
+    {
+      "file": "red_flower.glb",
+      "name": "Red Flower",
+      "format": "glTF Binary (.glb)",
+      "unit": "meters (approximate)",
+      "axis": "Y-up",
+      "bounds_m": [
+        [
+          -0.324,
+          0.005,
+          -0.336
+        ],
+        [
+          0.34,
+          0.99,
+          0.336
+        ]
+      ],
+      "geometry_count": 11
+    },
+    {
+      "file": "table_lamp.glb",
+      "name": "Table Lamp",
+      "format": "glTF Binary (.glb)",
+      "unit": "meters (approximate)",
+      "axis": "Y-up",
+      "bounds_m": [
+        [
+          -0.25,
+          -0.0,
+          -0.25
+        ],
+        [
+          0.25,
+          0.68,
+          0.25
+        ]
+      ],
+      "geometry_count": 4
+    },
+    {
+      "file": "telescope.glb",
+      "name": "Telescope",
+      "format": "glTF Binary (.glb)",
+      "unit": "meters (approximate)",
+      "axis": "Y-up",
+      "bounds_m": [
+        [
+          -0.362,
+          0.008,
+          -0.431
+        ],
+        [
+          0.587,
+          1.764,
+          0.431
+        ]
+      ],
+      "geometry_count": 6
+    },
+    {
+      "file": "vintage_radio.glb",
+      "name": "Vintage Radio",
+      "format": "glTF Binary (.glb)",
+      "unit": "meters (approximate)",
+      "axis": "Y-up",
+      "bounds_m": [
+        [
+          -0.29,
+          0.03,
+          -0.11
+        ],
+        [
+          0.29,
+          0.4,
+          0.195
+        ]
+      ],
+      "geometry_count": 4
+    },
+    {
+      "file": "writing_desk.glb",
+      "name": "Writing Desk",
+      "format": "glTF Binary (.glb)",
+      "unit": "meters (approximate)",
+      "axis": "Y-up",
+      "bounds_m": [
+        [
+          -0.775,
+          0.0,
+          -0.36
+        ],
+        [
+          0.775,
+          0.95,
+          0.36
+        ]
+      ],
+      "geometry_count": 9
+    },
+    {
+      "file": "garden_arch.glb",
+      "name": "Garden Arch",
+      "format": "glTF Binary (.glb)",
+      "unit": "meters (approximate)",
+      "axis": "Y-up",
+      "bounds_m": [
+        [
+          -1.125,
+          0.0,
+          -0.11
+        ],
+        [
+          1.125,
+          2.54,
+          0.11
+        ]
+      ],
+      "geometry_count": 6
+    },
+    {
+      "file": "garden_lantern.glb",
+      "name": "Garden Lantern",
+      "format": "glTF Binary (.glb)",
+      "unit": "meters (approximate)",
+      "axis": "Y-up",
+      "bounds_m": [
+        [
+          -0.23,
+          0.0,
+          -0.23
+        ],
+        [
+          0.23,
+          1.17,
+          0.23
+        ]
+      ],
+      "geometry_count": 5
+    },
+    {
+      "file": "moon_sculpture.glb",
+      "name": "Moon Sculpture",
+      "format": "glTF Binary (.glb)",
+      "unit": "meters (approximate)",
+      "axis": "Y-up",
+      "bounds_m": [
+        [
+          -0.48,
+          -0.025,
+          -0.48
+        ],
+        [
+          0.62,
+          1.28,
+          0.48
+        ]
+      ],
+      "geometry_count": 4
+    },
+    {
+      "file": "garden_fountain.glb",
+      "name": "Garden Fountain",
+      "format": "glTF Binary (.glb)",
+      "unit": "meters (approximate)",
+      "axis": "Y-up",
+      "bounds_m": [
+        [
+          -0.86,
+          0.01,
+          -0.86
+        ],
+        [
+          0.86,
+          1.27,
+          0.86
+        ]
+      ],
+      "geometry_count": 5
+    },
+    {
+      "file": "photo_stand.glb",
+      "name": "Photo Stand",
+      "format": "glTF Binary (.glb)",
+      "unit": "meters (approximate)",
+      "axis": "Y-up",
+      "bounds_m": [
+        [
+          -0.42,
+          -0.2,
+          -0.08
+        ],
+        [
+          0.42,
+          0.925,
+          0.055
+        ]
+      ],
+      "geometry_count": 7
+    },
+    {
+      "file": "nightstand.glb",
+      "name": "Nightstand",
+      "format": "glTF Binary (.glb)",
+      "unit": "meters (approximate)",
+      "axis": "Y-up",
+      "bounds_m": [
+        [
+          -0.39,
+          0.0,
+          -0.29
+        ],
+        [
+          0.39,
+          0.93,
+          0.3125
+        ]
+      ],
+      "geometry_count": 8
+    },
+    {
+      "file": "wall_clock.glb",
+      "name": "Wall Clock",
+      "format": "glTF Binary (.glb)",
+      "unit": "meters (approximate)",
+      "axis": "Y-up",
+      "bounds_m": [
+        [
+          -0.52,
+          0.87,
+          -0.52
+        ],
+        [
+          0.52,
+          1.17,
+          0.52
+        ]
+      ],
+      "geometry_count": 5
+    },
+    {
+      "file": "window_frame.glb",
+      "name": "Window Frame",
+      "format": "glTF Binary (.glb)",
+      "unit": "meters (approximate)",
+      "axis": "Y-up",
+      "bounds_m": [
+        [
+          -0.9,
+          0.49,
+          -0.07
+        ],
+        [
+          0.9,
+          1.86,
+          0.09
+        ]
+      ],
+      "geometry_count": 7
+    },
+    {
+      "file": "decorative_vase.glb",
+      "name": "Decorative Vase",
+      "format": "glTF Binary (.glb)",
+      "unit": "meters (approximate)",
+      "axis": "Y-up",
+      "bounds_m": [
+        [
+          -0.34,
+          -0.0,
+          -0.34
+        ],
+        [
+          0.34,
+          0.94,
+          0.34
+        ]
+      ],
+      "geometry_count": 4
+    },
+    {
+      "file": "flower_cluster.glb",
+      "name": "Flower Cluster",
+      "format": "glTF Binary (.glb)",
+      "unit": "meters (approximate)",
+      "axis": "Y-up",
+      "bounds_m": [
+        [
+          -0.6434,
+          0.0,
+          -0.3112
+        ],
+        [
+          0.608,
+          0.99,
+          0.21
+        ]
+      ],
+      "geometry_count": 21
+    }
+  ]
+}

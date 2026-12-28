@@ -1,189 +1,123 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-
-<head>
-    <meta charset="UTF-8">
-
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-
-    <meta name="description" content="Experiencia interactiva entre naturaleza, memoria y fotografía.">
-
-    <title>La más linda</title>
-
-    <link rel="stylesheet" href="css/style.css">
-</head>
-
-<body>
-
-    <!-- =========================================================
-         PRE-INTRO (LA CAJITA)
-    ========================================================== -->
-    <main id="pre-intro" class="pre-intro">
-        <div class="pre-intro-box">
-            <p class="pre-intro-message">
-                Quiero compartirte un recuerdo, quiero hacerte saber de que eres muy especial y importante para mi. Agradezco a Dios de tenerte en mi vida y aprender de ti ❤️🩹.
-            </p>
-            <button id="preIntroButton" class="pre-intro-button" type="button">Ir al recuerdo</button>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#17130f" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="La Casa" />
+    <link rel="icon" type="image/svg+xml" href="icons/dayanna-monogram.svg" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/src/styles/base.css" />
+    <link rel="stylesheet" href="/src/styles/hud.css" />
+    <title>La casa de los recuerdos de Dayanna</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="world" aria-label="Casa 3D explorable"></canvas>
+      <div id="loading" class="loading">
+        <div class="loading-mark">A</div>
+        <p id="loadingText">Preparando la casa...</p>
+        <div class="loading-track"><div id="loadingBar"></div></div>
+        <button id="retryLoading" type="button" hidden>Reintentar</button>
+      </div>
+      <div id="intro" class="intro">
+        <div class="intro-card">
+          <p class="eyebrow">Un lugar para volver</p>
+          <h1>La casa de los recuerdos</h1>
+          <p>Dayanna Aracely Ortiz Taday</p>
+          <button id="enterHouse" type="button">Entrar</button>
         </div>
-    </main>
-
-    <!-- =========================================================
-         PANTALLA DE ENTRADA
-    ========================================================== -->
-    <main id="intro" class="intro hidden">
-
-        <div class="intro-glow"></div>
-
-        <section class="door-scene" aria-label="Pantalla de entrada">
-
-            <div class="door-frame">
-
-                <div class="door">
-
-                    <div class="door-light"></div>
-
-                    <div class="door-panel door-panel-top"></div>
-
-                    <div class="door-panel door-panel-bottom"></div>
-
-                    <div class="door-handle"></div>
-
-                    <div class="door-title">
-                        <span>ENTRA</span>
-                        <small>abre la puerta</small>
-                    </div>
-
-                </div>
-
-            </div>
-
-        </section>
-
-        <!-- Botón fuera del door-scene para evitar conflictos de z-index -->
-        <button id="enterButton" class="enter-button" type="button" aria-label="Entrar">
-            ENTRA
-        </button>
-
-    </main>
-
-
-    <!-- =========================================================
-         ESCENA PRINCIPAL
-    ========================================================== -->
-    <main id="experience" class="experience" aria-hidden="true">
-
-        <!-- BARRAS CINEMATOGRÁFICAS -->
-        <div class="cinematic-bar top"></div>
-        <div class="cinematic-bar bottom"></div>
-
-        <div class="scene-vignette"></div>
-
-        <div id="scene" class="scene" aria-label="Escena de naturaleza">
-
-            <!-- CAPA 1 -->
-            <div class="layer layer-sky" data-depth="0">
-                <img src="img/capa-1-cielo.png" alt="" draggable="false">
-            </div>
-
-
-            <!-- CAPA 2 -->
-            <div class="layer layer-branches" data-depth="0.25">
-                <img src="img/Capa-2-ramas.png" alt="" draggable="false">
-            </div>
-
-
-            <!-- CAPA 3 -->
-            <div class="layer layer-lit-leaves" data-depth="0.45">
-                <img src="img/capa-3-hojas-iluminadas.png" alt="" draggable="false">
-            </div>
-
-
-            <!-- CAPA 4 -->
-            <div class="layer layer-leaves" data-depth="0.65">
-                <img src="img/capa-4-hojas.png" alt="" draggable="false">
-            </div>
-
-
-            <!-- CAPA 5 -->
-            <div class="layer layer-dark-foliage" data-depth="0.85">
-                <img src="img/capa-5-follaje-oscuro.png" alt="" draggable="false">
-            </div>
-
-
-            <!-- CAPA 6 — FLOR -->
-            <button id="flowerButton" class="layer layer-flower" type="button" aria-label="Observar la flor"
-                data-depth="1">
-                <img src="img/capa-6-flor.png" alt="Flor roja" draggable="false">
-            </button>
-
-
-            <!-- CAPA 7 — MANO + FOTOGRAFÍA -->
-            <button id="photoHand" class="layer layer-photo-hand" type="button" data-depth="1.15" aria-hidden="true" disabled>
-                <img src="img/Capa-7-fotografia.png" alt="Mano sosteniendo una fotografía" draggable="false">
-            </button>
-
-
-            <!-- CAPA 8 — OJO REFLEJANDO -->
-            <div id="eyeReflection" class="layer layer-eye" data-depth="0.1" aria-hidden="true">
-                <img src="img/Capa-8-ojo.png" alt="Ojo reflejando el paisaje" draggable="false">
-            </div>
-
-
-            <!-- LUZ AMBIENTAL -->
-            <div class="ambient-light ambient-light-1"></div>
-            <div class="ambient-light ambient-light-2"></div>
-
-
-            <!-- DESTELLOS -->
-            <div class="light-particles" aria-hidden="true">
-
-                <span class="particle p1"></span>
-                <span class="particle p2"></span>
-                <span class="particle p3"></span>
-                <span class="particle p4"></span>
-                <span class="particle p5"></span>
-                <span class="particle p6"></span>
-                <span class="particle p7"></span>
-                <span class="particle p8"></span>
-
-            </div>
-
-
-            <!-- MENSAJES GRANDES (HINTS) -->
-            <div id="flowerHint" class="center-hint" aria-hidden="true">
-                toca la flor
-            </div>
-
-            <div id="handHint" class="center-hint" aria-hidden="true">
-                toca la mano
-            </div>
-
-
-            <!-- FLASH DE TRANSICIÓN -->
-            <div id="transitionFlash" class="transition-flash" aria-hidden="true"></div>
-
+      </div>
+      <div id="hud" hidden>
+        <div id="lookZone" aria-hidden="true"></div>
+        <div id="roomBadge"><span></span><b>Pasadizo</b></div>
+        <div id="offlineBadge" class="offline-badge" hidden>Sin conexión · Modo caché</div>
+        <div id="pwaUpdateBanner" class="update-banner" hidden>
+          <span>Nueva versión disponible</span>
+          <button id="pwaReloadButton" type="button">Actualizar</button>
         </div>
-
-
-        <!-- TEXTO DISCRETO -->
-        <div class="scene-label">
-            <span>un pequeño recuerdo</span>
+        <button id="pauseButton" class="icon-button" type="button" aria-label="Pausar">II</button>
+        <button id="audioButton" class="icon-button" type="button" aria-label="Audio" title="Activar o silenciar música">♪</button>
+        <div id="crosshair"></div>
+        <div id="controlsHint" class="controls-hint" hidden>WASD mover · Ratón mirar · E interactuar · Esc pausar</div>
+        <div id="prompt" role="status"></div>
+        <button id="interactMobile" type="button">Interactuar</button>
+        <div id="joystick"></div>
+      </div>
+      <aside id="minimap" aria-label="Minimapa">
+        <header><strong id="mapRoom">Pasadizo</strong><button id="mapToggle" type="button" aria-label="Alternar minimapa">−</button></header>
+        <canvas id="mapCanvas" width="220" height="150"></canvas>
+      </aside>
+      <div id="pausePanel" class="modal-panel" hidden>
+        <div class="dialog">
+          <p class="eyebrow">Pausa</p>
+          <h2>La casa espera</h2>
+          <p id="audioStatusText" class="audio-status"></p>
+          <label>Volumen <input id="volume" type="range" min="0" max="1" step="0.05" value="0.35"></label>
+          <button id="fullscreenButton" type="button" class="secondary">Pantalla completa</button>
+          <button id="installPwaButton" type="button" class="secondary" hidden>Instalar aplicación</button>
+          <p id="pwaHint" class="audio-status"></p>
+          <button id="resumeButton" type="button">Continuar</button>
+          <button id="debugUnlock" type="button" class="secondary" hidden>Desbloquear habitación secreta</button>
+          <button id="resetProgress" type="button" class="secondary">Reiniciar progreso</button>
         </div>
-
-    </main>
-
-
-    <!-- =========================================================
-         AUDIOS
-    ========================================================== -->
-    <audio id="bgMusic" src="Sonidos/Sound-fondo.mpeg" loop preload="auto"></audio>
-    <audio id="audio1" src="Sonidos/Audio-1.aac" preload="auto"></audio>
-    <audio id="audio2" src="Sonidos/Audio-2.aac" preload="auto"></audio>
-    <audio id="audio3" src="Sonidos/Audio-3.aac" preload="auto"></audio>
-
-
-    <script src="js/main.js"></script>
-
-</body>
-
+      </div>
+      <div id="memoryViewer" class="memory-viewer" hidden>
+        <iframe id="memoryFrame" title="Recuerdo"></iframe>
+        <button id="closeMemory" type="button">Volver a la casa</button>
+      </div>
+      <div id="memoryCard" class="memory-card" hidden>
+        <p class="eyebrow" id="cardEyebrow">Recuerdo</p>
+        <h2 id="cardTitle"></h2>
+        <div id="cardBody"></div>
+        <div class="card-actions">
+          <button id="cardPrev" type="button" class="secondary">Anterior</button>
+          <button id="cardNext" type="button">Siguiente</button>
+          <button id="cardClose" type="button" class="close">Cerrar</button>
+        </div>
+      </div>
+      <div id="bibleReader" class="bible-reader" hidden>
+        <div class="bible-parchment">
+          <header class="bible-header">
+            <div>
+              <p class="eyebrow" id="bibleEyebrow">Mesa de la Palabra</p>
+              <h2 id="bibleTitle">Biblia de estudio</h2>
+            </div>
+            <button id="bibleClose" type="button" class="bible-close">Cerrar</button>
+          </header>
+          <div id="bibleControls" class="bible-controls">
+            <select id="bibleBook" aria-label="Libro bíblico"></select>
+            <select id="bibleChapter" aria-label="Capítulo"></select>
+            <button id="biblePrev" type="button" class="secondary">← Cap.</button>
+            <button id="bibleNext" type="button" class="secondary">Cap. →</button>
+            <button id="bibleFontDec" type="button" class="secondary" aria-label="Reducir letra">A−</button>
+            <button id="bibleFontInc" type="button" class="secondary" aria-label="Aumentar letra">A+</button>
+            <button id="bibleBookmark" type="button" class="secondary">☆ Marcar</button>
+            <button id="bibleHighlight" type="button" class="secondary">Resaltar</button>
+            <button id="biblePlanToggle" type="button" class="secondary">Marcar leído</button>
+            <button id="bibleContinue" type="button" hidden>Continuar</button>
+          </div>
+          <p id="bibleNotice" class="bible-notice"></p>
+          <div id="biblePageText" class="bible-page"></div>
+          <label class="bible-notes-label">
+            Notas personales y oración
+            <textarea id="bibleNotesInput" rows="3" placeholder="Escribe aquí tus notas o reflexiones personales..."></textarea>
+          </label>
+        </div>
+      </div>
+    </div>
+    <script>
+      window.addEventListener('error', function (e) {
+        if (e && e.message && e.message.indexOf('Failed to resolve module specifier') !== -1) {
+          var t = document.getElementById('loadingText');
+          if (t) {
+            t.textContent = 'Abre este proyecto con Vite (npm run dev -> http://127.0.0.1:5173/La_mas_linda/), no con Live Server.';
+          }
+        }
+      });
+    </script>
+    <script type="module" src="/src/main.js"></script>
+  </body>
 </html>

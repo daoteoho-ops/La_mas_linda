@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Cielo Estrellado 3D - Vía Láctea y Nebulosas</title>
+  <!-- Tailwind CSS para la interfaz minimalista glassmorphic -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js desde CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #02040a;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #f1f5f9;
+      touch-action: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      cursor: grab;
+    }
+
+    #canvas-container:active {
+      cursor: grabbing;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Estilo glassmorphic oscuro para el panel */
+    .glass-panel {
+      background: rgba(10, 14, 28, 0.62);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Sliders personalizados */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.18);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #c4b5fd;
+      border: 2px solid #0f172a;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(196, 181, 253, 0.7);
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #c4b5fd;
+      border: 2px solid #0f172a;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(196, 181, 253, 0.7);
+    }
+
+    /* Toggle switch */
+    .switch-track {
+      width: 36px;
+      height: 20px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.16);
+      position: relative;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .switch-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s ease;
+    }
+
+    .switch-input:checked + .switch-track {
+      background: rgba(139, 92, 246, 0.85);
+    }
+
+    .switch-input:checked + .switch-track .switch-thumb {
+      transform: translateX(16px);
+      background: #ffffff;
+    }
+
+    /* Animación suave del panel colapsable */
+    .panel-content {
+      transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease;
+      overflow: hidden;
+    }
+
+    .panel-content.collapsed {
+      max-height: 0 !important;
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Contenedor del canvas WebGL -->
+  <div id="canvas-container"></div>
+
+  <!-- Indicador superior izquierdo discreto -->
+  <div class="fixed top-4 left-4 z-10 pointer-events-none select-none">
+    <div class="glass-panel rounded-2xl px-4 py-2.5 flex items-center gap-2.5">
+      <span class="w-2 h-2 rounded-full bg-violet-400 shadow-[0_0_8px_rgba(167,139,250,0.9)]"></span>
+      <div>
+        <h1 class="text-xs font-semibold tracking-wide text-slate-100 leading-tight">Cielo Estrellado 3D</h1>
+        <p class="text-[10px] text-slate-300/80 leading-tight">Arrastra para explorar 360° • Rueda para zoom</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel de control glassmorphic colapsable -->
+  <aside class="fixed top-4 right-4 z-20 w-[270px] max-w-[calc(100vw-2rem)]">
+    <div class="glass-panel rounded-2xl overflow-hidden">
+      <!-- Encabezado / Botón colapsar -->
+      <button id="toggle-panel-btn" type="button"
+        class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-white/5 transition-colors focus:outline-none">
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 text-violet-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.9 5.8a2 2 0 001.3 1.3L21 12l-5.8 1.9a2 2 0 00-1.3 1.3L12 21l-1.9-5.8a2 2 0 00-1.3-1.3L3 12l5.8-1.9a2 2 0 001.3-1.3L12 3z" />
+          </svg>
+          <span class="text-xs font-semibold tracking-wider uppercase text-slate-200">Controles del Cielo</span>
+        </div>
+        <svg id="panel-chevron" class="w-4 h-4 text-slate-400 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+
+      <!-- Contenido del panel -->
+      <div id="panel-content" class="panel-content" style="max-height: 520px;">
+        <div class="px-4 pb-4 pt-1 space-y-4 border-t border-white/10">
+
+          <!-- Presets de color -->
+          <div class="pt-2">
+            <p class="text-[10px] font-medium uppercase tracking-wider text-slate-400 mb-2">Preset de cielo</p>
+            <div class="grid grid-cols-1 gap-1.5">
+              <button data-preset="violet" type="button"
+                class="preset-btn w-full px-3 py-2 rounded-xl text-xs font-medium text-left flex items-center justify-between border transition-all bg-violet-500/25 border-violet-400/60 text-white">
+                <span class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-indigo-500 via-fuchsia-400 to-cyan-300"></span>
+                  Vía Láctea Violeta
+                </span>
+                <span class="text-[10px] text-violet-200 opacity-90">Activo</span>
+              </button>
+
+              <button data-preset="golden" type="button"
+                class="preset-btn w-full px-3 py-2 rounded-xl text-xs font-medium text-left flex items-center justify-between border transition-all bg-white/5 border-white/10 text-slate-300 hover:bg-white/10">
+                <span class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-blue-700 via-rose-400 to-amber-200"></span>
+                  Núcleo Dorado
+                </span>
+                <span class="text-[10px] text-amber-200 opacity-0">Activo</span>
+              </button>
+
+              <button data-preset="blue" type="button"
+                class="preset-btn w-full px-3 py-2 rounded-xl text-xs font-medium text-left flex items-center justify-between border transition-all bg-white/5 border-white/10 text-slate-300 hover:bg-white/10">
+                <span class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-slate-900 via-blue-500 to-cyan-200"></span>
+                  Nebulosa Azul
+                </span>
+                <span class="text-[10px] text-cyan-200 opacity-0">Activo</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Toggles -->
+          <div class="space-y-2.5 pt-1 border-t border-white/10">
+            <label class="flex items-center justify-between cursor-pointer select-none">
+              <span class="text-xs text-slate-200">Silueta del Jardín</span>
+              <input id="toggle-silhouette" type="checkbox" class="sr-only switch-input" checked />
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </label>
+
+            <label class="flex items-center justify-between cursor-pointer select-none">
+              <span class="text-xs text-slate-200">Estrellas fugaces</span>
+              <input id="toggle-meteors" type="checkbox" class="sr-only switch-input" checked />
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </label>
+          </div>
+
+          <!-- Sliders -->
+          <div class="space-y-3 pt-2 border-t border-white/10">
+            <div>
+              <div class="flex justify-between items-center mb-1.5">
+                <label for="slider-intensity" class="text-[11px] text-slate-300">Intensidad de nebulosas</label>
+                <span id="val-intensity" class="text-[10px] font-mono text-violet-300">1.00</span>
+              </div>
+              <input id="slider-intensity" type="range" min="0.25" max="1.65" step="0.05" value="1.0" />
+            </div>
+
+            <div>
+              <div class="flex justify-between items-center mb-1.5">
+                <label for="slider-speed" class="text-[11px] text-slate-300">Rotación / parpadeo</label>
+                <span id="val-speed" class="text-[10px] font-mono text-violet-300">1.0x</span>
+              </div>
+              <input id="slider-speed" type="range" min="0.0" max="3.0" step="0.1" value="1.0" />
+            </div>
+          </div>
+
+          <!-- Pie con FPS / info de integración -->
+          <div class="pt-2 border-t border-white/10 flex items-center justify-between text-[10px] text-slate-400">
+            <span>13,200+ estrellas GLSL</span>
+            <span id="fov-indicator" class="font-mono text-slate-300">FOV 68°</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Toast sutil para feedback -->
+  <div id="fps-badge" class="fixed bottom-4 left-4 z-10 pointer-events-none select-none glass-panel rounded-xl px-3 py-1.5 text-[10px] font-mono text-slate-300/90">
+    60 FPS • WebGL
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * MÓDULO REUTILIZABLE: createCosmicSky(options)
+     * -------------------------------------------------------------------------
+     * Puedes copiar esta función completa directamente a tu proyecto Three.js
+     * existente del jardín 3D:
+     *
+     *   const sky = createCosmicSky({ radius: 400, preset: 'violet' });
+     *   scene.add(sky.group);
+     *
+     * Y dentro de tu bucle de animación:
+     *
+     *   sky.update(deltaSeconds, elapsedSeconds);
+     * =========================================================================
+     */
+    function createCosmicSky(options = {}) {
+      const config = {
+        radius: options.radius || 320,
+        preset: options.preset || 'violet',
+        bgStarCount: options.bgStarCount || 12500,
+        heroStarCount: options.heroStarCount || 1200,
+        nebulaIntensity: options.nebulaIntensity !== undefined ? options.nebulaIntensity : 1.0,
+        speed: options.speed !== undefined ? options.speed : 1.0,
+        showMeteors: options.showMeteors !== undefined ? options.showMeteors : true
+      };
+
+      // Paletas inspiradas en astrofotografía de cielo profundo
+      const PRESETS = {
+        violet: {
+          zenith: new THREE.Color('#030510'),
+          midSky: new THREE.Color('#0a102b'),
+          horizon: new THREE.Color('#281c3f'),
+          nebulaA: new THREE.Color('#8f38d4'), // Violeta magenta
+          nebulaB: new THREE.Color('#2b65d9'), // Azul eléctrico
+          nebulaC: new THREE.Color('#42b7e6'), // Cian suave
+          core: new THREE.Color('#ffd3ea')     // Núcleo rosado-blanco brillante
+        },
+        golden: {
+          zenith: new THREE.Color('#030612'),
+          midSky: new THREE.Color('#0d1630'),
+          horizon: new THREE.Color('#302032'),
+          nebulaA: new THREE.Color('#c45b7e'), // Rosa cósmico
+          nebulaB: new THREE.Color('#3a5ba8'), // Azul profundo
+          nebulaC: new THREE.Color('#e8a35a'), // Ámbar suave
+          core: new THREE.Color('#fff0c9')     // Núcleo dorado cálido
+        },
+        blue: {
+          zenith: new THREE.Color('#02050d'),
+          midSky: new THREE.Color('#08152e'),
+          horizon: new THREE.Color('#132844'),
+          nebulaA: new THREE.Color('#2f59d6'), // Azul nebulosa
+          nebulaB: new THREE.Color('#1e86d9'), // Azul brillante
+          nebulaC: new THREE.Color('#5be0f5'), // Cian hielo
+          core: new THREE.Color('#d8f2ff')     // Núcleo blanco-azulado
+        }
+      };
+
+      const activePalette = PRESETS[config.preset] || PRESETS.violet;
+
+      // Grupo raíz que contiene el domo, estrellas, constelaciones y meteoros
+      const group = new THREE.Group();
+      group.name = 'CosmicSkySystem';
+
+      // Grupo que rota suavemente con el tiempo (bóveda celeste)
+      const celestialVault = new THREE.Group();
+      // Inclinación diagonal de la Vía Láctea para que cruce dramáticamente el cielo
+      celestialVault.rotation.z = THREE.MathUtils.degToRad(34);
+      celestialVault.rotation.x = THREE.MathUtils.degToRad(-16);
+      group.add(celestialVault);
+
+      // -----------------------------------------------------------------------
+      // 1. DOMO DEL CIELO + VÍA LÁCTEA PROCEDURAL (Custom GLSL Shader)
+      // -----------------------------------------------------------------------
+      const skyUniforms = {
+        uTime: { value: 0 },
+        uIntensity: { value: config.nebulaIntensity },
+        uZenithColor: { value: activePalette.zenith.clone() },
+        uMidSkyColor: { value: activePalette.midSky.clone() },
+        uHorizonColor: { value: activePalette.horizon.clone() },
+        uNebulaA: { value: activePalette.nebulaA.clone() },
+        uNebulaB: { value: activePalette.nebulaB.clone() },
+        uNebulaC: { value: activePalette.nebulaC.clone() },
+        uCoreColor: { value: activePalette.core.clone() }
+      };
+
+      const skyVertexShader = /* glsl */ `
+        varying vec3 vWorldDir;
+        void main() {
+          vWorldDir = normalize(position);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `;
+
+      const skyFragmentShader = /* glsl */ `
+        precision highp float;
+
+        varying vec3 vWorldDir;
+
+        uniform float uTime;
+        uniform float uIntensity;
+        uniform vec3 uZenithColor;
+        uniform vec3 uMidSkyColor;
+        uniform vec3 uHorizonColor;
+        uniform vec3 uNebulaA;
+        uniform vec3 uNebulaB;
+        uniform vec3 uNebulaC;
+        uniform vec3 uCoreColor;
+
+        // Hash 3D rápido para ruido procedural
+        float hash31(vec3 p) {
+          p = fract(p * 0.1031);
+          p += dot(p, p.yzx + 33.33);
+          return fract((p.x + p.y) * p.z);
+        }
+
+        // Ruido de valor 3D suavizado
+        float noise3D(vec3 p) {
+          vec3 i = floor(p);
+          vec3 f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+
+          float n000 = hash31(i + vec3(0.0, 0.0, 0.0));
+          float n100 = hash31(i + vec3(1.0, 0.0, 0.0));
+          float n010 = hash31(i + vec3(0.0, 1.0, 0.0));
+          float n110 = hash31(i + vec3(1.0, 1.0, 0.0));
+          float n001 = hash31(i + vec3(0.0, 0.0, 1.0));
+          float n101 = hash31(i + vec3(1.0, 0.0, 1.0));
+          float n011 = hash31(i + vec3(0.0, 1.0, 1.0));
+          float n111 = hash31(i + vec3(1.0, 1.0, 1.0));
+
+          float nx00 = mix(n000, n100, f.x);
+          float nx10 = mix(n010, n110, f.x);
+          float nx01 = mix(n001, n101, f.x);
+          float nx11 = mix(n011, n111, f.x);
+
+          float nxy0 = mix(nx00, nx10, f.y);
+          float nxy1 = mix(nx01, nx11, f.y);
+
+          return mix(nxy0, nxy1, f.z);
+        }
+
+        // FBM de 5 octavas para nubes cósmicas orgánicas
+        float fbm(vec3 p) {
+          float value = 0.0;
+          float amp = 0.5;
+          mat3 rot = mat3(
+            0.80,  0.60,  0.00,
+           -0.60,  0.80,  0.00,
+            0.00,  0.00,  1.00
+          );
+          for (int i = 0; i < 5; i++) {
+            value += amp * noise3D(p);
+            p = rot * p * 2.04 + vec3(11.3, 7.1, 5.7);
+            amp *= 0.5;
+          }
+          return value;
+        }
+
+        void main() {
+          vec3 dir = normalize(vWorldDir);
+
+          // Gradiente base del cielo (usando la altura real antes de inclinar la galaxia)
+          float elev = clamp(dir.y, -0.25, 1.0);
+          vec3 baseSky = mix(uMidSkyColor, uZenithColor, smoothstep(0.05, 0.85, elev));
+          float horizonBand = pow(1.0 - clamp(abs(dir.y), 0.0, 1.0), 3.6);
+          baseSky = mix(baseSky, uHorizonColor, horizonBand * 0.68);
+
+          // Coordenadas locales para la banda galáctica
+          float bandDist = abs(dir.y);
+          float galacticBand = exp(-bandDist * bandDist * 11.5);
+          float wideBand = exp(-bandDist * bandDist * 3.8);
+
+          // Distorsión de dominio para dar aspecto de nebulosa fluida
+          vec3 p = dir * 3.2;
+          float warp1 = fbm(p + vec3(0.0, 0.0, uTime * 0.006));
+          float warp2 = fbm(p * 1.35 + vec3(warp1 * 1.4, -warp1 * 0.9, 2.3));
+          float detail = fbm(p * 2.8 + vec3(warp2 * 1.1));
+
+          // Carriles de polvo oscuro que cortan orgánicamente el núcleo galáctico
+          float dustNoise = fbm(dir * 5.2 + vec3(warp1 * 1.8, 1.2, -0.7));
+          float dustLane = smoothstep(0.42, 0.66, dustNoise) * exp(-bandDist * bandDist * 34.0);
+
+          // Concentración del núcleo galáctico hacia una dirección del cielo
+          vec3 coreDir = normalize(vec3(0.68, 0.06, -0.73));
+          float coreSpot = pow(max(dot(dir, coreDir), 0.0), 4.5);
+          float coreGlow = coreSpot * galacticBand * (0.65 + 0.75 * warp2);
+
+          // Nubes cósmicas en capas de color
+          float cloudMagenta = smoothstep(0.28, 0.78, warp1) * galacticBand;
+          float cloudBlue = smoothstep(0.22, 0.74, fbm(dir * 2.6 + vec3(4.2, 1.5, -2.1))) * wideBand;
+          float cloudCyan = smoothstep(0.46, 0.85, detail) * galacticBand * (0.4 + 0.6 * coreSpot);
+
+          vec3 nebula = vec3(0.0);
+          nebula += uNebulaB * cloudBlue * 0.52;
+          nebula += uNebulaA * cloudMagenta * 0.78;
+          nebula += uNebulaC * cloudCyan * 0.58;
+          nebula += uCoreColor * coreGlow * 1.15;
+
+          // Aplicar polvo oscuro para realismo y profundidad
+          nebula *= (1.0 - dustLane * 0.74);
+
+          // Sutil resplandor adicional fuera de la banda (nebulosas tenues)
+          float outerMist = smoothstep(0.42, 0.82, fbm(dir * 2.1 + vec3(-3.1, 2.7, 1.4)));
+          nebula += mix(uNebulaB, uNebulaA, warp1) * outerMist * 0.14;
+
+          vec3 finalColor = baseSky + nebula * uIntensity;
+
+          // Tone mapping suave tipo astrofotografía para evitar quemar los blancos
+          finalColor = 1.0 - exp(-finalColor * 1.32);
+
+          gl_FragColor = vec4(finalColor, 1.0);
+        }
+      `;
+
+      const skyGeo = new THREE.SphereGeometry(config.radius, 64, 48);
+      const skyMat = new THREE.ShaderMaterial({
+        uniforms: skyUniforms,
+        vertexShader: skyVertexShader,
+        fragmentShader: skyFragmentShader,
+        side: THREE.BackSide,
+        depthWrite: false
+      });
+      const skyDome = new THREE.Mesh(skyGeo, skyMat);
+      celestialVault.add(skyDome);
+
+      // -----------------------------------------------------------------------
+      // 2. CAMPO DE ESTRELLAS - CAPA 1: 12,500+ estrellas de fondo finas
+      // -----------------------------------------------------------------------
+      const bgStarGeo = new THREE.BufferGeometry();
+      const bgPositions = new Float32Array(config.bgStarCount * 3);
+      const bgColors = new Float32Array(config.bgStarCount * 3);
+      const bgSizes = new Float32Array(config.bgStarCount);
+      const bgPhases = new Float32Array(config.bgStarCount);
+
+      const starPalette = [
+        new THREE.Color('#bfd8ff'), // Azul-blanco
+        new THREE.Color('#e8f0ff'), // Blanco frío
+        new THREE.Color('#ffffff'), // Blanco puro
+        new THREE.Color('#fff2d6'), // Dorado suave
+        new THREE.Color('#ffd9b3'), // Ámbar pálido
+        new THREE.Color('#e5c4ff')  // Lavanda muy tenue
+      ];
+
+      for (let i = 0; i < config.bgStarCount; i++) {
+        // 60% concentradas cerca del plano galáctico, 40% distribuidas uniformemente
+        const inBand = Math.random() < 0.62;
+        const theta = Math.random() * Math.PI * 2;
+        let y;
+        if (inBand) {
+          // Distribución gaussiana aproximada en torno al ecuador galáctico
+          const g = (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+          y = THREE.MathUtils.clamp(g * 0.42, -1, 1);
+        } else {
+          y = Math.random() * 2 - 1;
+        }
+        const rXZ = Math.sqrt(Math.max(0, 1 - y * y));
+        const dist = config.radius * 0.94;
+
+        bgPositions[i * 3] = Math.cos(theta) * rXZ * dist;
+        bgPositions[i * 3 + 1] = y * dist;
+        bgPositions[i * 3 + 2] = Math.sin(theta) * rXZ * dist;
+
+        const c = starPalette[Math.floor(Math.random() * starPalette.length)];
+        const brightness = inBand ? 0.55 + Math.random() * 0.45 : 0.35 + Math.random() * 0.55;
+        bgColors[i * 3] = c.r * brightness;
+        bgColors[i * 3 + 1] = c.g * brightness;
+        bgColors[i * 3 + 2] = c.b * brightness;
+
+        bgSizes[i] = 0.7 + Math.pow(Math.random(), 2.8) * 2.1;
+        bgPhases[i] = Math.random() * Math.PI * 2;
+      }
+
+      bgStarGeo.setAttribute('position', new THREE.BufferAttribute(bgPositions, 3));
+      bgStarGeo.setAttribute('aColor', new THREE.BufferAttribute(bgColors, 3));
+      bgStarGeo.setAttribute('aSize', new THREE.BufferAttribute(bgSizes, 1));
+      bgStarGeo.setAttribute('aPhase', new THREE.BufferAttribute(bgPhases, 1));
+
+      const bgStarUniforms = {
+        uTime: { value: 0 },
+        uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) }
+      };
+
+      const bgStarMat = new THREE.ShaderMaterial({
+        uniforms: bgStarUniforms,
+        vertexShader: /* glsl */ `
+          attribute vec3 aColor;
+          attribute float aSize;
+          attribute float aPhase;
+          uniform float uTime;
+          uniform float uPixelRatio;
+          varying vec3 vColor;
+          varying float vAlpha;
+
+          void main() {
+            vColor = aColor;
+            float twinkle = 0.72 + 0.28 * sin(uTime * (1.2 + fract(aPhase) * 2.2) + aPhase * 6.2831);
+            vAlpha = twinkle;
+            vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+            gl_PointSize = aSize * uPixelRatio * (380.0 / max(-mvPosition.z, 1.0));
+            gl_Position = projectionMatrix * mvPosition;
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          precision mediump float;
+          varying vec3 vColor;
+          varying float vAlpha;
+
+          void main() {
+            vec2 uv = gl_PointCoord - 0.5;
+            float d = length(uv);
+            if (d > 0.5) discard;
+            float core = smoothstep(0.5, 0.05, d);
+            core = pow(core, 1.8);
+            gl_FragColor = vec4(vColor, core * vAlpha);
+          }
+        `,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+
+      const bgStars = new THREE.Points(bgStarGeo, bgStarMat);
+      celestialVault.add(bgStars);
+
+      // -----------------------------------------------------------------------
+      // 3. CAMPO DE ESTRELLAS - CAPA 2: ~1,200 estrellas hero con halo/destello
+      // -----------------------------------------------------------------------
+      const heroGeo = new THREE.BufferGeometry();
+      const heroPositions = new Float32Array(config.heroStarCount * 3);
+      const heroColors = new Float32Array(config.heroStarCount * 3);
+      const heroSizes = new Float32Array(config.heroStarCount);
+      const heroPhases = new Float32Array(config.heroStarCount);
+
+      const heroPalette = [
+        new THREE.Color('#9ec5ff'), // Gigante azul
+        new THREE.Color('#dbeafe'), // Blanco-azul
+        new THREE.Color('#ffffff'), // Blanco puro
+        new THREE.Color('#ffe9b8'), // Dorado
+        new THREE.Color('#ffcca3'), // Ámbar
+        new THREE.Color('#ffc4d6')  // Rosa muy tenue
+      ];
+
+      for (let i = 0; i < config.heroStarCount; i++) {
+        const theta = Math.random() * Math.PI * 2;
+        const y = Math.random() * 2 - 1;
+        const rXZ = Math.sqrt(Math.max(0, 1 - y * y));
+        const dist = config.radius * 0.92;
+
+        heroPositions[i * 3] = Math.cos(theta) * rXZ * dist;
+        heroPositions[i * 3 + 1] = y * dist;
+        heroPositions[i * 3 + 2] = Math.sin(theta) * rXZ * dist;
+
+        const c = heroPalette[Math.floor(Math.random() * heroPalette.length)];
+        heroColors[i * 3] = c.r;
+        heroColors[i * 3 + 1] = c.g;
+        heroColors[i * 3 + 2] = c.b;
+
+        heroSizes[i] = 3.2 + Math.pow(Math.random(), 3.2) * 8.5;
+        heroPhases[i] = Math.random() * Math.PI * 2;
+      }
+
+      heroGeo.setAttribute('position', new THREE.BufferAttribute(heroPositions, 3));
+      heroGeo.setAttribute('aColor', new THREE.BufferAttribute(heroColors, 3));
+      heroGeo.setAttribute('aSize', new THREE.BufferAttribute(heroSizes, 1));
+      heroGeo.setAttribute('aPhase', new THREE.BufferAttribute(heroPhases, 1));
+
+      const heroUniforms = {
+        uTime: { value: 0 },
+        uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) }
+      };
+
+      const heroMat = new THREE.ShaderMaterial({
+        uniforms: heroUniforms,
+        vertexShader: /* glsl */ `
+          attribute vec3 aColor;
+          attribute float aSize;
+          attribute float aPhase;
+          uniform float uTime;
+          uniform float uPixelRatio;
+          varying vec3 vColor;
+          varying float vTwinkle;
+
+          void main() {
+            vColor = aColor;
+            vTwinkle = 0.78 + 0.22 * sin(uTime * (1.8 + fract(aPhase) * 2.5) + aPhase * 6.2831);
+            vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+            gl_PointSize = aSize * uPixelRatio * (390.0 / max(-mvPosition.z, 1.0));
+            gl_Position = projectionMatrix * mvPosition;
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          precision mediump float;
+          varying vec3 vColor;
+          varying float vTwinkle;
+
+          void main() {
+            vec2 uv = gl_PointCoord - 0.5;
+            float d = length(uv);
+            if (d > 0.5) discard;
+
+            // Núcleo brillante + halo suave + sutiles puntas de difracción en cruz
+            float core = exp(-d * d * 55.0);
+            float halo = exp(-d * d * 9.0) * 0.42;
+            float spikeX = exp(-abs(uv.y) * 32.0) * exp(-abs(uv.x) * 6.5) * 0.35;
+            float spikeY = exp(-abs(uv.x) * 32.0) * exp(-abs(uv.y) * 6.5) * 0.35;
+
+            float intensity = (core + halo + spikeX + spikeY) * vTwinkle;
+            vec3 col = mix(vColor, vec3(1.0), core * 0.65);
+
+            gl_FragColor = vec4(col, clamp(intensity, 0.0, 1.0));
+          }
+        `,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+
+      const heroStars = new THREE.Points(heroGeo, heroMat);
+      celestialVault.add(heroStars);
+
+      // -----------------------------------------------------------------------
+      // 4. ESTRELLAS FUGACES (Meteoros ocasionales suaves)
+      // -----------------------------------------------------------------------
+      const meteors = [];
+      let meteorTimer = 2.2;
+      let meteorsEnabled = config.showMeteors;
+
+      function spawnMeteor() {
+        const r = config.radius * 0.88;
+        const startLon = Math.random() * Math.PI * 2;
+        const startLat = THREE.MathUtils.degToRad(18 + Math.random() * 52);
+
+        const start = new THREE.Vector3(
+          r * Math.cos(startLat) * Math.cos(startLon),
+          r * Math.sin(startLat),
+          r * Math.cos(startLat) * Math.sin(startLon)
+        );
+
+        const tangent = new THREE.Vector3(
+          -Math.sin(startLon) + (Math.random() - 0.5) * 0.4,
+          -0.35 - Math.random() * 0.35,
+          Math.cos(startLon) + (Math.random() - 0.5) * 0.4
+        ).normalize();
+
+        const length = 28 + Math.random() * 24;
+        const positions = new Float32Array(6);
+        const colors = new Float32Array([
+          1.0, 1.0, 1.0,
+          0.55, 0.72, 1.0
+        ]);
+
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+        const mat = new THREE.LineBasicMaterial({
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.9,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+
+        const line = new THREE.Line(geo, mat);
+        group.add(line);
+
+        meteors.push({
+          line,
+          start,
+          dir: tangent,
+          length,
+          progress: 0,
+          duration: 0.75 + Math.random() * 0.55,
+          travelDist: 105 + Math.random() * 45
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // API PÚBLICA DEL CIELO
+      // -----------------------------------------------------------------------
+      function setPreset(name) {
+        const p = PRESETS[name];
+        if (!p) return;
+        skyUniforms.uZenithColor.value.copy(p.zenith);
+        skyUniforms.uMidSkyColor.value.copy(p.midSky);
+        skyUniforms.uHorizonColor.value.copy(p.horizon);
+        skyUniforms.uNebulaA.value.copy(p.nebulaA);
+        skyUniforms.uNebulaB.value.copy(p.nebulaB);
+        skyUniforms.uNebulaC.value.copy(p.nebulaC);
+        skyUniforms.uCoreColor.value.copy(p.core);
+      }
+
+      function setIntensity(val) {
+        skyUniforms.uIntensity.value = val;
+      }
+
+      function setSpeed(val) {
+        config.speed = val;
+      }
+
+      function setMeteorsEnabled(enabled) {
+        meteorsEnabled = enabled;
+      }
+
+      function setPixelRatio(ratio) {
+        const pr = Math.min(ratio || 1, 2);
+        bgStarUniforms.uPixelRatio.value = pr;
+        heroUniforms.uPixelRatio.value = pr;
+      }
+
+      function update(delta, elapsed) {
+        const dt = Math.min(delta, 0.05);
+        skyUniforms.uTime.value = elapsed * (0.4 + config.speed * 0.6);
+        bgStarUniforms.uTime.value = elapsed * (0.3 + config.speed * 0.9);
+        heroUniforms.uTime.value = elapsed * (0.3 + config.speed * 0.9);
+
+        // Rotación celeste lenta y elegante
+        celestialVault.rotation.y += dt * 0.008 * config.speed;
+
+        // Actualizar estrellas fugaces
+        if (meteorsEnabled) {
+          meteorTimer -= dt;
+          if (meteorTimer <= 0) {
+            spawnMeteor();
+            meteorTimer = 3.2 + Math.random() * 5.0;
+          }
+        }
+
+        for (let i = meteors.length - 1; i >= 0; i--) {
+          const m = meteors[i];
+          m.progress += dt / m.duration;
+
+          if (m.progress >= 1) {
+            group.remove(m.line);
+            m.line.geometry.dispose();
+            m.line.material.dispose();
+            meteors.splice(i, 1);
+            continue;
+          }
+
+          const headDist = m.progress * m.travelDist;
+          const tailDist = Math.max(0, headDist - m.length);
+
+          const head = m.start.clone().addScaledVector(m.dir, headDist);
+          const tail = m.start.clone().addScaledVector(m.dir, tailDist);
+
+          const posAttr = m.line.geometry.getAttribute('position');
+          posAttr.setXYZ(0, head.x, head.y, head.z);
+          posAttr.setXYZ(1, tail.x, tail.y, tail.z);
+          posAttr.needsUpdate = true;
+
+          // Fade in / fade out suave
+          const fade = Math.sin(m.progress * Math.PI);
+          m.line.material.opacity = fade * 0.92;
+        }
+      }
+
+      return {
+        group,
+        update,
+        setPreset,
+        setIntensity,
+        setSpeed,
+        setMeteorsEnabled,
+        setPixelRatio
+      };
+    }
+
+    /**
+     * =========================================================================
+     * SILUETA OPCIONAL DEL JARDÍN (solo para previsualizar integración)
+     * =========================================================================
+     */
+    function createGardenSilhouette() {
+      const silGroup = new THREE.Group();
+      silGroup.name = 'GardenSilhouettePreview';
+
+      const darkWallMat = new THREE.MeshBasicMaterial({ color: 0x05070e });
+      const darkTreeMat = new THREE.MeshBasicMaterial({ color: 0x04060c });
+
+      // Muro bajo circular / perimetral del jardín
+      const wallGeo = new THREE.CylinderGeometry(42, 42, 5.5, 16, 1, true);
+      const wallMat = new THREE.MeshBasicMaterial({
+        color: 0x060812,
+        side: THREE.BackSide
+      });
+      const wall = new THREE.Mesh(wallGeo, wallMat);
+      wall.position.y = -2.2;
+      silGroup.add(wall);
+
+      // Suelo oscuro
+      const ground = new THREE.Mesh(
+        new THREE.CircleGeometry(43, 32),
+        darkWallMat
+      );
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.y = -4.9;
+      silGroup.add(ground);
+
+      // Árboles low-poly estilizados en el perímetro
+      const treePositions = [
+        [-28, -22, 1.1],
+        [-22, -26, 0.85],
+        [25, -24, 1.2],
+        [31, -18, 0.9],
+        [-30, 14, 1.0],
+        [18, 29, 1.15]
+      ];
+
+      treePositions.forEach(([x, z, s]) => {
+        const tree = new THREE.Group();
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.45 * s, 0.6 * s, 4 * s, 6), darkTreeMat);
+        trunk.position.y = -0.5;
+        const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(3.2 * s, 0), darkTreeMat);
+        crown.position.y = 3.2 * s;
+        tree.add(trunk, crown);
+        tree.position.set(x, 0, z);
+        silGroup.add(tree);
+      });
+
+      return silGroup;
+    }
+
+    /**
+     * =========================================================================
+     * INICIALIZACIÓN DE LA ESCENA 3D E INTERACCIÓN 360°
+     * =========================================================================
+     */
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(
+      68,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      1000
+    );
+    camera.position.set(0, 0.2, 0);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setClearColor(0x02040a, 1);
+    container.appendChild(renderer.domElement);
+
+    // Crear el cielo cósmico
+    const cosmicSky = createCosmicSky({
+      radius: 320,
+      preset: 'violet',
+      nebulaIntensity: 1.0,
+      speed: 1.0,
+      showMeteors: true
+    });
+    scene.add(cosmicSky.group);
+
+    // Silueta opcional para previsualización
+    const gardenSilhouette = createGardenSilhouette();
+    scene.add(gardenSilhouette);
+
+    // -------------------------------------------------------------------------
+    // Controles de cámara 360° (mouse + touch) con inercia suave
+    // -------------------------------------------------------------------------
+    let isDragging = false;
+    let lastX = 0;
+    let lastY = 0;
+    let targetLon = -38;
+    let targetLat = 26;
+    let currentLon = -38;
+    let currentLat = 26;
+    let targetFov = 68;
+    let currentFov = 68;
+
+    const fovIndicator = document.getElementById('fov-indicator');
+
+    function onPointerDown(clientX, clientY) {
+      isDragging = true;
+      lastX = clientX;
+      lastY = clientY;
+    }
+
+    function onPointerMove(clientX, clientY) {
+      if (!isDragging) return;
+      const dx = clientX - lastX;
+      const dy = clientY - lastY;
+      lastX = clientX;
+      lastY = clientY;
+
+      targetLon -= dx * 0.16;
+      targetLat = THREE.MathUtils.clamp(targetLat + dy * 0.14, -20, 86);
+    }
+
+    function onPointerUp() {
+      isDragging = false;
+    }
+
+    container.addEventListener('mousedown', (e) => onPointerDown(e.clientX, e.clientY));
+    window.addEventListener('mousemove', (e) => onPointerMove(e.clientX, e.clientY));
+    window.addEventListener('mouseup', onPointerUp);
+
+    container.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        onPointerDown(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+
+    container.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 1) {
+        onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+
+    container.addEventListener('touchend', onPointerUp);
+
+    // Zoom con rueda del mouse (ajuste de FOV)
+    container.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      targetFov = THREE.MathUtils.clamp(targetFov + e.deltaY * 0.04, 35, 95);
+    }, { passive: false });
+
+    // Resize responsivo
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      const pr = Math.min(window.devicePixelRatio || 1, 2);
+      renderer.setPixelRatio(pr);
+      cosmicSky.setPixelRatio(pr);
+    });
+
+    // -------------------------------------------------------------------------
+    // Conexión de la UI de controles
+    // -------------------------------------------------------------------------
+    const togglePanelBtn = document.getElementById('toggle-panel-btn');
+    const panelContent = document.getElementById('panel-content');
+    const panelChevron = document.getElementById('panel-chevron');
+
+    togglePanelBtn.addEventListener('click', () => {
+      panelContent.classList.toggle('collapsed');
+      panelChevron.classList.toggle('rotate-180');
+    });
+
+    // Presets
+    const presetButtons = document.querySelectorAll('.preset-btn');
+    presetButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const preset = btn.dataset.preset;
+        cosmicSky.setPreset(preset);
+
+        presetButtons.forEach((b) => {
+          const isActive = b === btn;
+          b.className = isActive
+            ? 'preset-btn w-full px-3 py-2 rounded-xl text-xs font-medium text-left flex items-center justify-between border transition-all bg-violet-500/25 border-violet-400/60 text-white'
+            : 'preset-btn w-full px-3 py-2 rounded-xl text-xs font-medium text-left flex items-center justify-between border transition-all bg-white/5 border-white/10 text-slate-300 hover:bg-white/10';
+          const badge = b.querySelector('span:last-child');
+          if (badge) badge.style.opacity = isActive ? '0.95' : '0';
+        });
+      });
+    });
+
+    // Toggles
+    document.getElementById('toggle-silhouette').addEventListener('change', (e) => {
+      gardenSilhouette.visible = e.target.checked;
+    });
+
+    document.getElementById('toggle-meteors').addEventListener('change', (e) => {
+      cosmicSky.setMeteorsEnabled(e.target.checked);
+    });
+
+    // Sliders
+    const valIntensity = document.getElementById('val-intensity');
+    document.getElementById('slider-intensity').addEventListener('input', (e) => {
+      const v = parseFloat(e.target.value);
+      cosmicSky.setIntensity(v);
+      valIntensity.textContent = v.toFixed(2);
+    });
+
+    const valSpeed = document.getElementById('val-speed');
+    document.getElementById('slider-speed').addEventListener('input', (e) => {
+      const v = parseFloat(e.target.value);
+      cosmicSky.setSpeed(v);
+      valSpeed.textContent = `${v.toFixed(1)}x`;
+    });
+
+    // -------------------------------------------------------------------------
+    // Bucle de animación principal + contador FPS
+    // -------------------------------------------------------------------------
+    const clock = new THREE.Clock();
+    const lookTarget = new THREE.Vector3();
+    const fpsBadge = document.getElementById('fps-badge');
+    let frameCount = 0;
+    let lastFpsUpdate = performance.now();
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const delta = clock.getDelta();
+      const elapsed = clock.getElapsedTime();
+
+      // Suavizado de cámara
+      currentLon = THREE.MathUtils.lerp(currentLon, targetLon, 0.12);
+      currentLat = THREE.MathUtils.lerp(currentLat, targetLat, 0.12);
+      currentFov = THREE.MathUtils.lerp(currentFov, targetFov, 0.12);
+
+      if (Math.abs(camera.fov - currentFov) > 0.02) {
+        camera.fov = currentFov;
+        camera.updateProjectionMatrix();
+        fovIndicator.textContent = `FOV ${Math.round(currentFov)}°`;
+      }
+
+      const phi = THREE.MathUtils.degToRad(90 - currentLat);
+      const theta = THREE.MathUtils.degToRad(currentLon);
+
+      lookTarget.set(
+        Math.sin(phi) * Math.cos(theta),
+        Math.cos(phi),
+        Math.sin(phi) * Math.sin(theta)
+      );
+      camera.lookAt(lookTarget);
+
+      // Actualizar shader del cielo, estrellas y meteoros
+      cosmicSky.update(delta, elapsed);
+
+      renderer.render(scene, camera);
+
+      // Actualizar FPS cada medio segundo
+      frameCount++;
+      const now = performance.now();
+      if (now - lastFpsUpdate >= 500) {
+        const fps = Math.round((frameCount * 1000) / (now - lastFpsUpdate));
+        fpsBadge.textContent = `${fps} FPS • WebGL`;
+        frameCount = 0;
+        lastFpsUpdate = now;
+      }
+    }
+
+    window.onload = function () {
+      animate();
+    };
+  </script>
+</body>
+</html>
