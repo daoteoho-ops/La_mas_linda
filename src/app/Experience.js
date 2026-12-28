@@ -485,7 +485,7 @@ export class Experience {
       debugBtn.hidden = true;
     }
 
-    document.querySelector('#enterHouse')?.addEventListener('click', () => {
+    document.querySelector('#enterHouse')?.addEventListener('click', async () => {
       this.entered = true;
       document.querySelector('#intro').classList.add('done');
       document.querySelector('#hud').hidden = false;
@@ -493,8 +493,15 @@ export class Experience {
       this.player.setPosition(SPAWN.x, SPAWN.z, SPAWN.yaw);
       document.querySelector('#loading').classList.add('done');
       this._showControlsHint();
-      if (matchMedia('(pointer:coarse)').matches) {
-        window.screen?.orientation?.lock?.('landscape').catch(() => {});
+      if (matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window) {
+        try {
+          if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+            await document.documentElement.requestFullscreen();
+          }
+        } catch {}
+        try {
+          await window.screen?.orientation?.lock?.('landscape');
+        } catch {}
       }
       if (matchMedia('(pointer:fine)').matches) {
         setTimeout(() => this.canvas.requestPointerLock?.(), 200);
