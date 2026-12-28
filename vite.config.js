@@ -27,6 +27,7 @@ export default defineConfig({
         start_url: '/La_mas_linda/',
         scope: '/La_mas_linda/',
         display: 'standalone',
+        orientation: 'landscape',
         theme_color: '#17130f',
         background_color: '#17130f',
         icons: [

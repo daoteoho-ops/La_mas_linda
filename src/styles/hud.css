@@ -13,6 +13,10 @@
 #audioButton.muted { opacity:.55; border-color:rgba(255,150,140,.45); }
 #crosshair { position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.8);transform:translate(-50%,-50%);box-shadow:0 0 5px #000; }
 .controls-hint { position:absolute;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);padding:7px 14px;border-radius:16px;background:rgba(20,17,14,.74);border:1px solid rgba(255,255,255,.12);font-size:12px;color:#e7d7b7;white-space:nowrap;pointer-events:none; }
+.rotate-hint { display:none;position:absolute;left:50%;top:calc(102px + env(safe-area-inset-top));transform:translateX(-50%);align-items:center;gap:8px;padding:7px 12px;border-radius:14px;background:rgba(28,22,16,.9);border:1px solid rgba(201,174,120,.55);font-size:12px;color:#f4e6cb;max-width:88vw;pointer-events:auto;z-index:30; }
+.rotate-hint button { border:0;background:transparent;color:#d8be89;font-size:16px;line-height:1;padding:0 4px; }
+.rotate-hint.dismissed { display:none !important; }
+@media (pointer:coarse) and (orientation:portrait) { .rotate-hint { display:flex; } }
 #prompt { position:absolute;left:50%;bottom:18%;transform:translateX(-50%) translateY(8px);opacity:0;padding:9px 14px;border-radius:8px;background:rgba(20,17,14,.85);border:1px solid rgba(201,174,120,.28);font-size:14px;transition:.18s;max-width:86vw;text-align:center; }
 #prompt.visible { opacity:1;transform:translateX(-50%); }
 #interactMobile { display:none;position:absolute;right:calc(16px + env(safe-area-inset-right));bottom:calc(142px + env(safe-area-inset-bottom));border-radius:26px;border:1px solid rgba(255,255,255,.25);background:rgba(31,27,23,.86);color:#fff;padding:12px 18px;pointer-events:auto;touch-action:none; }

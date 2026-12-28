@@ -129,6 +129,7 @@ export class PwaManager {
       try {
         if (!document.fullscreenElement) {
           await document.documentElement.requestFullscreen();
+          await window.screen?.orientation?.lock?.('landscape').catch(() => {});
         } else {
           await document.exitFullscreen();
         }

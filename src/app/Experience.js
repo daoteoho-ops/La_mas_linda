@@ -493,10 +493,17 @@ export class Experience {
       this.player.setPosition(SPAWN.x, SPAWN.z, SPAWN.yaw);
       document.querySelector('#loading').classList.add('done');
       this._showControlsHint();
+      if (matchMedia('(pointer:coarse)').matches) {
+        window.screen?.orientation?.lock?.('landscape').catch(() => {});
+      }
       if (matchMedia('(pointer:fine)').matches) {
         setTimeout(() => this.canvas.requestPointerLock?.(), 200);
       }
       this.audio.startAmbient();
+    });
+
+    document.querySelector('#dismissRotateHint')?.addEventListener('click', () => {
+      document.querySelector('#rotateHint')?.classList.add('dismissed');
     });
 
     document.querySelector('#pauseButton')?.addEventListener('click', () => this.togglePause(true));
