@@ -489,6 +489,7 @@ export class Experience {
       this.entered = true;
       document.querySelector('#intro').classList.add('done');
       document.querySelector('#hud').hidden = false;
+      this.player.initTouchControls();
       this.player.enable();
       this.player.setPosition(SPAWN.x, SPAWN.z, SPAWN.yaw);
       document.querySelector('#loading').classList.add('done');
@@ -625,6 +626,10 @@ export class Experience {
 
     const hovered = this.interactions.hovered;
     const prompt = document.querySelector('#prompt');
+    const mobileBtn = document.querySelector('#interactMobile');
+    if (mobileBtn) {
+      mobileBtn.classList.toggle('ready', Boolean(hovered));
+    }
     if (prompt && !this._notifyTimer) {
       if (hovered) {
         prompt.textContent = hovered.locked ? hovered.label : `E · ${hovered.label}`;
