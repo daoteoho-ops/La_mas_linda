@@ -485,18 +485,47 @@ export class Experience {
       debugBtn.hidden = true;
     }
 
-    document.querySelector('#enterHouse')?.addEventListener('click', () => {
+    const accessForm = document.querySelector('#accessForm');
+    const accessInput = document.querySelector('#accessKey');
+    const accessError = document.querySelector('#accessError');
+    const ACCESS_CODE = 'Diosteama';
+
+    accessForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const enteredCode = (accessInput?.value || '').trim();
+      if (enteredCode !== ACCESS_CODE) {
+        if (accessError) accessError.hidden = false;
+        accessInput?.focus();
+        accessInput?.select();
+        return;
+      }
+      if (accessError) accessError.hidden = true;
       this.entered = true;
       document.querySelector('#intro').classList.add('done');
       document.querySelector('#hud').hidden = false;
+      this.player.initTouchControls();
       this.player.enable();
       this.player.setPosition(SPAWN.x, SPAWN.z, SPAWN.yaw);
       document.querySelector('#loading').classList.add('done');
       this._showControlsHint();
+      if (matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window) {
+        try {
+          if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+            await document.documentElement.requestFullscreen();
+          }
+        } catch {}
+        try {
+          await window.screen?.orientation?.lock?.('landscape');
+        } catch {}
+      }
       if (matchMedia('(pointer:fine)').matches) {
         setTimeout(() => this.canvas.requestPointerLock?.(), 200);
       }
       this.audio.startAmbient();
+    });
+
+    document.querySelector('#dismissRotateHint')?.addEventListener('click', () => {
+      document.querySelector('#rotateHint')?.classList.add('dismissed');
     });
 
     document.querySelector('#pauseButton')?.addEventListener('click', () => this.togglePause(true));
@@ -605,12 +634,16 @@ export class Experience {
     this.pondBuilder.update(elapsed, this.gardenSky.reducedMotion);
     this.gardenFlowerBeds.update(elapsed, this.gardenSky.reducedMotion);
     this.armillaryBuilder.update(dt, this.gardenSky.reducedMotion);
-    this.gardenStaircase.update(this.player.position.y);
+    this.gardenStaircase.update(this.player.position.y, elapsed, this.gardenSky.reducedMotion);
     this.birthdayDecor.update(dt);
     this.interactions.update();
 
     const hovered = this.interactions.hovered;
     const prompt = document.querySelector('#prompt');
+    const mobileBtn = document.querySelector('#interactMobile');
+    if (mobileBtn) {
+      mobileBtn.classList.toggle('ready', Boolean(hovered));
+    }
     if (prompt && !this._notifyTimer) {
       if (hovered) {
         prompt.textContent = hovered.locked ? hovered.label : `E · ${hovered.label}`;

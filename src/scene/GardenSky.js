@@ -99,7 +99,11 @@ export class GardenSky {
     `;
 
     const skyFragmentShader = /* glsl */ `
+      #ifdef GL_FRAGMENT_PRECISION_HIGH
       precision highp float;
+      #else
+      precision mediump float;
+      #endif
       varying vec3 vWorldDir;
 
       uniform float uTime;

@@ -16,7 +16,43 @@ export class PlayerController {
     this.velocity = new THREE.Vector3();
     this.touchMove = { x: 0, y: 0 };
     this.eye = 1.62;
+    this._joystickCreated = false;
+    this._lookId = null;
     this._bind();
+  }
+
+  initTouchControls() {
+    if (this._joystickCreated) return;
+    const isTouchCapable =
+      matchMedia('(pointer:coarse)').matches ||
+      matchMedia('(hover:none)').matches ||
+      'ontouchstart' in window ||
+      navigator.maxTouchPoints > 0;
+    if (!isTouchCapable) return;
+
+    const joystickZone = document.querySelector('#joystick');
+    if (joystickZone) {
+      this._joystickCreated = true;
+      const size = window.innerWidth < 380 || window.innerHeight < 420 ? 110 : 126;
+      const half = `${Math.round(size / 2)}px`;
+      nipplejs
+        .create({
+          zone: joystickZone,
+          mode: 'static',
+          position: { left: half, top: half },
+          size,
+          color: 'rgba(230,218,196,.78)'
+        })
+        .on('move', (_e, d) => {
+          if (!this.enabled) return;
+          this.touchMove.x = d.vector.x;
+          this.touchMove.y = d.vector.y;
+        })
+        .on('end', () => {
+          this.touchMove.x = 0;
+          this.touchMove.y = 0;
+        });
+    }
   }
 
   _bind() {
@@ -47,79 +83,55 @@ export class PlayerController {
       }
     });
 
-    const joystickZone = document.querySelector('#joystick');
     const lookZone = document.querySelector('#lookZone');
-    this._lookId = null;
-
     const isTouchCapable =
-      matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+      matchMedia('(pointer:coarse)').matches ||
+      matchMedia('(hover:none)').matches ||
+      'ontouchstart' in window ||
+      navigator.maxTouchPoints > 0;
 
-    if (isTouchCapable) {
-      if (joystickZone) {
-        const size = window.innerWidth < 380 || window.innerHeight < 420 ? 110 : 126;
-        const half = `${Math.round(size / 2)}px`;
-        nipplejs
-          .create({
-            zone: joystickZone,
-            mode: 'static',
-            position: { left: half, top: half },
-            size,
-            color: 'rgba(230,218,196,.68)'
-          })
-          .on('move', (_e, d) => {
-            if (!this.enabled) return;
-            this.touchMove.x = d.vector.x;
-            this.touchMove.y = d.vector.y;
-          })
-          .on('end', () => {
-            this.touchMove.x = 0;
-            this.touchMove.y = 0;
-          });
-      }
+    if (isTouchCapable && lookZone) {
+      let lastX = 0;
+      let lastY = 0;
 
-      if (lookZone) {
-        let lastX = 0;
-        let lastY = 0;
+      lookZone.addEventListener(
+        'touchstart',
+        (e) => {
+          if (!this.enabled || this._lookId !== null) return;
+          const t = e.changedTouches[0];
+          if (!t) return;
+          this._lookId = t.identifier;
+          lastX = t.clientX;
+          lastY = t.clientY;
+          e.preventDefault();
+        },
+        { passive: false }
+      );
 
-        lookZone.addEventListener(
-          'touchstart',
-          (e) => {
-            if (!this.enabled || this._lookId !== null) return;
-            const t = e.changedTouches[0];
-            if (!t) return;
-            this._lookId = t.identifier;
-            lastX = t.clientX;
-            lastY = t.clientY;
-            e.preventDefault();
-          },
-          { passive: false }
-        );
+      lookZone.addEventListener(
+        'touchmove',
+        (e) => {
+          if (this._lookId === null || !this.enabled) return;
+          const t = [...e.changedTouches].find((item) => item.identifier === this._lookId);
+          if (!t) return;
+          this.yaw -= (t.clientX - lastX) * 0.0045;
+          this.pitch -= (t.clientY - lastY) * 0.0045;
+          this.pitch = Math.max(-1.35, Math.min(1.35, this.pitch));
+          lastX = t.clientX;
+          lastY = t.clientY;
+          e.preventDefault();
+        },
+        { passive: false }
+      );
 
-        lookZone.addEventListener(
-          'touchmove',
-          (e) => {
-            if (this._lookId === null || !this.enabled) return;
-            const t = [...e.changedTouches].find((item) => item.identifier === this._lookId);
-            if (!t) return;
-            this.yaw -= (t.clientX - lastX) * 0.0045;
-            this.pitch -= (t.clientY - lastY) * 0.0045;
-            this.pitch = Math.max(-1.35, Math.min(1.35, this.pitch));
-            lastX = t.clientX;
-            lastY = t.clientY;
-            e.preventDefault();
-          },
-          { passive: false }
-        );
-
-        const endLook = (e) => {
-          if (this._lookId === null) return;
-          if ([...e.changedTouches].some((item) => item.identifier === this._lookId)) {
-            this._lookId = null;
-          }
-        };
-        lookZone.addEventListener('touchend', endLook, { passive: true });
-        lookZone.addEventListener('touchcancel', endLook, { passive: true });
-      }
+      const endLook = (e) => {
+        if (this._lookId === null) return;
+        if ([...e.changedTouches].some((item) => item.identifier === this._lookId)) {
+          this._lookId = null;
+        }
+      };
+      lookZone.addEventListener('touchend', endLook, { passive: true });
+      lookZone.addEventListener('touchcancel', endLook, { passive: true });
     }
   }
 
