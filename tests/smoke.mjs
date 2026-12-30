@@ -119,21 +119,21 @@ dm.setLocked('test-locked', false);
 assert.equal(lockedDoor.label, 'Sala secreta');
 assert.equal(dm.toggle(lockedDoor), true);
 
-// 5. Verificar WalkableSurface para escalera y plataforma del techo
+// 5. Verificar WalkableSurface para escalera y plataforma completa de la terraza
 const ws = new WalkableSurface();
-ws.addRampZ({ minX: 5.1, maxX: 6.6, zStart: -12.6, zEnd: -6.0, yStart: 0, yEnd: 3.46 });
-ws.addPlatform({ minX: 3.45, maxX: 6.55, minZ: -6.0, maxZ: -2.05, y: 3.46 });
+ws.addRampZ({ minX: 5.2, maxX: 6.8, zStart: -12.6, zEnd: -6.0, yStart: 0, yEnd: 3.46 });
+ws.addPlatform({ minX: 3.45, maxX: 11.55, minZ: -6.05, maxZ: 4.55, y: 3.46 });
 assert.equal(ws.getHeightAt(0, -10, 0), 0, 'Jardín plano debe mantener Y=0');
-const midY = ws.getHeightAt(5.85, -9.3, 1.7);
+const midY = ws.getHeightAt(6.05, -9.3, 1.7);
 assert.ok(midY > 1.5 && midY < 2.0, `Altura intermedia de escalera inesperada: ${midY}`);
-assert.equal(ws.getHeightAt(5.0, -4.0, 3.46), 3.46, 'Plataforma superior debe mantener Y=3.46');
+assert.equal(ws.getHeightAt(9.4, -1.2, 3.46), 3.46, 'Terraza superior debe mantener Y=3.46');
 
 // Verificar ortografía oficial en HTML nuevos del jardín
 const armilarHtml = readFileSync(new URL('../public/experiencias/jardin/esfera-armilar-dayanna.html', import.meta.url), 'utf8');
 assert.ok(armilarHtml.includes('Dayanna Aracely Ortiz Taday'), 'Falta nombre oficial en esfera-armilar-dayanna.html');
 assert.ok(!/Dayana Araceli|Diana Araceli/i.test(armilarHtml), 'Variante incorrecta de nombre en esfera-armilar-dayanna.html');
-const techoHtml = readFileSync(new URL('../public/experiencias/jardin/techo-bajo-el-cielo-dayanna.html', import.meta.url), 'utf8');
-assert.ok(!/Diana Araceli/i.test(techoHtml), 'Variante incorrecta de nombre en techo-bajo-el-cielo-dayanna.html');
+const techoHtml = readFileSync(new URL('../public/experiencias/jardin/techo-bajo-el-cielo-dayanna-v4.html', import.meta.url), 'utf8');
+assert.ok(!/Diana Araceli/i.test(techoHtml), 'Variante incorrecta de nombre en techo-bajo-el-cielo-dayanna-v4.html');
 
 // 6. Verificar que getDoorColliderBounds cubre la puerta
 const sampleBounds = getDoorColliderBounds(DOORS[0]);
@@ -182,7 +182,7 @@ try {
     '/La_mas_linda/Sonidos/Audio-3.aac',
     '/La_mas_linda/experiencias/jardin/esfera-armilar-dayanna.html',
     '/La_mas_linda/experiencias/jardin/galaxia-telescopio-dayanna.html',
-    '/La_mas_linda/experiencias/jardin/techo-bajo-el-cielo-dayanna.html',
+    '/La_mas_linda/experiencias/jardin/techo-bajo-el-cielo-dayanna-v4.html',
     ...experienceRegistry.map((item) => `/La_mas_linda/${item.file}`),
     ...[...new Set(placeCalls.map((m) => `/La_mas_linda/models/${m[1]}.glb`))]
   ];

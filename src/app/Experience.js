@@ -634,7 +634,7 @@ export class Experience {
     this.pondBuilder.update(elapsed, this.gardenSky.reducedMotion);
     this.gardenFlowerBeds.update(elapsed, this.gardenSky.reducedMotion);
     this.armillaryBuilder.update(dt, this.gardenSky.reducedMotion);
-    this.gardenStaircase.update(this.player.position.y);
+    this.gardenStaircase.update(this.player.position.y, elapsed, this.gardenSky.reducedMotion);
     this.birthdayDecor.update(dt);
     this.interactions.update();
 

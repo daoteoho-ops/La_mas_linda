@@ -11,6 +11,11 @@ export class MemoryViewer {
     this.onUnlockCallback = null;
 
     this.closeBtn?.addEventListener('click', () => this.close());
+    window.addEventListener('message', (e) => {
+      if (e.data?.type === 'volver-a-casa' && this.isOpen) {
+        this.close();
+      }
+    });
   }
 
   open(file, memoryId = null) {
